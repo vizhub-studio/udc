@@ -248,7 +248,7 @@ or division by zero yield null; absent operands in sparse data remain absent.
   "measures": ["population", "gdp-usd"],
   "orderBy": [
     { "kind": "dimension", "dimensionId": "year", "direction": "asc" },
-    { "kind": "measure", "measureId": "gdp-usd", "direction": "desc" }
+    { "kind": "measure", "measureId": "population", "direction": "desc" }
   ],
   "limit": 100
 }
