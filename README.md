@@ -4,6 +4,8 @@ A framework-independent TypeScript library for **semantic data integration and d
 
 [Watch the presentation](https://youtu.be/69E7t4gpCzk) · [npm package](https://www.npmjs.com/package/@vizhub/udc)
 
+<img width="1783" height="583" alt="image" src="https://github.com/user-attachments/assets/e5121df2-fc72-4235-9590-ebad8354f66a" />
+
 ## Install
 
 Node.js 22+, ESM. No runtime dependencies.
