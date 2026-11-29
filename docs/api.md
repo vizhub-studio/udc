@@ -109,7 +109,7 @@ source-row provenance. Cycles, self-parents, conflicting parents, cross-dimensio
 identities and invalid revisions are rejected. Hosts must provide approved
 relationships and stable canonical IDs; UDC neither authorizes nor materializes
 member records. The hierarchy module itself does **not** perform cube rollups or source-code
-translation; use the separate OLAP operators for cube queries. See [the hierarchy API](docs/api.md) and [semantics](docs/concepts.md).
+translation; use the separate OLAP operators for cube queries. See [the hierarchy API](#canonical-dimension-hierarchies) and [semantics](concepts.md).
 
 Inner joins return dense `CanonicalCube` values as before. Left/right/full joins return a distinct `SparseIntegratedCube`: `presence.left` and `presence.right` identify which source observed each coordinate. A source absent at a coordinate has **no measure property**; a present source reporting a null has a measure property whose `value` is `null`. Sparse results may be sliced, but cannot be implicitly aggregated or passed back as canonical input.
 
