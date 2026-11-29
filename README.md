@@ -46,6 +46,8 @@ Create cubes from already-parsed rows, canonicalize members with reviewed mappin
 
 UDC supports multi-source integration, explicit aggregation policies and overrides, slice/dice, hierarchy roll-up and drill-down, calculated measures, filters, ranking, ordering and limits. Geographic datasets can associate query observations with versioned GeoJSON or TopoJSON references without decoding geometry.
 
+Dataset coverage queries identify observed coded members in a named dataset without requiring a measure. Resolve those members through a reviewed concordance and associate them with geographic references; incomplete coverage must not be interpreted as absence.
+
 The host owns fetching, parsing, authorization, units, reviewed mappings and rendering. UDC does not infer hierarchy relations, resolve incompatible units or execute arbitrary expression strings.
 
 ## Run the example
@@ -64,6 +66,7 @@ The [population/GDP example](https://github.com/vizhub-studio/udc/blob/main/exam
 
 - [Quick start](https://github.com/vizhub-studio/udc/blob/main/docs/quickstart.md) — create and canonicalize cubes
 - [Query walkthrough](https://github.com/vizhub-studio/udc/blob/main/docs/query-walkthrough.md) · [Query language reference](https://github.com/vizhub-studio/udc/blob/main/docs/query-language.md)
+- [Dataset coverage queries](https://github.com/vizhub-studio/udc/blob/main/docs/coverage-queries.md) — query dimension-only coverage and resolve canonical members
 - [Geographic datasets](https://github.com/vizhub-studio/udc/blob/main/docs/geographic-datasets.md) — map canonical members to geometry references
 - [Concepts](https://github.com/vizhub-studio/udc/blob/main/docs/concepts.md) · [API](https://github.com/vizhub-studio/udc/blob/main/docs/api.md) · [OLAP contracts](https://github.com/vizhub-studio/udc/blob/main/docs/olap.md)
 - [Limits and security](https://github.com/vizhub-studio/udc/blob/main/docs/limitations.md) · [Migration from UDC 2014](https://github.com/vizhub-studio/udc/blob/main/docs/migration-from-2014.md)
@@ -71,6 +74,6 @@ The [population/GDP example](https://github.com/vizhub-studio/udc/blob/main/exam
 
 ## History and license
 
-This is the modern continuation of the 2014 Universal Data Cube project; it is usable without VizHub. The legacy implementation is preserved on the [historical branch](https://github.com/curran/udc/tree/gh-pages).
+This is the modern continuation of the original 2014 Universal Data Cube project by Curran Kelleher; it is usable without VizHub. The legacy implementation is preserved on the [historical branch](https://github.com/curran/udc/tree/gh-pages).
 
 MIT — see [LICENSE](https://github.com/vizhub-studio/udc/blob/main/LICENSE) and [NOTICE](https://github.com/vizhub-studio/udc/blob/main/NOTICE.md).
