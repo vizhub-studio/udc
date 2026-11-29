@@ -1,5 +1,16 @@
 # Change log
 
+## Unreleased
+
+### Dataset coverage queries
+
+- Add a separate, versioned coverage API (`CoverageQuerySpec`, `validateCoverageQuery`, `planCoverageQuery`, `executeCoverageQuery`) that lists the coded members of one or more dimensions of a single, explicitly named dataset, without measures.
+- Add `createCodedCoverageSource` and `describeCodedCoverageSource` for measure-less datasets. Every dimension must name a code list; repeated source rows are counted, not rejected.
+- Add optional `resolveCoverageMembers` (coded to canonical members through a concordance, with diagnostics for unmapped or conflicting codes) and `associateGeographicMembers` (canonical members to geometry, reporting unmatched geometries).
+- Make dataset coverage a goal of the query API, delivered as a separate API. `QuerySpec` is unchanged and still requires at least one measure. See `docs/coverage-queries.md`.
+- Additive: no migration required and no production dependencies.
+- Remove the issue-first requirement from `CONTRIBUTING.md`.
+
 ## 3.1.0 — 2026-11-26
 
 Version recorded in the package manifest and lockfile. Registry publication is

@@ -1,6 +1,6 @@
 # Contributing
 
-Please open an issue before expanding the semantic model or changing public join rules. Changes to canonical identity, versioning, concordance approval semantics or source provenance require explicit regression tests and a migration note.
+Changes to canonical identity, versioning, concordance approval semantics or source provenance require explicit regression tests and a migration note.
 
 ## Development
 
