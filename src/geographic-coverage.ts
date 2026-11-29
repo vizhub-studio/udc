@@ -1,3 +1,4 @@
+import type { ResolvedCoverageMembers } from "./coverage-query";
 import { memberIdentity } from "./coordinate";
 import type {
   CanonicalGeographicDataset,
@@ -9,6 +10,8 @@ import type { Member } from "./types";
 export interface GeographicMemberAssociation {
   geography: CanonicalGeographicDataset;
   collection: string;
+  /** False when unmatched geometries cannot establish absence. */
+  complete: boolean;
   /** One row per input member, in input order, with its geometries (if any). */
   members: readonly {
     member: Member;
@@ -24,14 +27,18 @@ export interface GeographicMemberAssociation {
  * geometries without a member are reported, never dropped or guessed.
  */
 export function associateGeographicMembers(
-  members: readonly Member[],
+  input: readonly Member[] | ResolvedCoverageMembers,
   geography: CanonicalGeographicDataset,
   collection: string,
 ): GeographicMemberAssociation {
+  const resolved = "complete" in input ? input : undefined;
+  const members: readonly Member[] = "complete" in input ? input.members : input;
   const selected = geography.collections.find(
     (item) => item.collection === collection,
   );
   if (!selected) throw new UdcError("INVALID", "Unknown geometry collection");
+  if (resolved && resolved.dimensionId !== selected.dimension.id)
+    throw new UdcError("INCOMPATIBLE", "Coverage dimension mismatch");
   const byMember = new Map<string, GeographicMemberGeometry[]>();
   for (const geometry of selected.geometries) {
     const key = memberIdentity(geometry.member);
@@ -61,6 +68,7 @@ export function associateGeographicMembers(
   return {
     geography,
     collection,
+    complete: resolved?.complete ?? false,
     members: rows,
     unmatchedGeometries: selected.geometries.filter(
       (geometry) => !present.has(memberIdentity(geometry.member)),
