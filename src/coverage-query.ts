@@ -94,7 +94,12 @@ export interface CoverageQueryResult {
 }
 
 const stable = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-const QUERY_KEYS: readonly string[] = ["version", "source", "dimensions", "limit"];
+const QUERY_KEYS: readonly string[] = [
+  "version",
+  "source",
+  "dimensions",
+  "limit",
+];
 
 function validateSnapshot(snapshot: DatasetSnapshot): void {
   if (!snapshot || typeof snapshot !== "object")
@@ -334,7 +339,9 @@ export function executeCoverageQuery(
   for (const coordinate of source.coordinates) {
     if (!coordinate || !Array.isArray(coordinate.members))
       throw new UdcError("INVALID", "Invalid coverage coordinate");
-    for (const member of coordinate.members) {
+    // Array.isArray widens the element type to any; keep the declared type.
+    const refs: readonly CodedMemberRef[] = coordinate.members;
+    for (const member of refs) {
       if (!member || member.kind !== "coded")
         throw new UdcError("INCOMPATIBLE", "Coverage requires coded members");
       const codelist = declared.get(member.dimensionId);
@@ -349,11 +356,11 @@ export function executeCoverageQuery(
         );
     }
     getCellKey(coordinate); // Validates member identities and duplicate axes.
-    const grain = coordinate.members.map((m) => m.dimensionId).sort(stable);
+    const grain = refs.map((m) => m.dimensionId).sort(stable);
     if (JSON.stringify(grain) !== JSON.stringify(sourceDimensionIds))
       throw new UdcError("INCOMPATIBLE", "Coverage coordinate grain mismatch");
     const projected = {
-      members: coordinate.members
+      members: refs
         .filter((member) => retained.has(member.dimensionId))
         .map((member) => ({ ...member }))
         .sort((a, b) => stable(a.dimensionId, b.dimensionId)),
@@ -379,7 +386,10 @@ export function executeCoverageQuery(
     snapshot: { ...plan.source.snapshot },
     dimensions: plan.source.dimensions
       .filter((d) => retained.has(d.dimension.id))
-      .map((d) => ({ dimension: { ...d.dimension }, codelist: { ...d.codelist } })),
+      .map((d) => ({
+        dimension: { ...d.dimension },
+        codelist: { ...d.codelist },
+      })),
     members,
     totalMembers: ordered.length,
     truncated: members.length < ordered.length,

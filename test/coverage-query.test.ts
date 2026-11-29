@@ -93,7 +93,10 @@ const populationRows = [
   { country: "CAN", year: "2020", value: "38" },
 ];
 
-function g7Source(rows = g7Rows, revision = "2026-11") {
+function g7Source(
+  rows: readonly Record<string, string>[] = g7Rows,
+  revision = "2026-11",
+) {
   return createCodedCoverageSource(rows, g7Schema, {
     datasetId: "g7-members",
     revision,
