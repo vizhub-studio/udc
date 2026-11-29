@@ -102,10 +102,7 @@ function g7Source(
     revision,
   });
 }
-function run(
-  spec: CoverageQuerySpec,
-  sources: readonly CodedCoverageSource[],
-) {
+function run(spec: CoverageQuerySpec, sources: readonly CodedCoverageSource[]) {
   const plan = planCoverageQuery(spec, {
     sources: sources.map(describeCodedCoverageSource),
   });
@@ -134,13 +131,17 @@ describe("coded dataset coverage queries", () => {
 
   it("retains incomplete coverage after canonical resolution", () => {
     const { result } = run({ ...g7Query, limit: 1 }, [g7Source()]);
-    expect(resolveCoverageMembers(result, "country", concordance).complete).toBe(false);
+    expect(
+      resolveCoverageMembers(result, "country", concordance).complete,
+    ).toBe(false);
   });
   it("lists the coded members of a dimension-only dataset", () => {
     const { result } = run(g7Query, [g7Source()]);
     expect(result.stage).toBe("coverage-query-result");
     expect(result.snapshot).toEqual(snapshot);
-    expect(result.dimensions).toEqual([{ dimension: country, codelist: alpha3 }]);
+    expect(result.dimensions).toEqual([
+      { dimension: country, codelist: alpha3 },
+    ]);
     expect(codes(result).flat()).toEqual([
       "CAN",
       "DEU",
@@ -229,7 +230,10 @@ describe("coded dataset coverage queries", () => {
     // Both datasets have a country dimension; the named source decides.
     expect(codes(run(g7Query, sources).result).flat()).toHaveLength(7);
     fail(() => run({ ...g7Query, source: "unknown" }, sources), "UNRESOLVED");
-    fail(() => run({ ...g7Query, dimensions: ["year"] }, sources), "INCOMPATIBLE");
+    fail(
+      () => run({ ...g7Query, dimensions: ["year"] }, sources),
+      "INCOMPATIBLE",
+    );
     fail(
       () =>
         planCoverageQuery(g7Query, {
@@ -251,7 +255,8 @@ describe("coded dataset coverage queries", () => {
     fail(() => validateCoverageQuery({ ...base, source: "" }), "INVALID");
     fail(() => validateCoverageQuery({ ...base, dimensions: [] }), "INVALID");
     fail(
-      () => validateCoverageQuery({ ...base, dimensions: ["country", "country"] }),
+      () =>
+        validateCoverageQuery({ ...base, dimensions: ["country", "country"] }),
       "DUPLICATE",
     );
     fail(() => validateCoverageQuery({ ...base, limit: -1 }), "INVALID");
@@ -269,16 +274,22 @@ describe("coded dataset coverage queries", () => {
   it("rejects stale and tampered plans", () => {
     const source = g7Source();
     const { plan } = run(g7Query, [source]);
-    fail(() => executeCoverageQuery(plan, [g7Source(g7Rows, "2026-12")]), "CONFLICT");
-    fail(() => executeCoverageQuery({ ...plan, steps: ["project"] }, [source]), "CONFLICT");
+    fail(
+      () => executeCoverageQuery(plan, [g7Source(g7Rows, "2026-12")]),
+      "CONFLICT",
+    );
+    fail(
+      () => executeCoverageQuery({ ...plan, steps: ["project"] }, [source]),
+      "CONFLICT",
+    );
     fail(() => executeCoverageQuery(plan, []), "UNRESOLVED");
   });
 
   it("requires every dimension to name a code list and every row a code", () => {
-    const create = (
-      rows: readonly Record<string, string>[],
-      schema: CodedCoverageSchema,
-    ) => () => createCodedCoverageSource(rows, schema, snapshot);
+    const create =
+      (rows: readonly Record<string, string>[], schema: CodedCoverageSchema) =>
+      () =>
+        createCodedCoverageSource(rows, schema, snapshot);
     const withoutCodeList = {
       ...g7Schema,
       dimensions: [{ field: "iso3", dimension: country }],
@@ -288,7 +299,9 @@ describe("coded dataset coverage queries", () => {
     fail(
       create(g7Rows, {
         ...g7Schema,
-        dimensions: [{ field: "missing", dimension: country, codelist: alpha3 }],
+        dimensions: [
+          { field: "missing", dimension: country, codelist: alpha3 },
+        ],
       }),
       "INVALID",
     );
@@ -305,7 +318,10 @@ describe("coded dataset coverage queries", () => {
       "LIMIT",
     );
     fail(
-      () => createCodedCoverageSource(g7Rows, g7Schema, { datasetId: "g7" } as never),
+      () =>
+        createCodedCoverageSource(g7Rows, g7Schema, {
+          datasetId: "g7",
+        } as never),
       "INVALID",
     );
   });
@@ -333,7 +349,10 @@ describe("optional canonical resolution", () => {
     ]);
     expect(resolved.diagnostics).toEqual([]);
     expect(resolved.concordanceRevision).toBe("concordance-v1");
-    fail(() => resolveCoverageMembers(result, "year", concordance), "INCOMPATIBLE");
+    fail(
+      () => resolveCoverageMembers(result, "year", concordance),
+      "INCOMPATIBLE",
+    );
   });
 
   it("reports unmapped codes instead of inventing members", () => {
@@ -354,7 +373,12 @@ describe("optional canonical resolution", () => {
       measures: [
         {
           field: "gdp",
-          measure: { id: "gdp-usd", name: "GDP", unit: "USD", aggregation: "sum" },
+          measure: {
+            id: "gdp-usd",
+            name: "GDP",
+            unit: "USD",
+            aggregation: "sum",
+          },
           scale: 1,
         },
       ],
@@ -376,7 +400,10 @@ describe("optional canonical resolution", () => {
       dimensions: ["country"],
       measures: ["gdp-usd"],
       filters: [
-        { dimensionId: "country", memberIds: resolved.members.map((m) => m.id) },
+        {
+          dimensionId: "country",
+          memberIds: resolved.members.map((m) => m.id),
+        },
       ],
     };
     const output = await executeQuery(
@@ -410,7 +437,15 @@ describe("G7 on a map", () => {
     id,
     geometry: {
       type: "Polygon",
-      coordinates: [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]],
+      coordinates: [
+        [
+          [0, 0],
+          [1, 0],
+          [1, 1],
+          [0, 1],
+          [0, 0],
+        ],
+      ],
     },
     properties: {},
   });
@@ -433,13 +468,19 @@ describe("G7 on a map", () => {
       "features",
     );
     expect(association.complete).toBe(true);
-    const partial = resolveCoverageMembers(run({ ...g7Query, limit: 1 }, [g7Source()]).result, "country", concordance);
-    expect(associateGeographicMembers(partial, geography, "features").complete).toBe(false);
+    const partial = resolveCoverageMembers(
+      run({ ...g7Query, limit: 1 }, [g7Source()]).result,
+      "country",
+      concordance,
+    );
+    expect(
+      associateGeographicMembers(partial, geography, "features").complete,
+    ).toBe(false);
     expect(geography.diagnostics).toEqual([]);
     expect(association.members).toHaveLength(7);
-    expect(association.members.every((row) => row.geometries.length === 1)).toBe(
-      true,
-    );
+    expect(
+      association.members.every((row) => row.geometries.length === 1),
+    ).toBe(true);
     // Grey these out: they have geometry but are not in the dataset.
     expect(association.unmatchedGeometries.map((g) => g.member.id)).toEqual([
       "australia",
@@ -449,7 +490,11 @@ describe("G7 on a map", () => {
 
   it("preserves members without geometry and rejects mismatched input", () => {
     const atlantis = canonicalMember("country", "atlantis");
-    const association = associateGeographicMembers([atlantis], geography, "features");
+    const association = associateGeographicMembers(
+      [atlantis],
+      geography,
+      "features",
+    );
     expect(association.members[0].geometries).toEqual([]);
     expect(association.unmatchedGeometries).toHaveLength(9);
     fail(() => associateGeographicMembers([], geography, "missing"), "INVALID");

@@ -53,7 +53,9 @@ const mappings = [
   exact("year", "year", "2020", "2020"),
   exact("year", "year", "2021", "2021"),
 ];
-const concordance = resolveConcordance(mappings, { revision: "concordance-v1" });
+const concordance = resolveConcordance(mappings, {
+  revision: "concordance-v1",
+});
 const geoSchema: GeographicDatasetSchema = {
   id: "geography-schema",
   revision: "v1",
@@ -86,7 +88,15 @@ const feature = (id?: unknown) => ({
   ...(id === undefined ? {} : { id }),
   geometry: {
     type: "Polygon",
-    coordinates: [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]],
+    coordinates: [
+      [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 1],
+        [0, 0],
+      ],
+    ],
   },
   properties: {},
 });
@@ -96,7 +106,15 @@ const geo = (...ids: unknown[]) => ({
 });
 const topology = {
   type: "Topology",
-  arcs: [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]],
+  arcs: [
+    [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [0, 1],
+      [0, 0],
+    ],
+  ],
   objects: {
     countries: {
       type: "GeometryCollection",
@@ -246,7 +264,10 @@ describe("geographic dataset canonicalization", () => {
     const schema: GeographicDatasetSchema = {
       ...geoSchema,
       collections: [
-        { ...geoSchema.collections[0], identifier: { kind: "property", property: "code" } },
+        {
+          ...geoSchema.collections[0],
+          identifier: { kind: "property", property: "code" },
+        },
       ],
     };
     const document = {
@@ -271,14 +292,22 @@ describe("geographic dataset canonicalization", () => {
     ]);
   });
 
-  it.each([true, {}, [], 3.14, Infinity, Number.MAX_SAFE_INTEGER + 1, "x\n", "x".repeat(257)].map((id) => ({ id })))(
-    "diagnoses invalid identifier $id",
-    ({ id }) => {
-      const result = canonicalize(geo(id));
-      expect(result.diagnostics[0].kind).toBe("invalid-identifier");
-      expect(result.collections[0].geometries).toEqual([]);
-    },
-  );
+  it.each(
+    [
+      true,
+      {},
+      [],
+      3.14,
+      Infinity,
+      Number.MAX_SAFE_INTEGER + 1,
+      "x\n",
+      "x".repeat(257),
+    ].map((id) => ({ id })),
+  )("diagnoses invalid identifier $id", ({ id }) => {
+    const result = canonicalize(geo(id));
+    expect(result.diagnostics[0].kind).toBe("invalid-identifier");
+    expect(result.collections[0].geometries).toEqual([]);
+  });
 
   it("reports unresolved and conflicting codes without inventing identities", () => {
     const conflict = resolveConcordance(
@@ -295,7 +324,9 @@ describe("geographic dataset canonicalization", () => {
       [0, "conflict"],
       [1, "unmapped"],
     ]);
-    expect(result.collections[0].geometries.map((g) => g.member.id)).toEqual(["usa"]);
+    expect(result.collections[0].geometries.map((g) => g.member.id)).toEqual([
+      "usa",
+    ]);
   });
 
   it("does not accept unverified or approximate concordance edges", () => {
@@ -306,8 +337,16 @@ describe("geographic dataset canonicalization", () => {
       ],
       { revision: "fuzzy" },
     );
-    const result = canonicalizeGeographicDataset(geo("036", 840), geoSchema, snapshot, fuzzy);
-    expect(result.diagnostics.map((d) => d.kind)).toEqual(["unmapped", "unmapped"]);
+    const result = canonicalizeGeographicDataset(
+      geo("036", 840),
+      geoSchema,
+      snapshot,
+      fuzzy,
+    );
+    expect(result.diagnostics.map((d) => d.kind)).toEqual([
+      "unmapped",
+      "unmapped",
+    ]);
   });
 
   it("retains repeated geometry references and diagnoses code and canonical collisions", () => {
@@ -321,7 +360,9 @@ describe("geographic dataset canonicalization", () => {
       snapshot,
       alias,
     );
-    expect(result.collections[0].geometries.map((g) => g.index)).toEqual([0, 1, 2]);
+    expect(result.collections[0].geometries.map((g) => g.index)).toEqual([
+      0, 1, 2,
+    ]);
     expect(result.diagnostics.map((d) => [d.index, d.kind])).toEqual([
       [1, "duplicate-code"],
       [1, "duplicate-member"],
@@ -331,11 +372,15 @@ describe("geographic dataset canonicalization", () => {
 
   it("does not inspect coordinates or mutate the original documents", () => {
     const before = JSON.stringify(topology);
-    expect(canonicalize(topology, topoSchema)).toEqual(canonicalize(topology, topoSchema));
+    expect(canonicalize(topology, topoSchema)).toEqual(
+      canonicalize(topology, topoSchema),
+    );
     expect(JSON.stringify(topology)).toBe(before);
     const document = geo("036");
     Object.defineProperty(document.features[0], "geometry", {
-      get() { throw new Error("must not inspect geometry"); },
+      get() {
+        throw new Error("must not inspect geometry");
+      },
     });
     expect(canonicalize(document).collections[0].geometries).toHaveLength(1);
   });
@@ -356,11 +401,18 @@ describe("geographic dataset canonicalization", () => {
   });
 
   it("rejects missing or malformed TopoJSON objects", () => {
-    expect(() => canonicalize({ ...topology, objects: {} }, topoSchema)).toThrow(UdcError);
-    expect(() => canonicalize({
-      ...topology,
-      objects: { countries: { type: "GeometryCollection" } },
-    }, topoSchema)).toThrow(UdcError);
+    expect(() =>
+      canonicalize({ ...topology, objects: {} }, topoSchema),
+    ).toThrow(UdcError);
+    expect(() =>
+      canonicalize(
+        {
+          ...topology,
+          objects: { countries: { type: "GeometryCollection" } },
+        },
+        topoSchema,
+      ),
+    ).toThrow(UdcError);
   });
 
   it("rejects invalid schema metadata and duplicate collection mappings", () => {
@@ -371,18 +423,37 @@ describe("geographic dataset canonicalization", () => {
       { ...geoSchema, collections: [] },
       { ...geoSchema, collections: [mapping, mapping] },
       { ...geoSchema, collections: [{ ...mapping, collection: "wrong" }] },
-      { ...geoSchema, collections: [{ ...mapping, codelist: { id: "numeric", revision: "" } }] },
-      { ...geoSchema, collections: [{ ...mapping, identifier: { kind: "property", property: "" } }] },
+      {
+        ...geoSchema,
+        collections: [
+          { ...mapping, codelist: { id: "numeric", revision: "" } },
+        ],
+      },
+      {
+        ...geoSchema,
+        collections: [
+          { ...mapping, identifier: { kind: "property", property: "" } },
+        ],
+      },
     ] as GeographicDatasetSchema[]) {
       expect(() => validateGeographicDatasetSchema(schema)).toThrow(UdcError);
     }
-    expect(() => canonicalizeGeographicDataset(geo("036"), geoSchema, { ...snapshot, revision: "" }, concordance)).toThrow(UdcError);
+    expect(() =>
+      canonicalizeGeographicDataset(
+        geo("036"),
+        geoSchema,
+        { ...snapshot, revision: "" },
+        concordance,
+      ),
+    ).toThrow(UdcError);
   });
 
   it("enforces the cumulative geometry entry limit before processing", () => {
     const document = {
       type: "FeatureCollection",
-      features: Array(UDC_LIMITS.coverageContributions + 1).fill(feature("036")),
+      features: Array(UDC_LIMITS.coverageContributions + 1).fill(
+        feature("036"),
+      ),
     };
     expect(() => canonicalize(document)).toThrow(/limit exceeded/);
   });
@@ -402,53 +473,106 @@ describe("golden UDC population × GDP × geometry integration", () => {
       [canonicalize(geo("036", 840, "554")), "features"],
       [canonicalize(topology, topoSchema), "countries"],
     ] as const) {
-      const association = associateGeographicQuery(result, geography, collection);
+      const association = associateGeographicQuery(
+        result,
+        geography,
+        collection,
+      );
       expect(association.rows).toHaveLength(expected.size);
       for (const row of association.rows) {
         const member = (dimension: string) =>
-          row.observation.coordinate.members.find((m) => m.dimensionId === dimension)?.id;
+          row.observation.coordinate.members.find(
+            (m) => m.dimensionId === dimension,
+          )?.id;
         const e = expected.get(member("country") + "/" + member("year"))!;
         expect(e).toBeDefined();
         expect(row.observation.values["gdp-per-capita"]?.value).toBe(e.value);
-        expect(row.geometries.map((g) => g.index)).toEqual(e.index === undefined ? [] : [e.index]);
+        expect(row.geometries.map((g) => g.index)).toEqual(
+          e.index === undefined ? [] : [e.index],
+        );
         expect(row.observation.values["gdp-per-capita"]).toMatchObject({
           inputs: expect.arrayContaining([
-            expect.objectContaining({ measureId: "population", contributors: expect.arrayContaining([expect.objectContaining({ snapshot: expect.objectContaining({ datasetId: "population" }) })]) }),
-            expect.objectContaining({ measureId: "gdp", contributors: expect.arrayContaining([expect.objectContaining({ snapshot: expect.objectContaining({ datasetId: "gdp" }) })]) }),
+            expect.objectContaining({
+              measureId: "population",
+              contributors: expect.arrayContaining([
+                expect.objectContaining({
+                  snapshot: expect.objectContaining({
+                    datasetId: "population",
+                  }),
+                }),
+              ]),
+            }),
+            expect.objectContaining({
+              measureId: "gdp",
+              contributors: expect.arrayContaining([
+                expect.objectContaining({
+                  snapshot: expect.objectContaining({ datasetId: "gdp" }),
+                }),
+              ]),
+            }),
           ]),
         });
       }
-      expect(association.unmatchedGeometries.map((g) => g.member.id)).toEqual(["new-zealand"]);
+      expect(association.unmatchedGeometries.map((g) => g.member.id)).toEqual([
+        "new-zealand",
+      ]);
       expect(association.geography.snapshot).toEqual(snapshot);
-      expect(association.rows.map((row) => row.observation)).toEqual(result.observations);
+      expect(association.rows.map((row) => row.observation)).toEqual(
+        result.observations,
+      );
     }
     expect(JSON.stringify(result)).toBe(before);
   });
 
   it("keeps all geometries for repeated canonical IDs without duplicating observations", async () => {
     const result = await run();
-    const association = associateGeographicQuery(result, canonicalize(geo("036", "036")), "features");
+    const association = associateGeographicQuery(
+      result,
+      canonicalize(geo("036", "036")),
+      "features",
+    );
     const matched = association.rows.filter((row) => row.geometries.length);
     expect(matched).toHaveLength(2);
-    expect(matched.map((row) => row.geometries.map((g) => g.index))).toEqual([[0, 1], [0, 1]]);
+    expect(matched.map((row) => row.geometries.map((g) => g.index))).toEqual([
+      [0, 1],
+      [0, 1],
+    ]);
     expect(association.rows).toHaveLength(result.observations.length);
   });
 
   it("rejects unknown collections and queries without the geographic axis", async () => {
     const result = await run();
     const geography = canonicalize(topology, topoSchema);
-    expect(() => associateGeographicQuery(result, geography, "missing")).toThrow(UdcError);
-    expect(() => associateGeographicQuery(result, geography, "states")).toThrow(UdcError);
+    expect(() =>
+      associateGeographicQuery(result, geography, "missing"),
+    ).toThrow(UdcError);
+    expect(() => associateGeographicQuery(result, geography, "states")).toThrow(
+      UdcError,
+    );
     const rolled = await run({ ...query, dimensions: ["year"] });
-    expect(() => associateGeographicQuery(rolled, geography, "countries")).toThrow(UdcError);
+    expect(() =>
+      associateGeographicQuery(rolled, geography, "countries"),
+    ).toThrow(UdcError);
   });
 
   it("preserves rows with no geography and handles empty query results", async () => {
     const result = await run();
     const geography = canonicalize(geo("036", "840"));
-    expect(associateGeographicQuery(result, canonicalize(geo()), "features").rows.every((row) => !row.geometries.length)).toBe(true);
-    const empty = associateGeographicQuery({ ...result, observations: [] }, geography, "features");
+    expect(
+      associateGeographicQuery(
+        result,
+        canonicalize(geo()),
+        "features",
+      ).rows.every((row) => !row.geometries.length),
+    ).toBe(true);
+    const empty = associateGeographicQuery(
+      { ...result, observations: [] },
+      geography,
+      "features",
+    );
     expect(empty.rows).toEqual([]);
-    expect(empty.unmatchedGeometries).toEqual(geography.collections[0].geometries);
+    expect(empty.unmatchedGeometries).toEqual(
+      geography.collections[0].geometries,
+    );
   });
 });

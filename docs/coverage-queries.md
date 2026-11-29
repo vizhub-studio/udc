@@ -63,12 +63,12 @@ const result = executeCoverageQuery(plan, [source]);
 
 ## Query properties
 
-| Field      | Meaning                                                              |
-| ---------- | -------------------------------------------------------------------- |
-| version    | Required literal 1                                                   |
-| source     | Dataset identity naming exactly one catalog source                   |
-| dimensions | Nonempty retained dimensions; the source must declare all of them    |
-| limit      | Optional cap on returned members, applied after deterministic order  |
+| Field      | Meaning                                                             |
+| ---------- | ------------------------------------------------------------------- |
+| version    | Required literal 1                                                  |
+| source     | Dataset identity naming exactly one catalog source                  |
+| dimensions | Nonempty retained dimensions; the source must declare all of them   |
+| limit      | Optional cap on returned members, applied after deterministic order |
 
 Members are ordered by canonical cell key, so results are deterministic and
 independent of the order in which dimensions were requested. `totalMembers`
@@ -120,14 +120,14 @@ what a map can draw greyed out.
 
 ## Errors
 
-| Code         | Raised when                                                                  |
-| ------------ | ---------------------------------------------------------------------------- |
-| INVALID      | Malformed query, schema or rows; a dimension without a code list             |
-| DUPLICATE    | Repeated dimension or field                                                  |
-| UNRESOLVED   | The named source is not in the catalog                                       |
-| CONFLICT     | Several catalog snapshots for one dataset, or a stale or tampered plan       |
+| Code         | Raised when                                                                   |
+| ------------ | ----------------------------------------------------------------------------- |
+| INVALID      | Malformed query, schema or rows; a dimension without a code list              |
+| DUPLICATE    | Repeated dimension or field                                                   |
+| UNRESOLVED   | The named source is not in the catalog                                        |
+| CONFLICT     | Several catalog snapshots for one dataset, or a stale or tampered plan        |
 | INCOMPATIBLE | The source lacks a requested dimension, or a member does not match its schema |
-| LIMIT        | More than 10,000 input rows or an over-budget limit                          |
+| LIMIT        | More than 10,000 input rows or an over-budget limit                           |
 
 ## Non-goals
 

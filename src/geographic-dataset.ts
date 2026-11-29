@@ -11,8 +11,7 @@ import type {
 } from "./types";
 
 export type GeometryIdentifier =
-  | { kind: "id" }
-  | { kind: "property"; property: string };
+  { kind: "id" } | { kind: "property"; property: string };
 
 export interface GeometryCollectionMapping {
   /** "features" for GeoJSON; a named objects entry for TopoJSON. */
@@ -94,7 +93,11 @@ export function validateGeographicDatasetSchema(
   assertBound(schema.collections.length, UDC_LIMITS.columns, "collections");
   const seen = new Set<string>();
   for (const mapping of schema.collections as readonly GeometryCollectionMapping[]) {
-    if (!record(mapping) || !record(mapping.dimension) || !record(mapping.codelist))
+    if (
+      !record(mapping) ||
+      !record(mapping.dimension) ||
+      !record(mapping.codelist)
+    )
       throw new UdcError("INVALID", "Invalid geometry collection mapping");
     if (typeof mapping.collection !== "string" || !mapping.collection.trim())
       throw new UdcError("INVALID", "Missing collection name");
@@ -106,14 +109,19 @@ export function validateGeographicDatasetSchema(
     assertId(mapping.dimension.id, "dimension");
     assertId(mapping.codelist.id, "codelist");
     assertId(mapping.codelist.revision, "codelist revision");
-    if (typeof mapping.dimension.name !== "string" || !mapping.dimension.name.trim())
+    if (
+      typeof mapping.dimension.name !== "string" ||
+      !mapping.dimension.name.trim()
+    )
       throw new UdcError("INVALID", "Missing dimension name");
     const accessor = mapping.identifier;
-    if (!record(accessor) ||
+    if (
+      !record(accessor) ||
       (accessor.kind !== "id" &&
         (accessor.kind !== "property" ||
           typeof accessor.property !== "string" ||
-          !accessor.property.trim())))
+          !accessor.property.trim()))
+    )
       throw new UdcError("INVALID", "Invalid geometry identifier accessor");
   }
 }
@@ -124,7 +132,10 @@ function collectionEntries(
   collection: string,
 ): readonly unknown[] {
   if (format === "geojson") {
-    if (document.type !== "FeatureCollection" || !Array.isArray(document.features))
+    if (
+      document.type !== "FeatureCollection" ||
+      !Array.isArray(document.features)
+    )
       throw new UdcError("INVALID", "Expected GeoJSON FeatureCollection");
     return document.features;
   }
@@ -169,47 +180,78 @@ export function canonicalizeGeographicDataset(
         kind: GeographicDiagnostic["kind"],
         reason: string,
         code?: string,
-      ) => diagnostics.push({ ...reference, kind, reason, ...(code === undefined ? {} : { code }) });
+      ) =>
+        diagnostics.push({
+          ...reference,
+          kind,
+          reason,
+          ...(code === undefined ? {} : { code }),
+        });
       const object = record(entry);
-      if (!object || (schema.format === "geojson"
-        ? object.type !== "Feature"
-        : typeof object.type !== "string"))
+      if (
+        !object ||
+        (schema.format === "geojson"
+          ? object.type !== "Feature"
+          : typeof object.type !== "string")
+      )
         throw new UdcError("INVALID", "Invalid geometry entry");
       const accessor = mapping.identifier;
-      const raw = accessor.kind === "id"
-        ? own(object, "id")
-        : own(record(own(object, "properties")), accessor.property);
+      const raw =
+        accessor.kind === "id"
+          ? own(object, "id")
+          : own(record(own(object, "properties")), accessor.property);
       if (raw === undefined || raw === null || raw === "") {
         report("missing-identifier", "Missing geographic identifier");
         return;
       }
       // Never coerce strings to numbers: leading zeros are significant.
-      const code = typeof raw === "string" ? raw :
-        typeof raw === "number" && Number.isSafeInteger(raw) ? String(raw) : undefined;
+      const code =
+        typeof raw === "string"
+          ? raw
+          : typeof raw === "number" && Number.isSafeInteger(raw)
+            ? String(raw)
+            : undefined;
       if (code === undefined) {
-        report("invalid-identifier", "Expected string or safe integer identifier");
+        report(
+          "invalid-identifier",
+          "Expected string or safe integer identifier",
+        );
         return;
       }
       let source: CodedMemberRef;
       try {
-        source = codedRef(mapping.dimension.id, mapping.codelist.id, mapping.codelist.revision, code);
+        source = codedRef(
+          mapping.dimension.id,
+          mapping.codelist.id,
+          mapping.codelist.revision,
+          code,
+        );
       } catch (error) {
         if (!(error instanceof UdcError)) throw error;
         report("invalid-identifier", error.message, code);
         return;
       }
-      if (codes.has(code)) report("duplicate-code", "Repeated source code", code);
+      if (codes.has(code))
+        report("duplicate-code", "Repeated source code", code);
       codes.add(code);
       const resolution = concordance.resolve(source);
       if (resolution.status !== "resolved") {
-        report(resolution.status === "conflict" ? "conflict" : "unmapped", resolution.reason, code);
+        report(
+          resolution.status === "conflict" ? "conflict" : "unmapped",
+          resolution.reason,
+          code,
+        );
         return;
       }
       if (resolution.member.dimensionId !== mapping.dimension.id)
         throw new UdcError("INCOMPATIBLE", "Wrong canonical dimension");
       const key = memberIdentity(resolution.member);
       if (members.has(key))
-        report("duplicate-member", "Multiple geometries for canonical member", code);
+        report(
+          "duplicate-member",
+          "Multiple geometries for canonical member",
+          code,
+        );
       members.add(key);
       geometries.push({
         ...reference,
@@ -218,7 +260,11 @@ export function canonicalizeGeographicDataset(
         mappingRevisions: [...resolution.mappingRevisions].sort(),
       });
     });
-    return { collection: mapping.collection, dimension: { ...mapping.dimension }, geometries };
+    return {
+      collection: mapping.collection,
+      dimension: { ...mapping.dimension },
+      geometries,
+    };
   });
   return {
     snapshot: { ...snapshot },
@@ -253,11 +299,19 @@ export function associateGeographicQuery(
   geography: CanonicalGeographicDataset,
   collection: string,
 ): GeographicQueryAssociation {
-  const selected = geography.collections.find((item) => item.collection === collection);
-  if (!selected)
-    throw new UdcError("INVALID", "Unknown geometry collection");
-  if (!result.dimensions.some((dimension) => dimension.id === selected.dimension.id))
-    throw new UdcError("INCOMPATIBLE", "Query does not retain geographic dimension");
+  const selected = geography.collections.find(
+    (item) => item.collection === collection,
+  );
+  if (!selected) throw new UdcError("INVALID", "Unknown geometry collection");
+  if (
+    !result.dimensions.some(
+      (dimension) => dimension.id === selected.dimension.id,
+    )
+  )
+    throw new UdcError(
+      "INCOMPATIBLE",
+      "Query does not retain geographic dimension",
+    );
   const byMember = new Map<string, GeographicMemberGeometry[]>();
   for (const geometry of selected.geometries) {
     const key = memberIdentity(geometry.member);
@@ -268,20 +322,28 @@ export function associateGeographicQuery(
   const matched = new Set<string>();
   let total = 0;
   const rows = result.observations.map((observation) => {
-    const member = observation.coordinate.members.find((m) => m.dimensionId === selected.dimension.id);
+    const member = observation.coordinate.members.find(
+      (m) => m.dimensionId === selected.dimension.id,
+    );
     if (!member || member.kind !== "canonical")
       throw new UdcError("INCOMPATIBLE", "Missing canonical geographic member");
     const key = memberIdentity(member);
     const geometries = byMember.get(key) ?? [];
     matched.add(key);
     total += geometries.length;
-    assertBound(total, UDC_LIMITS.coverageContributions, "geometry associations");
+    assertBound(
+      total,
+      UDC_LIMITS.coverageContributions,
+      "geometry associations",
+    );
     return { observation, geometries };
   });
   return {
     geography,
     collection,
     rows,
-    unmatchedGeometries: selected.geometries.filter((geometry) => !matched.has(memberIdentity(geometry.member))),
+    unmatchedGeometries: selected.geometries.filter(
+      (geometry) => !matched.has(memberIdentity(geometry.member)),
+    ),
   };
 }

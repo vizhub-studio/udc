@@ -32,7 +32,8 @@ export function associateGeographicMembers(
   collection: string,
 ): GeographicMemberAssociation {
   const resolved = "complete" in input ? input : undefined;
-  const members: readonly Member[] = "complete" in input ? input.members : input;
+  const members: readonly Member[] =
+    "complete" in input ? input.members : input;
   const selected = geography.collections.find(
     (item) => item.collection === collection,
   );
