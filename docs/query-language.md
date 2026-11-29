@@ -221,8 +221,11 @@ node operations, and one million retained calculation contributor entries are al
 Base and calculated intermediate measures share the 100-column budget. Unused definitions,
 duplicate identities, cycles and unresolved operands fail closed. No implicit aggregation of
 sparse results, cross-grain joins, inferred source preferences,
-independent rank metadata, sorting by hidden fields, dataset coverage queries,
-physical loading, authentication, HTTP/MCP endpoints, or application UI.
+independent rank metadata, sorting by hidden fields, physical loading, authentication, HTTP/MCP endpoints, or application UI.
+Dataset coverage (which members appear in a dataset, with no measures) is a goal
+delivered as a separate API, not as a measure-less query here; see
+[coverage queries](coverage-queries.md). This query language still requires at
+least one measure.
 Existing lower-level operators remain public for these workflows. No new
 production dependencies.
 
