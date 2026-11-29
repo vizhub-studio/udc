@@ -125,6 +125,17 @@ function fail(fn: () => unknown, expected: UdcError["code"]) {
 }
 
 describe("coded dataset coverage queries", () => {
+  it("accepts empty schema-mapped input", () => {
+    const { result } = run(g7Query, [g7Source([])]);
+    expect(result.members).toEqual([]);
+    expect(result.totalMembers).toBe(0);
+    expect(result.truncated).toBe(false);
+  });
+
+  it("retains incomplete coverage after canonical resolution", () => {
+    const { result } = run({ ...g7Query, limit: 1 }, [g7Source()]);
+    expect(resolveCoverageMembers(result, "country", concordance).complete).toBe(false);
+  });
   it("lists the coded members of a dimension-only dataset", () => {
     const { result } = run(g7Query, [g7Source()]);
     expect(result.stage).toBe("coverage-query-result");
@@ -417,10 +428,13 @@ describe("G7 on a map", () => {
     const { result } = run(g7Query, [g7Source()]);
     const resolved = resolveCoverageMembers(result, "country", concordance);
     const association = associateGeographicMembers(
-      resolved.members,
+      resolved,
       geography,
       "features",
     );
+    expect(association.complete).toBe(true);
+    const partial = resolveCoverageMembers(run({ ...g7Query, limit: 1 }, [g7Source()]).result, "country", concordance);
+    expect(associateGeographicMembers(partial, geography, "features").complete).toBe(false);
     expect(geography.diagnostics).toEqual([]);
     expect(association.members).toHaveLength(7);
     expect(association.members.every((row) => row.geometries.length === 1)).toBe(
