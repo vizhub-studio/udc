@@ -184,7 +184,7 @@ export function createCodedCoverageSource(
     if (fields.has(mapping.field))
       throw new UdcError("DUPLICATE", "Duplicate field");
     fields.add(mapping.field);
-    if (!columns.includes(mapping.field))
+    if ((rows.length || "columns" in rows) && !columns.includes(mapping.field))
       throw new UdcError("INVALID", "Missing mapped column");
   }
   const dimensions = normalizeDimensions(
@@ -381,6 +381,7 @@ export function executeCoverageQuery(
   );
   const limit = plan.query.limit;
   const members = limit === undefined ? ordered : ordered.slice(0, limit);
+  assertBound(members.length, UDC_LIMITS.outputObservations, "coverage output");
   return {
     stage: "coverage-query-result",
     snapshot: { ...plan.source.snapshot },
@@ -412,6 +413,8 @@ export interface ResolvedCoverageMembers {
   /** Coded members left out because they did not resolve exactly. */
   diagnostics: readonly CoverageResolutionDiagnostic[];
   concordanceRevision: string;
+  /** False if coverage was truncated or any code failed resolution. */
+  complete: boolean;
 }
 
 /**
@@ -458,5 +461,6 @@ export function resolveCoverageMembers(
     members: [...resolved.values()].sort((a, b) => stable(a.id, b.id)),
     diagnostics,
     concordanceRevision: concordance.revision,
+    complete: !result.truncated && diagnostics.length === 0,
   };
 }
