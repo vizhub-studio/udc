@@ -38,6 +38,28 @@ export function assertId(value: string, label = "identifier"): void {
     throw new UdcError("INVALID", "Invalid " + label);
   }
 }
+/** Longest accepted physical column header, in UTF-16 code units. */
+const MAX_FIELD_NAME_LENGTH = 512;
+/**
+ * A mapped `field` is a physical column header exactly as the data publisher
+ * wrote it, not an identifier: "FIPS Code" and "Percent of adults, 2018-22"
+ * are ordinary headers. Require only what keeps rows safe to key by header: a
+ * non-blank string of bounded length without control characters, and not the
+ * prototype accessor `__proto__`. Identifiers keep the stricter assertId.
+ */
+export function assertFieldName(value: string, label = "field"): void {
+  if (
+    typeof value !== "string" ||
+    !value.trim() ||
+    value.length > MAX_FIELD_NAME_LENGTH ||
+    value === "__proto__" ||
+    [...value].some((char) => {
+      const code = char.charCodeAt(0);
+      return code < 32 || code === 127;
+    })
+  )
+    throw new UdcError("INVALID", "Invalid " + label);
+}
 export function assertBound(value: number, max: number, label: string): void {
   if (!Number.isSafeInteger(value) || value < 0)
     throw new UdcError("INVALID", "Invalid " + label);
