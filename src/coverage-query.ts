@@ -10,7 +10,13 @@ import type {
   Member,
 } from "./types";
 import { codedRef, getCellKey } from "./coordinate";
-import { assertBound, assertId, UDC_LIMITS, UdcError } from "./limits";
+import {
+  assertBound,
+  assertFieldName,
+  assertId,
+  UDC_LIMITS,
+  UdcError,
+} from "./limits";
 
 /**
  * Dataset coverage queries: which members of the requested dimensions appear
@@ -180,7 +186,7 @@ export function createCodedCoverageSource(
   const fields = new Set<string>();
   for (const mapping of schema.dimensions) {
     if (!mapping) throw new UdcError("INVALID", "Invalid dimension mapping");
-    assertId(mapping.field, "field");
+    assertFieldName(mapping.field, "field");
     if (fields.has(mapping.field))
       throw new UdcError("DUPLICATE", "Duplicate field");
     fields.add(mapping.field);

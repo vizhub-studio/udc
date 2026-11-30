@@ -1,5 +1,11 @@
 import type { SemanticSchema } from "./types";
-import { assertId, assertBound, UDC_LIMITS, UdcError } from "./limits";
+import {
+  assertBound,
+  assertFieldName,
+  assertId,
+  UDC_LIMITS,
+  UdcError,
+} from "./limits";
 export function validateSemanticSchema(
   schema: SemanticSchema,
   columns?: readonly string[],
@@ -17,7 +23,7 @@ export function validateSemanticSchema(
     dims = new Set<string>(),
     measures = new Set<string>();
   for (const mapping of schema.dimensions) {
-    assertId(mapping.field, "field");
+    assertFieldName(mapping.field, "field");
     assertId(mapping.dimension.id, "dimension");
     assertId(mapping.codelist.id, "codelist");
     assertId(mapping.codelist.revision, "codelist revision");
@@ -31,7 +37,7 @@ export function validateSemanticSchema(
     fields.add(mapping.field);
   }
   for (const mapping of schema.measures) {
-    assertId(mapping.field, "field");
+    assertFieldName(mapping.field, "field");
     assertId(mapping.measure.id, "measure");
     assertId(mapping.measure.unit, "unit");
     if (
