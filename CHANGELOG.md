@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Source column headers as field names
+
+- Mapped `field` values are physical column headers, not identifiers. Add `assertFieldName` and use it for dimension and measure fields in `validateSemanticSchema` and `createCodedCoverageSource`, so published headers such as `FIPS Code` or `Percent of adults, 2018-22` are accepted. Previously `assertId` rejected them with `INVALID`, so a dataset whose bindings were fully approved could still not be read.
+- A header must be a non-blank string of at most 512 characters with no control characters, and not `__proto__`. Headers are still matched exactly against the input columns.
+- Identifiers (datasets, dimensions, code lists, measures, units, revisions, snapshot fields) keep the strict `assertId` rules.
+- Loosens validation and adds one export; no migration required and no production dependencies.
+
 ### Dataset coverage queries
 
 - Add a separate, versioned coverage API (`CoverageQuerySpec`, `validateCoverageQuery`, `planCoverageQuery`, `executeCoverageQuery`) that lists the coded members of one or more dimensions of a single, explicitly named dataset, without measures.
