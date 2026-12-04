@@ -95,7 +95,7 @@ export function integrateCubes(
   const left = validate(a);
   const right = validate(b);
   const dimIds = (dims: readonly Dimension[]) =>
-    dims.map((x) => x.id).sort(stable);
+    dims.map((x) => JSON.stringify([x.id, x.temporalGranularity ?? null])).sort(stable);
   if (
     new Set(dimIds(a.dimensions)).size !== a.dimensions.length ||
     new Set(dimIds(b.dimensions)).size !== b.dimensions.length ||
@@ -223,7 +223,7 @@ export function integrateManyCubes(
   const first = cubes[0];
   const last = cubes.length - 1;
   const dimIds = (cube: CanonicalCube) =>
-    cube.dimensions.map((dimension) => dimension.id).sort(stable);
+    cube.dimensions.map((dimension) => JSON.stringify([dimension.id, dimension.temporalGranularity ?? null])).sort(stable);
   const grain = JSON.stringify(dimIds(first));
   const datasetIds = new Set<string>();
   const measureIds = new Set<string>();

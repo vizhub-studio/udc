@@ -3,9 +3,10 @@ import type {
   SemanticSchema,
   SourceCube,
   MeasureValue,
-  CodedMemberRef,
+  SourceMemberRef,
 } from "./types";
-import { getCellKey, codedRef } from "./coordinate";
+import { getCellKey } from "./coordinate";
+import { sourceMember, type TemporalOptions } from "./temporal";
 import { validateSemanticSchema } from "./semantic-schema";
 import { assertBound, assertId, UDC_LIMITS, UdcError } from "./limits";
 
@@ -24,6 +25,7 @@ export function createCube(
   rows: readonly Record<string, string>[],
   schema: SemanticSchema,
   snapshot: DatasetSnapshot,
+  options: TemporalOptions = {},
 ): SourceCube {
   if (!snapshot || typeof snapshot !== "object")
     throw new UdcError("INVALID", "Missing dataset snapshot");
@@ -45,12 +47,12 @@ export function createCube(
       if (!Object.prototype.hasOwnProperty.call(row, mapping.field))
         throw new UdcError("INVALID", "Mapped field missing from input row");
     }
-    const members: CodedMemberRef[] = schema.dimensions.map(
-      ({ field, dimension, codelist }) => {
-        const code = row[field];
+    const members: SourceMemberRef[] = schema.dimensions.map(
+      (mapping) => {
+        const code = row[mapping.field];
         if (typeof code !== "string" || !code.trim())
           throw new UdcError("INVALID", "Missing dimension code");
-        return codedRef(dimension.id, codelist.id, codelist.revision, code);
+        return sourceMember(mapping, code, options);
       },
     );
     const coordinate = { members };
@@ -77,7 +79,9 @@ export function createCube(
   });
   return {
     stage: "source",
-    dimensions: schema.dimensions.map((x) => x.dimension),
+    dimensions: schema.dimensions.map((x) => x.temporal
+      ? { ...x.dimension, temporalGranularity: x.temporal.granularity }
+      : x.dimension),
     measures: schema.measures.map((x) => x.measure),
     observations,
     snapshots: [snapshot],

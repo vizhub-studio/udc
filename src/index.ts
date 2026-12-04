@@ -21,3 +21,4 @@ export * from "./data-provider";
 export * from "./pushdown";
 export * from "./geographic-dataset";
 export * from "./geographic-coverage";
+export * from "./temporal";

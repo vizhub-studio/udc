@@ -14,6 +14,14 @@ export interface DatasetSnapshot {
 export interface Dimension {
   id: string;
   name: string;
+  temporalGranularity?: TemporalGranularity;
+}
+export type TemporalGranularity = "year" | "quarter" | "month" | "day";
+export interface TemporalMapping {
+  granularity: TemporalGranularity;
+  format: string;
+  version?: 1;
+  locale?: string;
 }
 export interface Codelist {
   id: string;
@@ -31,16 +39,29 @@ export interface Member {
   dimensionId: string;
   id: string;
 }
-export type MemberRef = CodedMemberRef | Member;
+export interface TemporalMemberRef {
+  kind: "temporal";
+  dimensionId: string;
+  /** Original source value, retained in provenance. */
+  code: string;
+  period: string;
+  temporal: TemporalMapping;
+  codelistId?: never;
+  codelistRevision?: never;
+}
+export type SourceMemberRef = CodedMemberRef | TemporalMemberRef;
+export type MemberRef = SourceMemberRef | Member;
 export interface Coordinate<T extends MemberRef> {
   members: readonly T[];
 }
 export type CellKey = string;
-export interface DimensionFieldMapping {
+export type DimensionFieldMapping = {
   field: string;
   dimension: Dimension;
-  codelist: Codelist;
-}
+} & (
+  | { codelist: Codelist; temporal?: never }
+  | { temporal: TemporalMapping; codelist?: never }
+);
 /** An explicit roll-up rule for non-null measure values. */
 export type AggregationOperator =
   "sum" | "count" | "average" | "none" | "min" | "max";
@@ -67,7 +88,7 @@ export interface SemanticSchema {
 export interface MeasureProvenance {
   snapshot: DatasetSnapshot;
   sourceRow: number; // 1-based data row; header excluded
-  sourceCoordinate: Coordinate<CodedMemberRef>;
+  sourceCoordinate: Coordinate<SourceMemberRef>;
   schemaId: string;
   schemaRevision: string;
   measureId: string;
@@ -92,7 +113,7 @@ export interface CubeBase<T extends MemberRef> {
   schemaRevisions: readonly string[];
   concordanceRevisions: readonly string[];
 }
-export interface SourceCube extends CubeBase<CodedMemberRef> {
+export interface SourceCube extends CubeBase<SourceMemberRef> {
   stage: "source";
 }
 export interface CanonicalCube extends CubeBase<Member> {

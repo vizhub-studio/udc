@@ -1,4 +1,5 @@
 import type { SemanticSchema } from "./types";
+import { validateDimensionRepresentation } from "./temporal";
 import {
   assertBound,
   assertFieldName,
@@ -25,8 +26,7 @@ export function validateSemanticSchema(
   for (const mapping of schema.dimensions) {
     assertFieldName(mapping.field, "field");
     assertId(mapping.dimension.id, "dimension");
-    assertId(mapping.codelist.id, "codelist");
-    assertId(mapping.codelist.revision, "codelist revision");
+    validateDimensionRepresentation(mapping);
     if (!mapping.dimension.name.trim())
       throw new UdcError("INVALID", "Empty dimension name");
     if (dims.has(mapping.dimension.id))
