@@ -4,6 +4,307 @@ A framework-independent TypeScript library for **semantic data integration and d
 
 [Watch the presentation](https://youtu.be/69E7t4gpCzk) · [npm package](https://www.npmjs.com/package/@vizhub/udc)
 
+## Ontology and architecture
+
+UDC separates semantic identity from physical dataset representation. These diagrams describe the semantic model, source lineage, temporal semantics, and analytical transformations.
+
+### Core semantic ontology
+
+A dimension identifies a semantic axis. A codelist provides a source vocabulary for that axis, while a concordance resolves reviewed code mappings to canonical members. A dimension field mapping uses either a codelist or a native temporal mapping, never both.
+
+```mermaid
+flowchart TD
+    Schema["SemanticSchema<br/>id · revision"]
+    DFM["DimensionFieldMapping<br/>field"]
+    MFM["MeasureFieldMapping<br/>field · scale"]
+    Dim["Dimension<br/>id · name · temporalGranularity?"]
+    Measure["MeasureDefinition<br/>id · name · unit · aggregation<br/>temporalObservation? · aggregationByDimension?"]
+    CL["Codelist<br/>id · revision"]
+    TM["TemporalMapping<br/>granularity · format · version? · locale?"]
+    Coded["CodedMemberRef<br/>dimensionId · codelistId<br/>codelistRevision · code"]
+    TRef["TemporalMemberRef<br/>dimensionId · code · period"]
+    Member["Member<br/>dimensionId · id"]
+    Con["Concordance<br/>revision"]
+    CM["CodeMapping<br/>relationship · verified · revision<br/>provenance · effectiveFrom? · effectiveTo?"]
+    Res["Resolution<br/>resolved · unresolved · conflict"]
+
+    Schema -->|dimensions| DFM
+    Schema -->|measures| MFM
+    DFM --> Dim
+    DFM -->|categorical| CL
+    DFM -->|temporal| TM
+    MFM --> Measure
+    Coded -->|references| CL
+    Coded --> Dim
+    TRef --> TM
+    TRef --> Dim
+    Member --> Dim
+    Con -->|uses reviewed mappings| CM
+    CM -->|source or optional target| Coded
+    CM -->|optional canonical target| Member
+    Coded -->|resolve| Con
+    Con --> Res
+    Res -->|when resolved| Member
+    TRef -->|canonicalize period| Member
+```
+
+### Observations, coordinates, and provenance
+
+Each observation has a coordinate and a measure-keyed record of values. Atomic values preserve the source coordinate, row and revision information, even after canonicalization.
+
+```mermaid
+flowchart TD
+    Cube["CubeBase<br/>schemaRevisions · concordanceRevisions"]
+    Dim["Dimension"]
+    Measure["MeasureDefinition"]
+    Snapshot["DatasetSnapshot<br/>datasetId · revision? · sourceId?<br/>vizId? · commitId? · sourceKey?"]
+    Obs["Observation<br/>cellKey"]
+    Coord["Coordinate"]
+    Ref["MemberRef"]
+    Coded["CodedMemberRef"]
+    Temporal["TemporalMemberRef"]
+    Canonical["Member"]
+    Value["MeasureValue<br/>value: number or null"]
+    Provenance["MeasureProvenance<br/>sourceRow · schemaId · schemaRevision<br/>measureId · unit · concordanceRevision?<br/>mappingRevisions?"]
+    SourceCoord["Coordinate of SourceMemberRef"]
+    SourceRef["SourceMemberRef"]
+    Time["ObservationTime"]
+
+    Cube -->|dimensions| Dim
+    Cube -->|measures| Measure
+    Cube -->|snapshots| Snapshot
+    Cube -->|observations| Obs
+    Obs --> Coord
+    Obs -->|values| Value
+    Coord -->|members| Ref
+    Ref -->|variant| Coded
+    Ref -->|variant| Temporal
+    Ref -->|variant| Canonical
+    Value -->|measure key| Measure
+    Value --> Provenance
+    Provenance --> Snapshot
+    Provenance -->|original source coordinate| SourceCoord
+    SourceCoord --> SourceRef
+    SourceRef -->|variant| Coded
+    SourceRef -->|variant| Temporal
+    Provenance -->|optional timing| Time
+```
+
+### Temporal ontology and aggregation semantics
+
+UDC distinguishes calendar membership, observation timing and duration quantities. A population value for 2024 may be a July 1 snapshot, whereas births in 2024 may be an annual total. A duration is a number with a unit, not a position on the timeline. The current reference system is Gregorian UTC.
+
+The blue nodes below belong to the [W3C Time Ontology in OWL (OWL-Time)](https://www.w3.org/TR/owl-time/). Dashed cross-ontology links denote conceptual correspondence, not formal OWL equivalence or an RDF implementation.
+
+```mermaid
+flowchart TD
+    subgraph UDC["UDC"]
+        Dim["Dimension"]
+        Grain["TemporalGranularity<br/>year · quarter · month · day"]
+        Mapping["TemporalMapping<br/>format · locale? · version?"]
+        Period["TemporalMemberRef<br/>canonical calendar period"]
+        MFM["MeasureFieldMapping"]
+        TimeMap["ObservationTimeMapping<br/>instant field · interval fields<br/>calendarPeriod dimensionId"]
+        Prov["MeasureProvenance"]
+        Timing["ObservationTime"]
+        Point["instant variant<br/>at · referenceSystem"]
+        Span["interval variant<br/>start · end · referenceSystem"]
+        Reference["gregorian-utc"]
+        Measure["MeasureDefinition<br/>unit"]
+        Kind["TemporalObservationKind<br/>stock · intervalTotal · intervalAverage<br/>duration · ratio"]
+        DurationValue["Duration quantity<br/>numeric value and temporal unit"]
+        Default["AggregationOperator<br/>sum · count · average · none · min · max"]
+        Axis["AxisAggregation<br/>sum · average · none · min · max<br/>first · last · firstNonEmpty · lastNonEmpty"]
+
+        Dim --> Grain
+        Mapping --> Grain
+        Period --> Mapping
+        Period -->|calendar bounds| Span
+        MFM --> Measure
+        MFM --> TimeMap
+        TimeMap -->|produces| Timing
+        Prov -->|optional| Timing
+        Timing -->|variant| Point
+        Timing -->|variant| Span
+        Point --> Reference
+        Span --> Reference
+        Measure --> Kind
+        Kind -->|duration| DurationValue
+        Measure -->|default| Default
+        Measure -->|by dimension| Axis
+    end
+
+    subgraph OWL["W3C OWL-Time"]
+        Entity["TemporalEntity"]
+        OInstant["Instant"]
+        OInterval["Interval"]
+        Proper["ProperInterval"]
+        Calendar["DateTimeInterval"]
+        Description["DateTimeDescription"]
+        Position["TemporalPosition"]
+        Extent["TemporalDuration"]
+        ODuration["Duration"]
+        Unit["TemporalUnit"]
+        TRS["TRS"]
+
+        OInstant -->|subclass of| Entity
+        OInterval -->|subclass of| Entity
+        Proper -->|subclass of| OInterval
+        Calendar -->|subclass of| Proper
+        Calendar -->|hasDateTimeDescription| Description
+        Description -->|subclass via GeneralDateTimeDescription| Position
+        OInstant -->|inTemporalPosition| Position
+        Position -->|hasTRS| TRS
+        Entity -->|hasTemporalDuration| Extent
+        ODuration -->|subclass of| Extent
+        ODuration -->|unitType| Unit
+        Proper -->|hasBeginning or hasEnd| OInstant
+    end
+
+    Point -.->|corresponds to| OInstant
+    Span -.->|corresponds to| Proper
+    Period -.->|calendar interval analogue| Calendar
+    DurationValue -.->|corresponds to| ODuration
+    Reference -.->|reference-system choice| TRS
+
+    classDef owl fill:#dbeafe,stroke:#2563eb,color:#172554
+    class Entity,OInstant,OInterval,Proper,Calendar,Description,Position,Extent,ODuration,Unit,TRS owl
+```
+
+OWL-Time provides the temporal concepts; UDC adds measure-specific observation and aggregation policies. Calendar quarters are UDC-defined groupings, not a claim that OWL-Time defines a quarter unit. UDC uses half-open intervals for overlap checks and calendar calculations.
+
+For example, population may use sum across geography and lastNonEmpty across time. An interval total may sum over nonoverlapping periods. Ratios and interval averages require care; weighted-average inference and automatic ratio recomputation are not provided.
+
+### Cube stages and analytical transformations
+
+Different cube stages preserve the distinction between atomic observations, sparse joins, aggregate accumulators and calculated values. The query result is terminal rather than an implicitly re-aggregatable cube.
+
+```mermaid
+flowchart TD
+    Source["SourceCube"]
+    Canonical["CanonicalCube"]
+    Sparse["SparseIntegratedCube<br/>join: left · right · full"]
+    Agg["AggregatedCube"]
+    Calc["CalculatedCube<br/>inputStage"]
+    Result["QueryResult<br/>inputStage"]
+    SparseObs["SparseIntegratedObservation"]
+    Presence["JoinPresence<br/>left · right · sources?"]
+    AggObs["AggregatedObservation"]
+    AggValue["AggregatedMeasureValue<br/>value: number or null"]
+    State["AggregateAccumulator<br/>sum · count · extremum?<br/>operator? · selectedPeriod?"]
+    Provenance["MeasureProvenance"]
+    CalcObs["CalculatedObservation"]
+    CalcValue["CalculatedMeasureValue<br/>value: number or null"]
+    CalcDef["CalculatedMeasureDefinition<br/>id · name · unit"]
+    Expr["MeasureExpression<br/>measure · constant · binary"]
+
+    Source -->|canonicalize| Canonical
+    Canonical -->|inner join| Canonical
+    Canonical -->|outer join| Sparse
+    Canonical -->|aggregate or roll up| Agg
+    Agg -->|further rollup| Agg
+    Canonical -->|calculate| Calc
+    Agg -->|calculate| Calc
+    Sparse -->|calculate| Calc
+    Canonical --> Result
+    Agg --> Result
+    Sparse --> Result
+    Calc --> Result
+    Sparse --> SparseObs
+    SparseObs --> Presence
+    Agg --> AggObs
+    AggObs --> AggValue
+    AggValue --> State
+    AggValue -->|contributors| Provenance
+    Calc --> CalcDef
+    CalcDef --> Expr
+    Calc --> CalcObs
+    CalcObs --> CalcValue
+    CalcValue -->|input contributors| Provenance
+```
+
+### Hierarchies and classification
+
+Codelists express source vocabularies; hierarchies express relationships between canonical members. Rollups use an explicit revision-pinned hierarchy and retain evidence of the edges used.
+
+```mermaid
+flowchart TD
+    Dim["Dimension"]
+    CL["Codelist"]
+    Coded["CodedMemberRef"]
+    Member["Member"]
+    Definition["HierarchyDefinition<br/>key · dimensionId · revision · edition?"]
+    Input["HierarchyEdgeInput"]
+    Hierarchy["Hierarchy<br/>key · dimensionId · revision · edition?"]
+    Nav["NavigableHierarchy"]
+    Edge["HierarchyEdge"]
+    Prov["HierarchyProvenance"]
+    Snapshot["DatasetSnapshot"]
+    Evidence["HierarchyRollupEvidence<br/>key · dimensionId · revision · edition?"]
+    Aggregate["AggregatedCube"]
+
+    Coded --> CL
+    Coded --> Dim
+    Member --> Dim
+    Definition --> Dim
+    Definition --> Input
+    Input -->|child and parent| Member
+    Input --> Prov
+    Definition -->|resolve| Hierarchy
+    Nav -->|extends| Hierarchy
+    Hierarchy --> Edge
+    Edge -->|child| Member
+    Edge -->|parent| Member
+    Edge --> Prov
+    Prov --> Snapshot
+    Prov -->|source codes| Coded
+    Aggregate --> Evidence
+    Evidence -->|used edges| Edge
+```
+
+### Dataset coverage and geographic semantics
+
+Coverage identifies which canonical members are observed, without requiring a numeric measure. Geographic datasets associate those same members with geometry references. The host can use the associations to render a map.
+
+```mermaid
+flowchart TD
+    Stats["Statistical dataset"] --> Obs["Observations"]
+    Coverage["Dataset coverage"] -->|resolve observed members| Members["Canonical spatial members"]
+    Obs -->|coordinates| Members
+    Geo["Geographic dataset<br/>GeoJSON or TopoJSON"] --> Geometry["Geometry references"]
+    Geometry -->|canonical member identity| Members
+    Members --> Association["Geographic association"]
+    Association --> Map["Map visualization (host)"]
+```
+
+### Architectural summary
+
+```mermaid
+flowchart TD
+    Dataset["Physical dataset"] --> Schema["Semantic schema"]
+    Schema --> Dims["Dimensions"]
+    Schema --> Measures["Measures"]
+    Dims --> Codes["Codelists"]
+    Dims --> Time["Native temporal mappings"]
+    Codes --> Con["Concordances"]
+    Con --> Members["Canonical members"]
+    Time --> Members
+    Members --> Hierarchy["Hierarchies"]
+    Members --> Coordinates["Coordinates"]
+    Measures --> Values["Measure values"]
+    Coordinates --> Obs["Observations"]
+    Values --> Obs
+    Prov["Source provenance"] --> Values
+    Timing["Observation timing"] --> Prov
+    Obs --> Cube["Canonical cube"]
+    Cube --> Engine["UDC query engine"]
+    Hierarchy --> Engine
+    Policies["Aggregation policies"] --> Engine
+    Engine --> Result["Query result"]
+    Members --> Geography["Geographic association"]
+    Members --> Coverage["Dataset coverage"]
+```
+
 <img width="1783" height="583" alt="image" src="https://github.com/user-attachments/assets/e5121df2-fc72-4235-9590-ebad8354f66a" />
 
 ## Install
