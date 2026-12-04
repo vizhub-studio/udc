@@ -1,4 +1,4 @@
-import type { AggregatedCube, AggregatedMeasureValue, AggregatedObservation, AxisAggregation, CanonicalCube, Coordinate, Dimension, MeasureDefinition, MeasureProvenance, Member } from "./types";
+import type { AggregatedCube, AggregatedMeasureValue, AggregatedObservation, CanonicalCube, Coordinate, Dimension, MeasureDefinition, MeasureProvenance, Member } from "./types";
 import { assertBound, UDC_LIMITS, UdcError } from "./limits";
 import { getCellKey } from "./coordinate";
 import { axisOperator, coarsenPeriod, isOrderedOperator, normalizeInstant, validateMeasureSemantics } from "./observation-time";
@@ -40,6 +40,7 @@ function checkIntervals(rows: readonly Row[], id: string, axis: Dimension): void
   // Called for one reduced series at a time. Other coordinates remain fixed.
   const intervals = rows.flatMap(row => {
     const value = row.values[id];
+    if (!value) return fail("Missing measure value");
     if (value.value === null) return [];
     const entries = provenance(value).map(p => {
       const t = p.observationTime;
@@ -132,6 +133,7 @@ function reduceAxis(cube: Input, axis: Dimension, to?: TemporalGranularity): Agg
     observations:observations.sort((a,b)=>cmp(a.cellKey,b.cellKey))};
 }
 export function aggregateByAxes(cube: Input, retained: readonly string[], order?: readonly string[]): AggregatedCube {
+  if (!cube || (cube.stage !== "canonical" && cube.stage !== "aggregated")) return fail("Expected dense canonical input");
   const axes=validateReductionOrder(cube.dimensions,cube.measures,retained,order);
   if (!axes.length) {
     if (cube.stage==="aggregated") return cube;
@@ -147,6 +149,7 @@ export function aggregateByAxes(cube: Input, retained: readonly string[], order?
 }
 /** Explicit calendar-aligned coarsening; never interpolates or changes the source observation timing. */
 export function rollupTemporalCube(cube: Input, dimensionId: string, to: TemporalGranularity): AggregatedCube {
+  if (!cube || (cube.stage !== "canonical" && cube.stage !== "aggregated")) return fail("Expected dense canonical input");
   const axis=cube.dimensions.find(d=>d.id===dimensionId);
   if (!axis?.temporalGranularity) return fail("Calendar rollup requires native temporal dimension");
   for (const m of cube.measures) {

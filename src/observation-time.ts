@@ -113,7 +113,8 @@ export function validateObservationMapping(measure: MeasureDefinition, mapping: 
 
 /** Default temporal protection applies even when no explicit policy was declared. */
 export function axisOperator(measure: MeasureDefinition, dimension: Dimension): AxisAggregation | "count" {
-  const explicit = measure.aggregationByDimension?.[dimension.id];
+  const explicit = measure.aggregationByDimension && Object.hasOwn(measure.aggregationByDimension, dimension.id)
+    ? measure.aggregationByDimension[dimension.id] : undefined;
   if (explicit !== undefined) return explicit;
   if (dimension.temporalGranularity && measure.temporalObservation !== undefined) {
     if (measure.temporalObservation === "stock" || measure.temporalObservation === "intervalAverage" ||
