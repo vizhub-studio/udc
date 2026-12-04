@@ -67,12 +67,26 @@ export type AggregationOperator =
   "sum" | "count" | "average" | "none" | "min" | "max";
 
 /** OWL-Time inspired semantics; a duration is a quantity, not a time position. */
-export type TemporalObservationKind = "stock" | "intervalTotal" | "intervalAverage" | "duration" | "ratio";
-export type AxisAggregation = "sum" | "average" | "min" | "max" | "none" |
-  "first" | "last" | "firstNonEmpty" | "lastNonEmpty";
+export type TemporalObservationKind =
+  "stock" | "intervalTotal" | "intervalAverage" | "duration" | "ratio";
+export type AxisAggregation =
+  | "sum"
+  | "average"
+  | "min"
+  | "max"
+  | "none"
+  | "first"
+  | "last"
+  | "firstNonEmpty"
+  | "lastNonEmpty";
 export type ObservationTime =
   | { kind: "instant"; at: string; referenceSystem: "gregorian-utc" }
-  | { kind: "interval"; start: string; end: string; referenceSystem: "gregorian-utc" };
+  | {
+      kind: "interval";
+      start: string;
+      end: string;
+      referenceSystem: "gregorian-utc";
+    };
 export type ObservationTimeMapping =
   | { kind: "instant"; field: string }
   | { kind: "interval"; startField: string; endField: string }

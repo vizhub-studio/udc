@@ -8,7 +8,13 @@ import type {
 } from "./types";
 import { getCellKey } from "./coordinate";
 import { validatePeriod } from "./temporal";
-import { assertBound, assertId, assertUnit, UdcError, UDC_LIMITS } from "./limits";
+import {
+  assertBound,
+  assertId,
+  assertUnit,
+  UdcError,
+  UDC_LIMITS,
+} from "./limits";
 
 export type JoinMode = "inner" | "left" | "right" | "full";
 export type OuterJoinMode = Exclude<JoinMode, "inner">;
@@ -25,10 +31,13 @@ function validate(cube: CanonicalCube): Map<string, Observation<Member>> {
   const out = new Map<string, Observation<Member>>();
   const declaredDimensions = cube.dimensions.map((d) => d.id).sort(stable);
   for (const dimension of cube.dimensions) {
-    if (dimension.temporalGranularity) for (const observation of cube.observations) {
-      const member = observation.coordinate.members.find(m => m.dimensionId === dimension.id);
-      if (member) validatePeriod(member.id, dimension.temporalGranularity);
-    }
+    if (dimension.temporalGranularity)
+      for (const observation of cube.observations) {
+        const member = observation.coordinate.members.find(
+          (m) => m.dimensionId === dimension.id,
+        );
+        if (member) validatePeriod(member.id, dimension.temporalGranularity);
+      }
   }
   const declaredMeasures = cube.measures
     .map((m) => {
@@ -102,7 +111,9 @@ export function integrateCubes(
   const left = validate(a);
   const right = validate(b);
   const dimIds = (dims: readonly Dimension[]) =>
-    dims.map((x) => JSON.stringify([x.id, x.temporalGranularity ?? null])).sort(stable);
+    dims
+      .map((x) => JSON.stringify([x.id, x.temporalGranularity ?? null]))
+      .sort(stable);
   if (
     new Set(dimIds(a.dimensions)).size !== a.dimensions.length ||
     new Set(dimIds(b.dimensions)).size !== b.dimensions.length ||
@@ -230,7 +241,11 @@ export function integrateManyCubes(
   const first = cubes[0];
   const last = cubes.length - 1;
   const dimIds = (cube: CanonicalCube) =>
-    cube.dimensions.map((dimension) => JSON.stringify([dimension.id, dimension.temporalGranularity ?? null])).sort(stable);
+    cube.dimensions
+      .map((dimension) =>
+        JSON.stringify([dimension.id, dimension.temporalGranularity ?? null]),
+      )
+      .sort(stable);
   const grain = JSON.stringify(dimIds(first));
   const datasetIds = new Set<string>();
   const measureIds = new Set<string>();

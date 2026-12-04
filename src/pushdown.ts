@@ -12,7 +12,18 @@ export function planSourcePushdown(
   capabilities: SourcePushdownCapabilities,
 ): SourcePushdownPlan | undefined {
   // Until a provider contract explicitly supports native periods, use the full loader.
-  if (plan.query.temporalRanges?.length || selected.source.temporalGranularities || plan.query.reductionOrder !== undefined || plan.query.temporalRollups?.length || selected.source.measures.some(m => m.aggregationByDimension !== undefined || m.temporalObservation !== undefined)) return undefined;
+  if (
+    plan.query.temporalRanges?.length ||
+    selected.source.temporalGranularities ||
+    plan.query.reductionOrder !== undefined ||
+    plan.query.temporalRollups?.length ||
+    selected.source.measures.some(
+      (m) =>
+        m.aggregationByDimension !== undefined ||
+        m.temporalObservation !== undefined,
+    )
+  )
+    return undefined;
   const allMeasures = selected.source.measures.map((m) => m.id);
   const filters =
     capabilities.filter === true ? (plan.query.filters ?? []) : [];

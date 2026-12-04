@@ -48,14 +48,12 @@ export function createCube(
       if (!Object.prototype.hasOwnProperty.call(row, mapping.field))
         throw new UdcError("INVALID", "Mapped field missing from input row");
     }
-    const members: SourceMemberRef[] = schema.dimensions.map(
-      (mapping) => {
-        const code = row[mapping.field];
-        if (typeof code !== "string" || !code.trim())
-          throw new UdcError("INVALID", "Missing dimension code");
-        return sourceMember(mapping, code, options);
-      },
-    );
+    const members: SourceMemberRef[] = schema.dimensions.map((mapping) => {
+      const code = row[mapping.field];
+      if (typeof code !== "string" || !code.trim())
+        throw new UdcError("INVALID", "Missing dimension code");
+      return sourceMember(mapping, code, options);
+    });
     const coordinate = { members };
     const cellKey = getCellKey(coordinate);
     if (seen.has(cellKey))
@@ -73,7 +71,15 @@ export function createCube(
           schemaRevision: schema.revision,
           measureId: measure.id,
           unit: measure.unit,
-          ...(observationTime ? { observationTime: resolveObservationTime(observationTime, row, members) } : {}),
+          ...(observationTime
+            ? {
+                observationTime: resolveObservationTime(
+                  observationTime,
+                  row,
+                  members,
+                ),
+              }
+            : {}),
         },
       };
     }
@@ -81,9 +87,11 @@ export function createCube(
   });
   return {
     stage: "source",
-    dimensions: schema.dimensions.map((x) => x.temporal
-      ? { ...x.dimension, temporalGranularity: x.temporal.granularity }
-      : x.dimension),
+    dimensions: schema.dimensions.map((x) =>
+      x.temporal
+        ? { ...x.dimension, temporalGranularity: x.temporal.granularity }
+        : x.dimension,
+    ),
     measures: schema.measures.map((x) => x.measure),
     observations,
     snapshots: [snapshot],
