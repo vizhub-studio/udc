@@ -1,4 +1,4 @@
-import { assertBound, assertId, UDC_LIMITS, UdcError } from "./limits";
+import { assertBound, assertId, assertUnit, UDC_LIMITS, UdcError } from "./limits";
 import type { CanonicalCube } from "./types";
 import { planCalculatedMeasures } from "./olap";
 import type { MeasurePredicate } from "./advanced-olap";
@@ -38,7 +38,7 @@ function normalizeSource(source: QuerySource): QuerySource {
   for (const id of dimensions) assertId(id, "dimension");
   for (const measure of measures) {
     assertId(measure.id, "measure");
-    assertId(measure.unit, "unit");
+    assertUnit(measure.unit, "unit");
     if (
       !["sum", "count", "average", "none", "min", "max"].includes(
         measure.aggregation,

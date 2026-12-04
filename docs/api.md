@@ -24,7 +24,33 @@ All documented functions and types are exported from `@vizhub/udc` and `src/inde
 
 Exported types include `CanonicalCoordinateDataset`, `DatasetCoverageCoordinate`, `ProjectedDatasetCoverage`, `DatasetCoverageObservation`, `DatasetCoverageSummary`, `JoinMode`, `OuterJoinMode`, `SparseIntegratedObservation`, `SparseIntegratedCube`, `DatasetSnapshot`, `Dimension`, `Codelist`, `CodedMemberRef`, `Member`, `MemberRef`, `Coordinate`, `CellKey`, `DimensionFieldMapping`, `AggregationOperator`, `MeasureDefinition`, `MeasureFieldMapping`, `SemanticSchema`, `MeasureProvenance`, `MeasureValue`, `Observation`, `CubeBase`, `SourceCube`, `CanonicalCube`, `AggregateAccumulator`, `AggregatedMeasureValue`, `AggregatedObservation`, `AggregatedCube`, `Relationship`, `CodeMapping`, `Resolution`, `Concordance`, `ConcordanceContext`, `IntegrationOptions`, `UdcErrorCode`, `HierarchyDefinition`, `HierarchyEdgeInput`, `HierarchyEdge`, `HierarchyProvenance`, and `Hierarchy`.
 
-`SemanticSchema` maps input columns to explicit `DimensionFieldMapping` and `MeasureFieldMapping` definitions. `MeasureDefinition` carries an ID, name, mandatory canonical unit and mandatory `aggregation: "sum" | "count" | "average" | "none" | "min" | "max"` declaration; each field mapping carries a scale. UDC does not infer column semantics.
+`SemanticSchema` maps input columns to explicit `DimensionFieldMapping` and `MeasureFieldMapping` definitions. `MeasureDefinition` carries an ID, name, mandatory canonical unit and mandatory `aggregation: "sum" | "count" | "average" | "none" | "min" | "max"` declaration; each field mapping carries a scale. UDC does not infer column semantics. `assertUnit` validates canonical unit labels independently of identifiers: symbols such as `%`, `°C`, `kg/m²`, and `# Public API
+
+All documented functions and types are exported from `@vizhub/udc` and `src/index.ts`. The source contains zero server/framework imports and no CSV/TSV parser. `createCube` accepts already-parsed records.
+
+| Export                    | Signature / behavior                                                                                                                |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `createCube`              | `(rows, semanticSchema, datasetSnapshot) => SourceCube`                                                                             |
+| `validateSemanticSchema`  | `(schema: SemanticSchema, columns?: readonly string[]) => void`; validates IDs, field coverage, aggregation declarations and limits |
+| `getCellKey`              | `(coordinate) => CellKey` with stable `udc-cell-v1:` prefix                                                                         |
+| `codedRef`                | Create `CodedMemberRef` for dimension/codelist/revision/code                                                                        |
+| `canonicalMember`         | Create canonical `Member` for dimension/member ID                                                                                   |
+| `memberIdentity`          | `(member: MemberRef) => string`; canonical identity string used inside cell keys                                                    |
+| `resolveConcordance`      | `(mappings, {revision, at?}) => Concordance`                                                                                        |
+| `canonicalizeCube`        | `(source, concordance) => CanonicalCube`                                                                                            |
+| `integrateCubes`          | `(a, b, {join:"inner"}) => CanonicalCube`; `left`/`right`/`full` return `SparseIntegratedCube`                                      |
+| `aggregateCube`           | `(canonicalOrAggregatedCube, retainDimensionIds) => AggregatedCube`; explicitly reduce coordinates using declared measure policies  |
+| `createHierarchy`         | `(definition: HierarchyDefinition) => Hierarchy`; deterministic, validated canonical parent/ancestor traversal without IO           |
+| `sliceCube`               | `(cube, member) => CanonicalCube or SparseIntegratedCube` (same stage as input)                                                     |
+| `projectDatasetCoverage`  | `(singleCanonicalCubeOrCoordinateDataset, dimensionIds) => ProjectedDatasetCoverage` (one dataset)                                  |
+| `countDatasetCoverage`    | `(projectedDatasets, outputDimensions) => DatasetCoverageSummary` (distinct dataset IDs at every observed coordinate)               |
+| `UDC_LIMITS`              | Exported resource ceilings; see [limits](limitations.md)                                                                            |
+| `UdcError`                | Typed exception with `code: UdcErrorCode`                                                                                           |
+| `assertId`, `assertBound` | Low-level validators that throw `UdcError` on invalid identifiers or exhausted budgets                                              |
+
+Exported types include `CanonicalCoordinateDataset`, `DatasetCoverageCoordinate`, `ProjectedDatasetCoverage`, `DatasetCoverageObservation`, `DatasetCoverageSummary`, `JoinMode`, `OuterJoinMode`, `SparseIntegratedObservation`, `SparseIntegratedCube`, `DatasetSnapshot`, `Dimension`, `Codelist`, `CodedMemberRef`, `Member`, `MemberRef`, `Coordinate`, `CellKey`, `DimensionFieldMapping`, `AggregationOperator`, `MeasureDefinition`, `MeasureFieldMapping`, `SemanticSchema`, `MeasureProvenance`, `MeasureValue`, `Observation`, `CubeBase`, `SourceCube`, `CanonicalCube`, `AggregateAccumulator`, `AggregatedMeasureValue`, `AggregatedObservation`, `AggregatedCube`, `Relationship`, `CodeMapping`, `Resolution`, `Concordance`, `ConcordanceContext`, `IntegrationOptions`, `UdcErrorCode`, `HierarchyDefinition`, `HierarchyEdgeInput`, `HierarchyEdge`, `HierarchyProvenance`, and `Hierarchy`.
+
+`SemanticSchema` maps input columns to explicit `DimensionFieldMapping` and `MeasureFieldMapping` definitions. `MeasureDefinition` carries an ID, name, mandatory canonical unit and mandatory `aggregation: "sum" | "count" | "average" | "none" | "min" | "max"` declaration; each field mapping carries a scale.  are valid. Units must be nonblank, at most 128 UTF-16 code units, and contain neither surrounding whitespace nor control characters. Unit strings remain exact, case-sensitive labels; no conversion or aliasing is implied.
 
 The `Resolution` result of a concordance has distinct `resolved`, `unresolved` and `conflict` statuses. Do not treat failure as an inferred match.
 

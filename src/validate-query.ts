@@ -1,4 +1,4 @@
-import { assertBound, assertId, UDC_LIMITS, UdcError } from "./limits";
+import { assertBound, assertId, assertUnit, UDC_LIMITS, UdcError } from "./limits";
 import type { QuerySpec } from "./query-types";
 
 type Obj = Record<string, unknown>;
@@ -216,7 +216,7 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
       if (seen.has(measureId))
         throw new UdcError("DUPLICATE", "Duplicate calculated measure");
       seen.add(measureId);
-      id(d.unit);
+      assertUnit(d.unit, "calculated unit");
       if (typeof d.name !== "string" || !d.name.trim() || d.name.length > 256)
         invalid("calculated measure name");
       nodes = 0;
