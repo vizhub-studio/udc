@@ -11,6 +11,8 @@ export function planSourcePushdown(
   selected: QueryPlanSource,
   capabilities: SourcePushdownCapabilities,
 ): SourcePushdownPlan | undefined {
+  // Until a provider contract explicitly supports native periods, use the full loader.
+  if (plan.query.temporalRanges?.length || selected.source.temporalGranularities) return undefined;
   const allMeasures = selected.source.measures.map((m) => m.id);
   const filters =
     capabilities.filter === true ? (plan.query.filters ?? []) : [];

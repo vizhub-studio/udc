@@ -59,6 +59,7 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
       "measures",
       "aggregationOverrides",
       "filters",
+      "temporalRanges",
       "drilldown",
       "rollups",
       "calculatedMeasures",
@@ -142,6 +143,21 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
         throw new UdcError("DUPLICATE", "Duplicate dimension filter");
       seen.add(dim);
       ids(f.memberIds, UDC_LIMITS.rows, "members", false);
+    }
+  }
+  if (q.temporalRanges !== undefined) {
+    const seen = new Set<string>();
+    for (const item of arr(q.temporalRanges, UDC_LIMITS.columns, "temporal ranges")) {
+      const range = obj(item, ["dimensionId", "start", "end", "includeStart", "includeEnd"], "temporal range");
+      const axis = id(range.dimensionId);
+      if (seen.has(axis)) throw new UdcError("DUPLICATE", "Duplicate temporal range");
+      seen.add(axis);
+      if (range.start === undefined && range.end === undefined) invalid("empty temporal range");
+      if (range.start !== undefined) id(range.start);
+      if (range.end !== undefined) id(range.end);
+      for (const [flag, bound] of [["includeStart", "start"], ["includeEnd", "end"]]) {
+        if (range[flag] !== undefined && (typeof range[flag] !== "boolean" || range[bound] === undefined)) invalid("temporal range inclusivity");
+      }
     }
   }
   if (q.drilldown !== undefined) {

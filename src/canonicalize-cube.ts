@@ -20,6 +20,8 @@ export function canonicalizeCube(
         validatePeriod(ref.period, ref.temporal.granularity);
         return canonicalMember(ref.dimensionId, ref.period);
       }
+      if (source.dimensions.find(d => d.id === ref.dimensionId)?.temporalGranularity)
+        throw new UdcError("INCOMPATIBLE", "Coded member on temporal axis");
       if (!concordance) throw new UdcError("UNRESOLVED", "Categorical concordance required");
       const result = concordance.resolve(ref);
       if (result.status !== "resolved")

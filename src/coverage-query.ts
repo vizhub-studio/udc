@@ -1,6 +1,7 @@
 import type {
   CellKey,
-  CodedMemberRef,
+  SourceMemberRef,
+  TemporalMapping,
   Codelist,
   Concordance,
   Coordinate,
@@ -9,7 +10,8 @@ import type {
   DimensionFieldMapping,
   Member,
 } from "./types";
-import { codedRef, getCellKey } from "./coordinate";
+import { canonicalMember, getCellKey } from "./coordinate";
+import { sourceMember, validateTemporalMapping, validatePeriod, type TemporalOptions } from "./temporal";
 import {
   assertBound,
   assertFieldName,
@@ -27,10 +29,10 @@ import {
  */
 
 /** A fully mapped dimension: it always names a versioned code list. */
-export interface CodedCoverageDimension {
-  dimension: Dimension;
-  codelist: Codelist;
-}
+export type CodedCoverageDimension = { dimension: Dimension } & (
+  | { codelist: Codelist; temporal?: never }
+  | { temporal: TemporalMapping; codelist?: never }
+);
 
 /** Dimension-only schema. Every dimension must name a code list. */
 export interface CodedCoverageSchema {
@@ -45,7 +47,7 @@ export interface CodedCoverageSource {
   snapshot: DatasetSnapshot & { revision: string };
   dimensions: readonly CodedCoverageDimension[];
   schemaRevisions: readonly string[];
-  coordinates: readonly Coordinate<CodedMemberRef>[];
+  coordinates: readonly Coordinate<SourceMemberRef>[];
 }
 
 /** Metadata for planning; carries no coordinates. */
@@ -81,7 +83,7 @@ export interface CoverageQueryPlan {
 
 /** One distinct coded coordinate of the retained dimensions. */
 export interface CoverageQueryMember {
-  coordinate: Coordinate<CodedMemberRef>;
+  coordinate: Coordinate<SourceMemberRef>;
   cellKey: CellKey;
   /** Number of source rows collapsing to this coordinate. */
   sourceCoordinateCount: number;
@@ -126,21 +128,29 @@ function normalizeDimensions(
   assertBound(dimensions.length, UDC_LIMITS.columns, "coverage dimensions");
   const seen = new Set<string>();
   const result = dimensions.map((entry) => {
-    if (!entry || !entry.dimension || !entry.codelist)
-      throw new UdcError("INVALID", "Dimension needs a code list");
-    const { dimension, codelist } = entry;
+    if (!entry || !entry.dimension || (!!entry.codelist === !!entry.temporal))
+      throw new UdcError("INVALID", "Dimension needs exactly one representation");
+    const { dimension, codelist, temporal } = entry;
     assertId(dimension.id, "dimension");
-    assertId(codelist.id, "codelist");
-    assertId(codelist.revision, "codelist revision");
+    if (temporal) {
+      validateTemporalMapping(temporal);
+      if (dimension.temporalGranularity !== undefined && dimension.temporalGranularity !== temporal.granularity)
+        throw new UdcError("INVALID", "Conflicting temporal grain");
+    } else {
+      if (dimension.temporalGranularity !== undefined)
+        throw new UdcError("INVALID", "Categorical dimension has temporal grain");
+      assertId(codelist!.id, "codelist");
+      assertId(codelist!.revision, "codelist revision");
+    }
     if (typeof dimension.name !== "string" || !dimension.name.trim())
       throw new UdcError("INVALID", "Empty dimension name");
     if (seen.has(dimension.id))
       throw new UdcError("DUPLICATE", "Duplicate dimension");
     seen.add(dimension.id);
-    return {
-      dimension: { id: dimension.id, name: dimension.name },
-      codelist: { id: codelist.id, revision: codelist.revision },
-    };
+    const base = { dimension: { id: dimension.id, name: dimension.name } };
+    return temporal
+      ? { dimension: { ...base.dimension, temporalGranularity: temporal.granularity }, temporal: { ...temporal } }
+      : { ...base, codelist: { id: codelist!.id, revision: codelist!.revision } };
   });
   return result.sort((a, b) => stable(a.dimension.id, b.dimension.id));
 }
@@ -169,6 +179,7 @@ export function createCodedCoverageSource(
   rows: readonly Record<string, string>[],
   schema: CodedCoverageSchema,
   snapshot: DatasetSnapshot & { revision: string },
+  options: TemporalOptions = {},
 ): CodedCoverageSource {
   validateSnapshot(snapshot);
   if (!schema || typeof schema !== "object")
@@ -194,21 +205,21 @@ export function createCodedCoverageSource(
       throw new UdcError("INVALID", "Missing mapped column");
   }
   const dimensions = normalizeDimensions(
-    schema.dimensions.map(({ dimension, codelist }) => ({
-      dimension,
-      codelist,
-    })),
+    schema.dimensions.map(({ dimension, codelist, temporal }) => temporal
+      ? { dimension, temporal }
+      : { dimension, codelist: codelist! }),
   );
   const coordinates = rows.map((row) => {
     if (!row || typeof row !== "object")
       throw new UdcError("INVALID", "Invalid tabular row");
-    const members = schema.dimensions.map(({ field, dimension, codelist }) => {
+    const members = schema.dimensions.map((mapping) => {
+      const { field } = mapping;
       if (!Object.prototype.hasOwnProperty.call(row, field))
         throw new UdcError("INVALID", "Mapped field missing from input row");
       const code = row[field];
       if (typeof code !== "string" || !code.trim())
         throw new UdcError("INVALID", "Missing dimension code");
-      return codedRef(dimension.id, codelist.id, codelist.revision, code);
+      return sourceMember(mapping, code, options);
     });
     members.sort((a, b) => stable(a.dimensionId, b.dimensionId));
     return { members };
@@ -331,7 +342,7 @@ export function executeCoverageQuery(
   if (!source) throw new UdcError("UNRESOLVED", "Coverage source missing");
 
   const declared = new Map(
-    plan.source.dimensions.map((d) => [d.dimension.id, d.codelist] as const),
+    plan.source.dimensions.map((d) => [d.dimension.id, d] as const),
   );
   const sourceDimensionIds = [...declared.keys()].sort(stable);
   const retained = new Set(plan.query.dimensions);
@@ -346,13 +357,18 @@ export function executeCoverageQuery(
     if (!coordinate || !Array.isArray(coordinate.members))
       throw new UdcError("INVALID", "Invalid coverage coordinate");
     // Array.isArray widens the element type to any; keep the declared type.
-    const refs: readonly CodedMemberRef[] = coordinate.members;
+    const refs: readonly SourceMemberRef[] = coordinate.members;
     for (const member of refs) {
-      if (!member || member.kind !== "coded")
-        throw new UdcError("INCOMPATIBLE", "Coverage requires coded members");
-      const codelist = declared.get(member.dimensionId);
+      const declaration = member && declared.get(member.dimensionId);
+      if (member?.kind === "temporal") {
+        if (!declaration?.temporal || JSON.stringify(declaration.temporal) !== JSON.stringify(member.temporal))
+          throw new UdcError("INCOMPATIBLE", "Coverage temporal mapping mismatch");
+        validatePeriod(member.period, declaration.temporal.granularity);
+        continue;
+      }
+      const codelist = declaration?.codelist;
       if (
-        !codelist ||
+        !member || member.kind !== "coded" || !codelist ||
         codelist.id !== member.codelistId ||
         codelist.revision !== member.codelistRevision
       )
@@ -393,10 +409,9 @@ export function executeCoverageQuery(
     snapshot: { ...plan.source.snapshot },
     dimensions: plan.source.dimensions
       .filter((d) => retained.has(d.dimension.id))
-      .map((d) => ({
-        dimension: { ...d.dimension },
-        codelist: { ...d.codelist },
-      })),
+      .map((d) => d.temporal
+        ? { dimension: { ...d.dimension }, temporal: { ...d.temporal } }
+        : { dimension: { ...d.dimension }, codelist: { ...d.codelist! } }),
     members,
     totalMembers: ordered.length,
     truncated: members.length < ordered.length,
@@ -418,7 +433,7 @@ export interface ResolvedCoverageMembers {
   members: readonly Member[];
   /** Coded members left out because they did not resolve exactly. */
   diagnostics: readonly CoverageResolutionDiagnostic[];
-  concordanceRevision: string;
+  concordanceRevision?: string;
   /** False if coverage was truncated or any code failed resolution. */
   complete: boolean;
 }
@@ -432,12 +447,12 @@ export interface ResolvedCoverageMembers {
 export function resolveCoverageMembers(
   result: CoverageQueryResult,
   dimensionId: string,
-  concordance: Concordance,
+  concordance?: Concordance,
 ): ResolvedCoverageMembers {
   if (!result || result.stage !== "coverage-query-result")
     throw new UdcError("INVALID", "Expected a coverage query result");
   assertId(dimensionId, "dimension");
-  assertId(concordance.revision, "concordance revision");
+  if (concordance) assertId(concordance.revision, "concordance revision");
   if (!result.dimensions.some((d) => d.dimension.id === dimensionId))
     throw new UdcError("INCOMPATIBLE", "Result does not retain the dimension");
   const resolved = new Map<string, Member>();
@@ -448,6 +463,12 @@ export function resolveCoverageMembers(
     );
     if (!ref)
       throw new UdcError("INCOMPATIBLE", "Coverage member lacks the dimension");
+    if (ref.kind === "temporal") {
+      validatePeriod(ref.period, ref.temporal.granularity);
+      resolved.set(ref.period, canonicalMember(dimensionId, ref.period));
+      continue;
+    }
+    if (!concordance) throw new UdcError("UNRESOLVED", "Categorical concordance required");
     const resolution = concordance.resolve(ref);
     if (resolution.status !== "resolved") {
       diagnostics.push({
@@ -466,7 +487,7 @@ export function resolveCoverageMembers(
     dimensionId,
     members: [...resolved.values()].sort((a, b) => stable(a.id, b.id)),
     diagnostics,
-    concordanceRevision: concordance.revision,
+    ...(concordance ? { concordanceRevision: concordance.revision } : {}),
     complete: !result.truncated && diagnostics.length === 0,
   };
 }

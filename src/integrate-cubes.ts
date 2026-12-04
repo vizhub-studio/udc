@@ -7,6 +7,7 @@ import type {
   SparseIntegratedObservation,
 } from "./types";
 import { getCellKey } from "./coordinate";
+import { validatePeriod } from "./temporal";
 import { assertBound, assertId, UdcError, UDC_LIMITS } from "./limits";
 
 export type JoinMode = "inner" | "left" | "right" | "full";
@@ -23,6 +24,12 @@ function validate(cube: CanonicalCube): Map<string, Observation<Member>> {
   assertBound(cube.observations.length, UDC_LIMITS.rows, "input observations");
   const out = new Map<string, Observation<Member>>();
   const declaredDimensions = cube.dimensions.map((d) => d.id).sort(stable);
+  for (const dimension of cube.dimensions) {
+    if (dimension.temporalGranularity) for (const observation of cube.observations) {
+      const member = observation.coordinate.members.find(m => m.dimensionId === dimension.id);
+      if (member) validatePeriod(member.id, dimension.temporalGranularity);
+    }
+  }
   const declaredMeasures = cube.measures
     .map((m) => {
       assertId(m.id, "measure");

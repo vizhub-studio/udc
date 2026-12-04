@@ -11,6 +11,7 @@ import type {
   QueryStep,
 } from "./query-types";
 import { validateQuery } from "./validate-query";
+import { temporalGranularities, validatePeriod } from "./temporal";
 
 const sorted = (ids: readonly string[]) => [...ids].sort();
 const same = (a: readonly string[], b: readonly string[]) =>
@@ -51,9 +52,14 @@ function normalizeSource(source: QuerySource): QuerySource {
     new Set(measures.map((m) => m.id)).size !== measures.length
   )
     fail("DUPLICATE", "Duplicate source declarations");
+  const temporal = Object.entries(source.temporalGranularities ?? {}).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+  for (const [axis, grain] of temporal) {
+    if (!dimensions.includes(axis) || !temporalGranularities.includes(grain)) fail("INVALID", "Invalid temporal grain declaration");
+  }
   return {
     snapshot: { ...source.snapshot },
     dimensions,
+    ...(temporal.length ? { temporalGranularities: Object.fromEntries(temporal) } : {}),
     measures: measures.map((m) => ({ ...m })),
     schemaRevisions: sorted(source.schemaRevisions),
     concordanceRevisions: sorted(source.concordanceRevisions),
@@ -75,6 +81,7 @@ export function describeQuerySource(cube: CanonicalCube): QuerySource {
   return normalizeSource({
     snapshot: { ...snapshot, revision: snapshot.revision! },
     dimensions: cube.dimensions.map((d) => d.id),
+    temporalGranularities: Object.fromEntries(cube.dimensions.flatMap(d => d.temporalGranularity ? [[d.id, d.temporalGranularity]] : [])),
     measures: cube.measures,
     schemaRevisions: cube.schemaRevisions,
     concordanceRevisions: cube.concordanceRevisions,
@@ -107,6 +114,7 @@ export function planQuery(query: QuerySpec, catalog: QueryCatalog): QueryPlan {
   const requiredAxes = new Set([
     ...query.dimensions,
     ...(query.filters ?? []).map((f) => f.dimensionId),
+    ...(query.temporalRanges ?? []).map((f) => f.dimensionId),
   ]);
   const hierarchyAxes = new Set<string>();
   if (query.drilldown) {
@@ -228,6 +236,26 @@ export function planQuery(query: QuerySpec, catalog: QueryCatalog): QueryPlan {
   const grain = planSources[0].source.dimensions;
   if (planSources.some((s) => !same(s.source.dimensions, grain)))
     fail("INCOMPATIBLE", "Sources must share identical canonical grain");
+  const temporal = planSources[0].source.temporalGranularities ?? {};
+  if (planSources.some(s => JSON.stringify(s.source.temporalGranularities ?? {}) !== JSON.stringify(temporal)))
+    fail("INCOMPATIBLE", "Sources must share identical temporal grain");
+  for (const range of query.temporalRanges ?? []) {
+    const g = temporal[range.dimensionId];
+    if (!g) throw new UdcError("INCOMPATIBLE", "Range requires native temporal dimension");
+    if (range.start !== undefined) validatePeriod(range.start, g);
+    if (range.end !== undefined) validatePeriod(range.end, g);
+    if (range.start !== undefined && range.end !== undefined && range.start > range.end) fail("INVALID", "Reversed temporal range");
+  }
+  for (const filter of query.filters ?? []) {
+    const g = temporal[filter.dimensionId];
+    if (g) for (const id of filter.memberIds) validatePeriod(id, g);
+  }
+  for (const axis of Object.keys(temporal)) {
+    if (hierarchyAxes.has(axis)) fail("INCOMPATIBLE", "Native temporal rollup is not implicit");
+    if (!query.dimensions.includes(axis) && !(query.filters ?? []).some(f => f.dimensionId === axis && new Set(f.memberIds).size === 1) &&
+        planSources.some(s => s.measureIds.some(id => !overrides.has(id))))
+      fail("INCOMPATIBLE", "Dropping temporal axis requires explicit aggregation overrides");
+  }
   const aggregate = !same(grain, query.dimensions);
   const hierarchyReduction = hierarchyAxes.size > 0;
   const join = query.join ?? "inner";
@@ -284,7 +312,7 @@ export function planQuery(query: QuerySpec, catalog: QueryCatalog): QueryPlan {
     "intermediate measures",
   );
   const steps: QueryStep[] = [];
-  if (query.filters?.length) steps.push("filter-dimensions");
+  if (query.filters?.length || query.temporalRanges?.length) steps.push("filter-dimensions");
   if (planSources.length > 1) steps.push("integrate");
   if (query.drilldown) steps.push("drilldown");
   if (query.rollups?.length) steps.push("rollup");
