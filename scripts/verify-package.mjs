@@ -33,6 +33,9 @@ for (const name of [
   "QuerySourceRequest",
   "SourcePushdownPlan",
   "SourcePushdownProvider",
+  "TemporalMapping",
+  "TemporalParser",
+  "TemporalRange",
 ]) {
   assert.match(
     declarations,
@@ -56,6 +59,9 @@ for (const name of [
   "createInMemoryProvider",
   "planSourcePushdown",
   "aggregateCube",
+  "temporalRef",
+  "canonicalPeriod",
+  "validateTemporalMapping",
 ]) {
   assert.equal(typeof mod[name], "function", name + " must be exported");
 }
@@ -64,5 +70,5 @@ const bundle = readFileSync(
   new URL("../dist/index.js", import.meta.url),
   "utf8",
 );
-assert.doesNotMatch(bundle, /d3-dsv|csvParse|tsvParse/);
+assert.doesNotMatch(bundle, /d3-dsv|csvParse|tsvParse|d3-time-format|d3-time\//);
 console.log("Standalone ESM package smoke test passed.");
