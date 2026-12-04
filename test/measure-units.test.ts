@@ -89,7 +89,12 @@ async function run(query: QuerySpec) {
   const plan = planQuery(JSON.parse(JSON.stringify(query)), {
     sources: cubes.map(describeQuerySource),
   });
-  return executeQuery(plan, { provider: createInMemoryProvider(cubes) });
+  const selected = new Set(plan.sources.map(({ source }) => source.snapshot.datasetId));
+  return executeQuery(plan, {
+    provider: createInMemoryProvider(
+      cubes.filter((cube) => selected.has(cube.snapshots[0].datasetId)),
+    ),
+  });
 }
 
 const base: QuerySpec = {
@@ -131,7 +136,7 @@ describe("canonical measure unit labels", () => {
   ] as const)("queries %s at source grain", async (measure, expected) => {
     const result = await run({ ...base, measures: [measure] });
     expect(result.measures[0].unit).toBe("%");
-    expect(result.observations.map((row) => row.values[measure].value)).toEqual(
+    expect(result.observations.map((row) => row.values[measure]?.value)).toEqual(
       expected,
     );
   });
@@ -145,8 +150,8 @@ describe("canonical measure unit labels", () => {
     expect(
       result.observations.map((row) => [
         row.coordinate.members[0].id,
-        row.values.education.value,
-        row.values.unemployment.value,
+        row.values.education?.value,
+        row.values.unemployment?.value,
       ]),
     ).toEqual([
       ["01001", 29.5, 5.2],
@@ -174,7 +179,7 @@ describe("canonical measure unit labels", () => {
       ],
     });
     expect(result.measures[0].unit).toBe("%");
-    expect(result.observations[0].values.difference.value).toBeCloseTo(24.3);
+    expect(result.observations[0].values.difference?.value).toBeCloseTo(24.3);
   });
 
   it("does not bypass unit validation in aggregation", () => {
