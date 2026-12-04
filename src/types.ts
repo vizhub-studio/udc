@@ -228,6 +228,8 @@ export interface AggregateAccumulator {
   extremum?: number | null;
   /** The operator whose sufficient statistics are carried by this cell. */
   operator?: AxisAggregation;
+  /** Ordered selection is carried across reductions at the same temporal axis. */
+  selectedPeriod?: string;
 }
 /** Versioned hierarchy evidence actually used by one roll-up. */
 export interface HierarchyRollupEvidence {

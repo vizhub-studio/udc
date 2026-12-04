@@ -110,3 +110,14 @@ export function validateObservationMapping(measure: MeasureDefinition, mapping: 
   if ((measure.temporalObservation === "intervalTotal" || measure.temporalObservation === "intervalAverage") &&
       mapping.kind === "instant") fail("Interval observation requires interval timing");
 }
+
+/** Default temporal protection applies even when no explicit policy was declared. */
+export function axisOperator(measure: MeasureDefinition, dimension: Dimension): AxisAggregation | "count" {
+  const explicit = measure.aggregationByDimension?.[dimension.id];
+  if (explicit !== undefined) return explicit;
+  if (dimension.temporalGranularity && measure.temporalObservation !== undefined) {
+    if (measure.temporalObservation === "stock" || measure.temporalObservation === "intervalAverage" ||
+        measure.temporalObservation === "ratio") return "none";
+  }
+  return measure.aggregation;
+}

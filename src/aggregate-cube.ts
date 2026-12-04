@@ -10,6 +10,7 @@ import type {
   Member,
 } from "./types";
 import { getCellKey } from "./coordinate";
+import { aggregateByAxes, hasAxisSemantics } from "./axis-aggregate";
 import { assertBound, assertId, UDC_LIMITS, UdcError } from "./limits";
 
 type InputCube = CanonicalCube | AggregatedCube;
@@ -38,7 +39,10 @@ const stable = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 export function aggregateCube(
   cube: InputCube,
   retainDimensionIds: readonly string[],
+  reductionOrder?: readonly string[],
 ): AggregatedCube {
+  if (cube && (hasAxisSemantics(cube.measures) || reductionOrder !== undefined))
+    return aggregateByAxes(cube, retainDimensionIds, reductionOrder);
   return aggregateByCoordinate(cube, retainDimensionIds);
 }
 

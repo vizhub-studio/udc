@@ -23,3 +23,4 @@ export * from "./geographic-dataset";
 export * from "./geographic-coverage";
 export * from "./temporal";
 export * from "./observation-time";
+export { rollupTemporalCube } from "./axis-aggregate";
