@@ -26,6 +26,9 @@ export interface TemporalOptions {
 const fail = (message: string): never => {
   throw new UdcError("INVALID", message);
 };
+const hasControl = (value: string): boolean =>
+  Array.from(value).some((char) => char.charCodeAt(0) < 32);
+
 export const temporalGranularities: readonly TemporalGranularity[] = [
   "year", "quarter", "month", "day",
 ];
@@ -33,7 +36,7 @@ export function validateTemporalMapping(mapping: TemporalMapping): void {
   if (!mapping || !temporalGranularities.includes(mapping.granularity) ||
       (mapping.version !== undefined && mapping.version !== 1) ||
       typeof mapping.format !== "string" || !mapping.format.length ||
-      mapping.format.length > 128 || /[\x00-\x1f]/.test(mapping.format)) {
+      mapping.format.length > 128 || hasControl(mapping.format)) {
     fail("Invalid temporal mapping");
   }
   if (mapping.locale !== undefined &&
@@ -84,7 +87,7 @@ function validateInput(value: string, mapping: TemporalMapping, fields: Calendar
   for (let i = 0; i < mapping.format.length; i++) {
     const ch = mapping.format[i];
     if (ch !== "%") {
-      pattern += ch.replace(/[.*+?^$(){}|\[\]\\]/g, "\\$&");
+      pattern += (".*+?^$(){}|[]\\".includes(ch) ? "\\" + ch : ch);
       continue;
     }
     const token = mapping.format[++i];
@@ -109,7 +112,7 @@ export function temporalRef(
   assertId(dimensionId, "dimension");
   validateTemporalMapping(mapping);
   if (typeof value !== "string" || !value.trim() || value.length > 256 ||
-      /[\x00-\x1f]/.test(value)) return fail("Invalid temporal source value");
+      hasControl(value)) return fail("Invalid temporal source value");
   if (!parser) return fail("Temporal parser required");
   const fields = parser(value, { ...mapping });
   if (!fields) return fail("Invalid temporal source value");
