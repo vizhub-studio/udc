@@ -10,6 +10,7 @@ import type {
 } from "./types";
 import type { Hierarchy } from "./hierarchy";
 import { aggregateByCoordinate } from "./aggregate-cube";
+import { hasAxisSemantics } from "./axis-aggregate";
 import { assertBound, assertId, assertUnit, UDC_LIMITS, UdcError } from "./limits";
 
 type QueryCube = CanonicalCube | AggregatedCube | SparseIntegratedCube;
@@ -144,6 +145,8 @@ export function rollupCube(
       current = edges.get(current)!.parent.id;
     }
   }
+  if (hasAxisSemantics(cube.measures))
+    throw new UdcError("INCOMPATIBLE", "Hierarchy rollup with axis policies is not yet supported");
   const result = aggregateByCoordinate(
     cube,
     cube.dimensions.map((dimension) => dimension.id),

@@ -14,6 +14,14 @@ export interface DatasetSnapshot {
 export interface Dimension {
   id: string;
   name: string;
+  temporalGranularity?: TemporalGranularity;
+}
+export type TemporalGranularity = "year" | "quarter" | "month" | "day";
+export interface TemporalMapping {
+  granularity: TemporalGranularity;
+  format: string;
+  version?: 1;
+  locale?: string;
 }
 export interface Codelist {
   id: string;
@@ -31,19 +39,44 @@ export interface Member {
   dimensionId: string;
   id: string;
 }
-export type MemberRef = CodedMemberRef | Member;
+export interface TemporalMemberRef {
+  kind: "temporal";
+  dimensionId: string;
+  /** Original source value, retained in provenance. */
+  code: string;
+  period: string;
+  temporal: TemporalMapping;
+  codelistId?: never;
+  codelistRevision?: never;
+}
+export type SourceMemberRef = CodedMemberRef | TemporalMemberRef;
+export type MemberRef = SourceMemberRef | Member;
 export interface Coordinate<T extends MemberRef> {
   members: readonly T[];
 }
 export type CellKey = string;
-export interface DimensionFieldMapping {
+export type DimensionFieldMapping = {
   field: string;
   dimension: Dimension;
-  codelist: Codelist;
-}
+} & (
+  | { codelist: Codelist; temporal?: never }
+  | { temporal: TemporalMapping; codelist?: never }
+);
 /** An explicit roll-up rule for non-null measure values. */
 export type AggregationOperator =
   "sum" | "count" | "average" | "none" | "min" | "max";
+
+/** OWL-Time inspired semantics; a duration is a quantity, not a time position. */
+export type TemporalObservationKind = "stock" | "intervalTotal" | "intervalAverage" | "duration" | "ratio";
+export type AxisAggregation = "sum" | "average" | "min" | "max" | "none" |
+  "first" | "last" | "firstNonEmpty" | "lastNonEmpty";
+export type ObservationTime =
+  | { kind: "instant"; at: string; referenceSystem: "gregorian-utc" }
+  | { kind: "interval"; start: string; end: string; referenceSystem: "gregorian-utc" };
+export type ObservationTimeMapping =
+  | { kind: "instant"; field: string }
+  | { kind: "interval"; startField: string; endField: string }
+  | { kind: "calendarPeriod"; dimensionId: string };
 
 export interface MeasureDefinition {
   id: string;
@@ -52,11 +85,14 @@ export interface MeasureDefinition {
   unit: string;
   /** Default roll-up policy; none prohibits roll-up unless explicitly overridden by a query. */
   aggregation: AggregationOperator;
+  temporalObservation?: TemporalObservationKind;
+  aggregationByDimension?: Readonly<Record<string, AxisAggregation>>;
 }
 export interface MeasureFieldMapping {
   field: string;
   measure: MeasureDefinition;
   scale: number;
+  observationTime?: ObservationTimeMapping;
 }
 export interface SemanticSchema {
   id: string;
@@ -67,13 +103,14 @@ export interface SemanticSchema {
 export interface MeasureProvenance {
   snapshot: DatasetSnapshot;
   sourceRow: number; // 1-based data row; header excluded
-  sourceCoordinate: Coordinate<CodedMemberRef>;
+  sourceCoordinate: Coordinate<SourceMemberRef>;
   schemaId: string;
   schemaRevision: string;
   measureId: string;
   unit: string;
   concordanceRevision?: string;
   mappingRevisions?: readonly string[];
+  observationTime?: ObservationTime;
 }
 export interface MeasureValue {
   value: number | null;
@@ -92,7 +129,7 @@ export interface CubeBase<T extends MemberRef> {
   schemaRevisions: readonly string[];
   concordanceRevisions: readonly string[];
 }
-export interface SourceCube extends CubeBase<CodedMemberRef> {
+export interface SourceCube extends CubeBase<SourceMemberRef> {
   stage: "source";
 }
 export interface CanonicalCube extends CubeBase<Member> {
@@ -189,6 +226,10 @@ export interface AggregateAccumulator {
   count: number;
   /** Required for min/max: null iff count is zero. */
   extremum?: number | null;
+  /** The operator whose sufficient statistics are carried by this cell. */
+  operator?: AxisAggregation;
+  /** Ordered selection is carried across reductions at the same temporal axis. */
+  selectedPeriod?: string;
 }
 /** Versioned hierarchy evidence actually used by one roll-up. */
 export interface HierarchyRollupEvidence {

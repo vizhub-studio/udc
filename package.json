@@ -65,8 +65,10 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/d3-dsv": "^3.0.7",
+    "@types/d3-time-format": "^4.0.3",
     "@types/node": "^26.6.11",
     "d3-dsv": "^3.0.2",
+    "d3-time-format": "^4.1.0",
     "eslint": "^10.15.0",
     "prettier": "^3.10.1",
     "tsup": "^9.0.0",

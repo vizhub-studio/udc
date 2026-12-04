@@ -1,11 +1,12 @@
 import type { SourceCube, CanonicalCube } from "./types";
 import type { Concordance } from "./types";
-import { getCellKey } from "./coordinate";
+import { getCellKey, canonicalMember } from "./coordinate";
+import { validatePeriod } from "./temporal";
 import { assertBound, UDC_LIMITS, UdcError } from "./limits";
 /** Strict translation; coordinate collisions are not implicit aggregation. */
 export function canonicalizeCube(
   source: SourceCube,
-  concordance: Concordance,
+  concordance?: Concordance,
 ): CanonicalCube {
   if (source.stage !== "source")
     throw new UdcError("INCOMPATIBLE", "Expected SourceCube");
@@ -13,6 +14,15 @@ export function canonicalizeCube(
   const observations = source.observations.map((observation) => {
     const mappingRevisions = new Set<string>();
     const members = observation.coordinate.members.map((ref) => {
+      if (ref.kind === "temporal") {
+        const grain = source.dimensions.find(d => d.id === ref.dimensionId)?.temporalGranularity;
+        if (grain !== ref.temporal.granularity) throw new UdcError("INCOMPATIBLE", "Temporal grain mismatch");
+        validatePeriod(ref.period, ref.temporal.granularity);
+        return canonicalMember(ref.dimensionId, ref.period);
+      }
+      if (source.dimensions.find(d => d.id === ref.dimensionId)?.temporalGranularity)
+        throw new UdcError("INCOMPATIBLE", "Coded member on temporal axis");
+      if (!concordance) throw new UdcError("UNRESOLVED", "Categorical concordance required");
       const result = concordance.resolve(ref);
       if (result.status !== "resolved")
         throw new UdcError(
@@ -37,7 +47,7 @@ export function canonicalizeCube(
           value: v.value,
           provenance: {
             ...v.provenance,
-            concordanceRevision: concordance.revision,
+            ...(concordance ? { concordanceRevision: concordance.revision } : {}),
             mappingRevisions: [...mappingRevisions].sort(),
           },
         },
@@ -54,6 +64,6 @@ export function canonicalizeCube(
     ...source,
     stage: "canonical",
     observations,
-    concordanceRevisions: [concordance.revision],
+    concordanceRevisions: concordance ? [concordance.revision] : [],
   };
 }

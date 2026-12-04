@@ -4,9 +4,7 @@
 
 ### Symbolic measure units
 
-- Accept nonblank unit labels such as `%`, `°C`, `kg/m²`, and `# Change log
-
- throughout semantic schema validation, query planning, aggregation, integration and calculated measures. Units are limited to 128 UTF-16 code units, without surrounding whitespace or control characters, and preserved exactly.
+- Accept nonblank unit labels such as `%`, `°C`, `kg/m²`, and `$` throughout semantic schema validation, query planning, aggregation, integration and calculated measures. Units are limited to 128 UTF-16 code units, without surrounding whitespace or control characters, and preserved exactly.
 - Keep identifier validation strict and unit compatibility comparisons unchanged. No migration, implicit conversion or new dependency is required.
 
 ### Source column headers as field names

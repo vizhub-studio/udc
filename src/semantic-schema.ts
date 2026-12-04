@@ -1,4 +1,6 @@
 import type { SemanticSchema } from "./types";
+import { validateDimensionRepresentation } from "./temporal";
+import { observationTimeFields, validateMeasureSemantics, validateObservationMapping } from "./observation-time";
 import {
   assertBound,
   assertFieldName,
@@ -26,8 +28,7 @@ export function validateSemanticSchema(
   for (const mapping of schema.dimensions) {
     assertFieldName(mapping.field, "field");
     assertId(mapping.dimension.id, "dimension");
-    assertId(mapping.codelist.id, "codelist");
-    assertId(mapping.codelist.revision, "codelist revision");
+    validateDimensionRepresentation(mapping);
     if (!mapping.dimension.name.trim())
       throw new UdcError("INVALID", "Empty dimension name");
     if (dims.has(mapping.dimension.id))
@@ -37,7 +38,16 @@ export function validateSemanticSchema(
       throw new UdcError("DUPLICATE", "Duplicate field");
     fields.add(mapping.field);
   }
+  const dimensions = schema.dimensions.map(m => m.temporal
+    ? { ...m.dimension, temporalGranularity: m.temporal.granularity } : m.dimension);
   for (const mapping of schema.measures) {
+    validateMeasureSemantics(mapping.measure, dimensions);
+    if (mapping.observationTime) {
+      validateObservationMapping(mapping.measure, mapping.observationTime);
+      const timingFields = observationTimeFields(mapping.observationTime, dimensions);
+      if (columns && timingFields.some(field => !columns.includes(field)))
+        throw new UdcError("INVALID", "Missing observation time column");
+    }
     assertFieldName(mapping.field, "field");
     assertId(mapping.measure.id, "measure");
     assertUnit(mapping.measure.unit, "unit");
