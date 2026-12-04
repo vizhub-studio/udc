@@ -1,4 +1,5 @@
 import { aggregateCube } from "./aggregate-cube";
+import { rollupTemporalCube } from "./axis-aggregate";
 import { integrateManyCubes } from "./integrate-cubes";
 import { calculateMeasures, diceCube, rollupCube } from "./olap";
 import {
@@ -451,10 +452,15 @@ export async function executeQuery(
     )!;
     cube = rollupCube(cube, hierarchy, rollup.targetMembers);
   }
+  for (const rollup of query.temporalRollups ?? []) {
+    if (cube.stage !== "canonical" && cube.stage !== "aggregated")
+      throw new UdcError("INCOMPATIBLE", "Calendar rollup requires dense input");
+    cube = rollupTemporalCube(cube, rollup.dimensionId, rollup.to);
+  }
   if (!pushedAggregate && fresh.steps.includes("aggregate")) {
     if (cube.stage !== "canonical" && cube.stage !== "aggregated")
       throw new UdcError("INCOMPATIBLE", "Aggregation requires dense input");
-    cube = aggregateCube(cube, query.dimensions);
+    cube = aggregateCube(cube, query.dimensions, query.reductionOrder);
   }
   if (query.calculatedMeasures?.length)
     cube = calculateMeasures(cube, query.calculatedMeasures);

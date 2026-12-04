@@ -36,6 +36,9 @@ for (const name of [
   "TemporalMapping",
   "TemporalParser",
   "TemporalRange",
+  "ObservationTime",
+  "AxisAggregation",
+  "TemporalObservationKind",
 ]) {
   assert.match(
     declarations,
@@ -62,6 +65,9 @@ for (const name of [
   "temporalRef",
   "canonicalPeriod",
   "validateTemporalMapping",
+  "normalizeInstant",
+  "periodInterval",
+  "rollupTemporalCube",
 ]) {
   assert.equal(typeof mod[name], "function", name + " must be exported");
 }

@@ -8,6 +8,7 @@ import type {
 import { getCellKey } from "./coordinate";
 import { sourceMember, type TemporalOptions } from "./temporal";
 import { validateSemanticSchema } from "./semantic-schema";
+import { resolveObservationTime } from "./observation-time";
 import { assertBound, assertId, UDC_LIMITS, UdcError } from "./limits";
 
 const NUMERIC = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
@@ -61,7 +62,7 @@ export function createCube(
       throw new UdcError("DUPLICATE", "Duplicate source coordinate");
     seen.add(cellKey);
     const values: Record<string, MeasureValue> = {};
-    for (const { field, measure, scale } of schema.measures) {
+    for (const { field, measure, scale, observationTime } of schema.measures) {
       values[measure.id] = {
         value: numeric(row[field], scale),
         provenance: {
@@ -72,6 +73,7 @@ export function createCube(
           schemaRevision: schema.revision,
           measureId: measure.id,
           unit: measure.unit,
+          ...(observationTime ? { observationTime: resolveObservationTime(observationTime, row, members) } : {}),
         },
       };
     }
