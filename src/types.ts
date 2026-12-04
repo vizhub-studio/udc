@@ -66,6 +66,18 @@ export type DimensionFieldMapping = {
 export type AggregationOperator =
   "sum" | "count" | "average" | "none" | "min" | "max";
 
+/** OWL-Time inspired semantics; a duration is a quantity, not a time position. */
+export type TemporalObservationKind = "stock" | "intervalTotal" | "intervalAverage" | "duration" | "ratio";
+export type AxisAggregation = "sum" | "average" | "min" | "max" | "none" |
+  "first" | "last" | "firstNonEmpty" | "lastNonEmpty";
+export type ObservationTime =
+  | { kind: "instant"; at: string; referenceSystem: "gregorian-utc" }
+  | { kind: "interval"; start: string; end: string; referenceSystem: "gregorian-utc" };
+export type ObservationTimeMapping =
+  | { kind: "instant"; field: string }
+  | { kind: "interval"; startField: string; endField: string }
+  | { kind: "calendarPeriod"; dimensionId: string };
+
 export interface MeasureDefinition {
   id: string;
   name: string;
@@ -73,11 +85,14 @@ export interface MeasureDefinition {
   unit: string;
   /** Default roll-up policy; none prohibits roll-up unless explicitly overridden by a query. */
   aggregation: AggregationOperator;
+  temporalObservation?: TemporalObservationKind;
+  aggregationByDimension?: Readonly<Record<string, AxisAggregation>>;
 }
 export interface MeasureFieldMapping {
   field: string;
   measure: MeasureDefinition;
   scale: number;
+  observationTime?: ObservationTimeMapping;
 }
 export interface SemanticSchema {
   id: string;
@@ -95,6 +110,7 @@ export interface MeasureProvenance {
   unit: string;
   concordanceRevision?: string;
   mappingRevisions?: readonly string[];
+  observationTime?: ObservationTime;
 }
 export interface MeasureValue {
   value: number | null;
@@ -210,6 +226,8 @@ export interface AggregateAccumulator {
   count: number;
   /** Required for min/max: null iff count is zero. */
   extremum?: number | null;
+  /** The operator whose sufficient statistics are carried by this cell. */
+  operator?: AxisAggregation;
 }
 /** Versioned hierarchy evidence actually used by one roll-up. */
 export interface HierarchyRollupEvidence {
