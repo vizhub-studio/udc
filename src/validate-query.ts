@@ -60,6 +60,8 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
       "aggregationOverrides",
       "filters",
       "temporalRanges",
+      "reductionOrder",
+      "temporalRollups",
       "drilldown",
       "rollups",
       "calculatedMeasures",
@@ -143,6 +145,17 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
         throw new UdcError("DUPLICATE", "Duplicate dimension filter");
       seen.add(dim);
       ids(f.memberIds, UDC_LIMITS.rows, "members", false);
+    }
+  }
+  if (q.reductionOrder !== undefined) ids(q.reductionOrder, UDC_LIMITS.columns, "reduction order");
+  if (q.temporalRollups !== undefined) {
+    const seen = new Set<string>();
+    for (const item of arr(q.temporalRollups, UDC_LIMITS.columns, "temporal rollups")) {
+      const rollup = obj(item, ["dimensionId", "to"], "temporal rollup");
+      const axis = id(rollup.dimensionId);
+      if (seen.has(axis)) throw new UdcError("DUPLICATE", "Duplicate temporal rollup");
+      seen.add(axis);
+      oneOf(rollup.to, ["year", "quarter", "month", "day"]);
     }
   }
   if (q.temporalRanges !== undefined) {

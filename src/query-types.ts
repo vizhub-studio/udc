@@ -61,6 +61,9 @@ export interface QuerySpec {
   aggregationOverrides?: readonly AggregationOverride[];
   filters?: readonly DiceSelection[];
   temporalRanges?: readonly TemporalRange[];
+  /** Explicit order for dropping axes with noncommuting aggregation policies. */
+  reductionOrder?: readonly string[];
+  temporalRollups?: readonly { dimensionId: string; to: TemporalGranularity }[];
   drilldown?: QueryDrilldown;
   rollups?: readonly QueryRollup[];
   calculatedMeasures?: readonly CalculatedMeasureDefinition[];
@@ -95,6 +98,7 @@ export type QueryStep =
   | "integrate"
   | "drilldown"
   | "rollup"
+  | "temporal-rollup"
   | "aggregate"
   | "calculate"
   | "filter-measures"

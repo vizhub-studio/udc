@@ -77,8 +77,9 @@ function reduceValue(rows: readonly Row[], m: MeasureDefinition, axis: Dimension
     const pick = operator.startsWith("first") ? eligible[0] : eligible.at(-1);
     const value = pick?.input.value ?? null;
     selectedPeriod = pick?.period;
-    return {value, state:{sum:value ?? 0,count:value===null?0:1,operator,...(selectedPeriod ? {selectedPeriod}: {})},
-      contributors: pick ? [...provenance(pick.input)] : entries.flatMap(e => provenance(e.input))};
+    const contributors = pick ? [...provenance(pick.input)] : entries.flatMap(e => provenance(e.input));
+    assertBound(contributors.length, UDC_LIMITS.rows, "aggregate lineage");
+    return {value, state:{sum:value ?? 0,count:value===null?0:1,operator,...(selectedPeriod ? {selectedPeriod}: {})}, contributors};
   }
   let sum=0,count=0,extremum:number|null=null;
   const isExtremum = operator === "min" || operator === "max";

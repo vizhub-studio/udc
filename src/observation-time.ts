@@ -63,7 +63,7 @@ export function periodInterval(period: string, grain: TemporalGranularity): Obse
   const end = grain === "year" ? startDate(year + 1, 1, 1) :
     grain === "quarter" ? startDate(year, month + 3, 1) :
     grain === "month" ? startDate(year, month + 1, 1) : startDate(year, month, day + 1);
-  return { kind: "interval", start: start.toISOString(), end: end.toISOString(), referenceSystem: "gregorian-utc" };
+  return { kind: "interval", start: normalizeInstant(start.toISOString()), end: normalizeInstant(end.toISOString()), referenceSystem: "gregorian-utc" };
 }
 const grains: readonly TemporalGranularity[] = ["day", "month", "quarter", "year"];
 export function coarsenPeriod(period: string, from: TemporalGranularity, to: TemporalGranularity): string {
