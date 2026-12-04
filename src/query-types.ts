@@ -5,6 +5,7 @@ import type {
   DatasetSnapshot,
   Dimension,
   MeasureDefinition,
+  TemporalGranularity,
 } from "./types";
 import type { Hierarchy } from "./hierarchy";
 import type { JoinMode } from "./integrate-cubes";
@@ -43,6 +44,15 @@ export interface AggregationOverride {
   operator: AggregationOperator;
 }
 
+export interface TemporalRange {
+  dimensionId: string;
+  /** Canonical period IDs. Bounds default to inclusive. */
+  start?: string;
+  end?: string;
+  includeStart?: boolean;
+  includeEnd?: boolean;
+}
+
 /** A JSON-only semantic request. No physical source names or executable code. */
 export interface QuerySpec {
   version: 1;
@@ -50,6 +60,10 @@ export interface QuerySpec {
   measures: readonly string[];
   aggregationOverrides?: readonly AggregationOverride[];
   filters?: readonly DiceSelection[];
+  temporalRanges?: readonly TemporalRange[];
+  /** Explicit order for dropping axes with noncommuting aggregation policies. */
+  reductionOrder?: readonly string[];
+  temporalRollups?: readonly { dimensionId: string; to: TemporalGranularity }[];
   drilldown?: QueryDrilldown;
   rollups?: readonly QueryRollup[];
   calculatedMeasures?: readonly CalculatedMeasureDefinition[];
@@ -66,6 +80,7 @@ export interface QuerySpec {
 export interface QuerySource {
   snapshot: DatasetSnapshot & { revision: string };
   dimensions: readonly string[];
+  temporalGranularities?: Readonly<Record<string, TemporalGranularity>>;
   measures: readonly MeasureDefinition[];
   schemaRevisions: readonly string[];
   concordanceRevisions: readonly string[];
@@ -83,6 +98,7 @@ export type QueryStep =
   | "integrate"
   | "drilldown"
   | "rollup"
+  | "temporal-rollup"
   | "aggregate"
   | "calculate"
   | "filter-measures"

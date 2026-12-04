@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 jobs:
   verify:
@@ -17,6 +16,16 @@ jobs:
           node-version: "22"
       - run: npm install
         id: install
+      - name: Capture generated lockfile
+        if: steps.install.outcome == 'success'
+        run: git diff --no-ext-diff -- package-lock.json
+      - name: Upload generated lockfile
+        if: steps.install.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-package-lock
+          path: package-lock.json
+          retention-days: 7
       - name: Formatting (advisory)
         continue-on-error: true
         id: format

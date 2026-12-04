@@ -6,12 +6,18 @@ import type {
   Member,
 } from "./types";
 import { assertId, UdcError } from "./limits";
+import { validatePeriod, validateTemporalMapping } from "./temporal";
 
 export function memberIdentity(member: MemberRef): string {
   assertId(member.dimensionId, "dimension");
   if (member.kind === "canonical") {
     assertId(member.id, "member");
     return JSON.stringify(["canonical", member.dimensionId, member.id]);
+  }
+  if (member.kind === "temporal") {
+    validateTemporalMapping(member.temporal);
+    validatePeriod(member.period, member.temporal.granularity);
+    return JSON.stringify(["temporal", member.dimensionId, member.period]);
   }
   assertId(member.codelistId, "codelist");
   assertId(member.codelistRevision, "codelist revision");
