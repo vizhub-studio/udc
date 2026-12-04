@@ -20,14 +20,14 @@ Extend the existing DimensionFieldMapping as an additive union: retain the curre
 
 The format is a versioned UDC-defined subset of POSIX-style strptime directives, not an arbitrary implementation-specific pattern. Define initial grammar version 1 (an omitted version means 1). Supported directives initially: %Y (four-digit year), %m (numeric month), %b and %B (abbreviated and full month names), %d (day), %% (literal percent), and the documented non-POSIX %q extension (quarter). Literal text and separators are supported. Validate that directives specify precisely the chosen granularity; reject missing, contradictory, unsupported or ambiguous directives, including two-digit years and locale-dependent compound formats. Document case and padding rules, default locale (English), and optional explicit locale configuration. Restrict supported Gregorian years to a documented range, initially 0001–9999.
 
-| Granularity | Source | Format | Canonical member ID |
-| --- | --- | --- | --- |
-| year | 2024 | %Y | year:2024 |
-| year | Year 2024 | Year %Y | year:2024 |
-| quarter | Q1 2024 | Q%q %Y | quarter:2024-Q1 |
-| month | Jan 2024 | %b %Y | month:2024-01 |
-| month | 2024-01 | %Y-%m | month:2024-01 |
-| day | 15/01/2024 | %d/%m/%Y | day:2024-01-15 |
+| Granularity | Source     | Format   | Canonical member ID |
+| ----------- | ---------- | -------- | ------------------- |
+| year        | 2024       | %Y       | year:2024           |
+| year        | Year 2024  | Year %Y  | year:2024           |
+| quarter     | Q1 2024    | Q%q %Y   | quarter:2024-Q1     |
+| month       | Jan 2024   | %b %Y    | month:2024-01       |
+| month       | 2024-01    | %Y-%m    | month:2024-01       |
+| day         | 15/01/2024 | %d/%m/%Y | day:2024-01-15      |
 
 Canonical identities include the existing dimension ID plus granularity and period. Different physical representations of the same period join without reviewed code mappings. Annual and daily observations at January 1 never collide. Canonical IDs are ISO-style calendar-period strings, not timestamps.
 

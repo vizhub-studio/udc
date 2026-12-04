@@ -46,7 +46,11 @@ function projectSource(
   const ids = new Set(selected.measureIds);
   const declared = new Set(cube.measures.map((m) => m.id));
   const axes = new Set(cube.dimensions.map((d) => d.id));
-  const temporal = new Map(cube.dimensions.flatMap(d => d.temporalGranularity ? [[d.id, d.temporalGranularity] as const] : []));
+  const temporal = new Map(
+    cube.dimensions.flatMap((d) =>
+      d.temporalGranularity ? [[d.id, d.temporalGranularity] as const] : [],
+    ),
+  );
   const seen = new Set<string>();
   assertBound(cube.observations.length, UDC_LIMITS.rows, "query source rows");
   return {
@@ -401,14 +405,29 @@ export async function executeQuery(
         "Provider returned different source metadata",
       );
     accountSource(cube);
-    const projected = diceCube(projectSource(cube, selected), query.filters ?? []);
-    sources.push({ ...projected, observations: projected.observations.filter(row =>
-      (query.temporalRanges ?? []).every(range => {
-        const id = row.coordinate.members.find(m => m.dimensionId === range.dimensionId)?.id;
-        return id !== undefined &&
-          (range.start === undefined || (range.includeStart === false ? id > range.start : id >= range.start)) &&
-          (range.end === undefined || (range.includeEnd === false ? id < range.end : id <= range.end));
-      })) });
+    const projected = diceCube(
+      projectSource(cube, selected),
+      query.filters ?? [],
+    );
+    sources.push({
+      ...projected,
+      observations: projected.observations.filter((row) =>
+        (query.temporalRanges ?? []).every((range) => {
+          const id = row.coordinate.members.find(
+            (m) => m.dimensionId === range.dimensionId,
+          )?.id;
+          return (
+            id !== undefined &&
+            (range.start === undefined ||
+              (range.includeStart === false
+                ? id > range.start
+                : id >= range.start)) &&
+            (range.end === undefined ||
+              (range.includeEnd === false ? id < range.end : id <= range.end))
+          );
+        }),
+      ),
+    });
   }
   let cube: AnalyticalCube =
     pushedAggregate ??
@@ -454,7 +473,10 @@ export async function executeQuery(
   }
   for (const rollup of query.temporalRollups ?? []) {
     if (cube.stage !== "canonical" && cube.stage !== "aggregated")
-      throw new UdcError("INCOMPATIBLE", "Calendar rollup requires dense input");
+      throw new UdcError(
+        "INCOMPATIBLE",
+        "Calendar rollup requires dense input",
+      );
     cube = rollupTemporalCube(cube, rollup.dimensionId, rollup.to);
   }
   if (!pushedAggregate && fresh.steps.includes("aggregate")) {

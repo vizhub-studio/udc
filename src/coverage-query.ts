@@ -11,7 +11,12 @@ import type {
   Member,
 } from "./types";
 import { canonicalMember, getCellKey } from "./coordinate";
-import { sourceMember, validateTemporalMapping, validatePeriod, type TemporalOptions } from "./temporal";
+import {
+  sourceMember,
+  validateTemporalMapping,
+  validatePeriod,
+  type TemporalOptions,
+} from "./temporal";
 import {
   assertBound,
   assertFieldName,
@@ -128,17 +133,26 @@ function normalizeDimensions(
   assertBound(dimensions.length, UDC_LIMITS.columns, "coverage dimensions");
   const seen = new Set<string>();
   const result = dimensions.map((entry) => {
-    if (!entry || !entry.dimension || (!!entry.codelist === !!entry.temporal))
-      throw new UdcError("INVALID", "Dimension needs exactly one representation");
+    if (!entry || !entry.dimension || !!entry.codelist === !!entry.temporal)
+      throw new UdcError(
+        "INVALID",
+        "Dimension needs exactly one representation",
+      );
     const { dimension, codelist, temporal } = entry;
     assertId(dimension.id, "dimension");
     if (temporal) {
       validateTemporalMapping(temporal);
-      if (dimension.temporalGranularity !== undefined && dimension.temporalGranularity !== temporal.granularity)
+      if (
+        dimension.temporalGranularity !== undefined &&
+        dimension.temporalGranularity !== temporal.granularity
+      )
         throw new UdcError("INVALID", "Conflicting temporal grain");
     } else {
       if (dimension.temporalGranularity !== undefined)
-        throw new UdcError("INVALID", "Categorical dimension has temporal grain");
+        throw new UdcError(
+          "INVALID",
+          "Categorical dimension has temporal grain",
+        );
       assertId(codelist!.id, "codelist");
       assertId(codelist!.revision, "codelist revision");
     }
@@ -149,8 +163,17 @@ function normalizeDimensions(
     seen.add(dimension.id);
     const base = { dimension: { id: dimension.id, name: dimension.name } };
     return temporal
-      ? { dimension: { ...base.dimension, temporalGranularity: temporal.granularity }, temporal: { ...temporal } }
-      : { ...base, codelist: { id: codelist!.id, revision: codelist!.revision } };
+      ? {
+          dimension: {
+            ...base.dimension,
+            temporalGranularity: temporal.granularity,
+          },
+          temporal: { ...temporal },
+        }
+      : {
+          ...base,
+          codelist: { id: codelist!.id, revision: codelist!.revision },
+        };
   });
   return result.sort((a, b) => stable(a.dimension.id, b.dimension.id));
 }
@@ -205,9 +228,9 @@ export function createCodedCoverageSource(
       throw new UdcError("INVALID", "Missing mapped column");
   }
   const dimensions = normalizeDimensions(
-    schema.dimensions.map(({ dimension, codelist, temporal }) => temporal
-      ? { dimension, temporal }
-      : { dimension, codelist: codelist! }),
+    schema.dimensions.map(({ dimension, codelist, temporal }) =>
+      temporal ? { dimension, temporal } : { dimension, codelist: codelist! },
+    ),
   );
   const coordinates = rows.map((row) => {
     if (!row || typeof row !== "object")
@@ -361,14 +384,23 @@ export function executeCoverageQuery(
     for (const member of refs) {
       const declaration = member && declared.get(member.dimensionId);
       if (member?.kind === "temporal") {
-        if (!declaration?.temporal || JSON.stringify(declaration.temporal) !== JSON.stringify(member.temporal))
-          throw new UdcError("INCOMPATIBLE", "Coverage temporal mapping mismatch");
+        if (
+          !declaration?.temporal ||
+          JSON.stringify(declaration.temporal) !==
+            JSON.stringify(member.temporal)
+        )
+          throw new UdcError(
+            "INCOMPATIBLE",
+            "Coverage temporal mapping mismatch",
+          );
         validatePeriod(member.period, declaration.temporal.granularity);
         continue;
       }
       const codelist = declaration?.codelist;
       if (
-        !member || member.kind !== "coded" || !codelist ||
+        !member ||
+        member.kind !== "coded" ||
+        !codelist ||
         codelist.id !== member.codelistId ||
         codelist.revision !== member.codelistRevision
       )
@@ -409,9 +441,11 @@ export function executeCoverageQuery(
     snapshot: { ...plan.source.snapshot },
     dimensions: plan.source.dimensions
       .filter((d) => retained.has(d.dimension.id))
-      .map((d) => d.temporal
-        ? { dimension: { ...d.dimension }, temporal: { ...d.temporal } }
-        : { dimension: { ...d.dimension }, codelist: { ...d.codelist! } }),
+      .map((d) =>
+        d.temporal
+          ? { dimension: { ...d.dimension }, temporal: { ...d.temporal } }
+          : { dimension: { ...d.dimension }, codelist: { ...d.codelist! } },
+      ),
     members,
     totalMembers: ordered.length,
     truncated: members.length < ordered.length,
@@ -468,7 +502,8 @@ export function resolveCoverageMembers(
       resolved.set(ref.period, canonicalMember(dimensionId, ref.period));
       continue;
     }
-    if (!concordance) throw new UdcError("UNRESOLVED", "Categorical concordance required");
+    if (!concordance)
+      throw new UdcError("UNRESOLVED", "Categorical concordance required");
     const resolution = concordance.resolve(ref);
     if (resolution.status !== "resolved") {
       diagnostics.push({

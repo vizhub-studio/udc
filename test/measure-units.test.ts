@@ -89,7 +89,9 @@ async function run(query: QuerySpec) {
   const plan = planQuery(JSON.parse(JSON.stringify(query)), {
     sources: cubes.map(describeQuerySource),
   });
-  const selected = new Set(plan.sources.map(({ source }) => source.snapshot.datasetId));
+  const selected = new Set(
+    plan.sources.map(({ source }) => source.snapshot.datasetId),
+  );
   return executeQuery(plan, {
     provider: createInMemoryProvider(
       cubes.filter((cube) => selected.has(cube.snapshots[0].datasetId)),
@@ -118,17 +120,25 @@ describe("canonical measure unit labels", () => {
     expect(() => validateQuery({ ...base, measures: ["%"] })).toThrow();
   });
 
-  it.each(["", " ", " %", "% ", "a\nb", "a\tb", "a\u007fb", "x".repeat(129), null, 42])(
-    "rejects malformed unit %j in the validator and schema",
-    (unit) => {
-      expect(() => assertUnit(unit)).toThrow("Invalid unit");
-      expect(() =>
-        validateSemanticSchema(
-          schema("education", "FIPS Code", educationHeader, unit as string),
-        ),
-      ).toThrow("Invalid unit");
-    },
-  );
+  it.each([
+    "",
+    " ",
+    " %",
+    "% ",
+    "a\nb",
+    "a\tb",
+    "a\u007fb",
+    "x".repeat(129),
+    null,
+    42,
+  ])("rejects malformed unit %j in the validator and schema", (unit) => {
+    expect(() => assertUnit(unit)).toThrow("Invalid unit");
+    expect(() =>
+      validateSemanticSchema(
+        schema("education", "FIPS Code", educationHeader, unit as string),
+      ),
+    ).toThrow("Invalid unit");
+  });
 
   it.each([
     ["education", [29.5, 35]],
@@ -136,9 +146,9 @@ describe("canonical measure unit labels", () => {
   ] as const)("queries %s at source grain", async (measure, expected) => {
     const result = await run({ ...base, measures: [measure] });
     expect(result.measures[0].unit).toBe("%");
-    expect(result.observations.map((row) => row.values[measure]?.value)).toEqual(
-      expected,
-    );
+    expect(
+      result.observations.map((row) => row.values[measure]?.value),
+    ).toEqual(expected);
   });
 
   it("joins education and unemployment on reviewed FIPS codes", async () => {

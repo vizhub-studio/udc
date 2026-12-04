@@ -76,5 +76,8 @@ const bundle = readFileSync(
   new URL("../dist/index.js", import.meta.url),
   "utf8",
 );
-assert.doesNotMatch(bundle, /d3-dsv|csvParse|tsvParse|d3-time-format|d3-time\//);
+assert.doesNotMatch(
+  bundle,
+  /d3-dsv|csvParse|tsvParse|d3-time-format|d3-time\//,
+);
 console.log("Standalone ESM package smoke test passed.");

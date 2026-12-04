@@ -11,7 +11,13 @@ import type {
 } from "./types";
 import { getCellKey } from "./coordinate";
 import { aggregateByAxes, hasAxisSemantics } from "./axis-aggregate";
-import { assertBound, assertId, assertUnit, UDC_LIMITS, UdcError } from "./limits";
+import {
+  assertBound,
+  assertId,
+  assertUnit,
+  UDC_LIMITS,
+  UdcError,
+} from "./limits";
 
 type InputCube = CanonicalCube | AggregatedCube;
 interface MutableValue {
