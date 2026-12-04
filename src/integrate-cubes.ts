@@ -8,7 +8,7 @@ import type {
 } from "./types";
 import { getCellKey } from "./coordinate";
 import { validatePeriod } from "./temporal";
-import { assertBound, assertId, UdcError, UDC_LIMITS } from "./limits";
+import { assertBound, assertId, assertUnit, UdcError, UDC_LIMITS } from "./limits";
 
 export type JoinMode = "inner" | "left" | "right" | "full";
 export type OuterJoinMode = Exclude<JoinMode, "inner">;
@@ -33,7 +33,7 @@ function validate(cube: CanonicalCube): Map<string, Observation<Member>> {
   const declaredMeasures = cube.measures
     .map((m) => {
       assertId(m.id, "measure");
-      assertId(m.unit, "measure unit");
+      assertUnit(m.unit, "measure unit");
       return m.id;
     })
     .sort(stable);

@@ -11,7 +11,7 @@ import type {
 } from "./types";
 import { getCellKey } from "./coordinate";
 import { aggregateByAxes, hasAxisSemantics } from "./axis-aggregate";
-import { assertBound, assertId, UDC_LIMITS, UdcError } from "./limits";
+import { assertBound, assertId, assertUnit, UDC_LIMITS, UdcError } from "./limits";
 
 type InputCube = CanonicalCube | AggregatedCube;
 interface MutableValue {
@@ -80,7 +80,7 @@ export function aggregateByCoordinate(
   const output = new Set<string>();
   const outputMeasures: MeasureDefinition[] = cube.measures.map((measure) => {
     assertId(measure.id, "measure");
-    assertId(measure.unit, "measure unit");
+    assertUnit(measure.unit, "measure unit");
     if (
       !["sum", "count", "average", "none", "min", "max"].includes(
         measure.aggregation,

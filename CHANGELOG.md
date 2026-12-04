@@ -2,11 +2,16 @@
 
 ## Unreleased
 
+### Symbolic measure units
+
+- Accept nonblank unit labels such as `%`, `°C`, `kg/m²`, and `$` throughout semantic schema validation, query planning, aggregation, integration and calculated measures. Units are limited to 128 UTF-16 code units, without surrounding whitespace or control characters, and preserved exactly.
+- Keep identifier validation strict and unit compatibility comparisons unchanged. No migration, implicit conversion or new dependency is required.
+
 ### Source column headers as field names
 
 - Mapped `field` values are physical column headers, not identifiers. Add `assertFieldName` and use it for dimension and measure fields in `validateSemanticSchema` and `createCodedCoverageSource`, so published headers such as `FIPS Code` or `Percent of adults, 2018-22` are accepted. Previously `assertId` rejected them with `INVALID`, so a dataset whose bindings were fully approved could still not be read.
 - A header must be a non-blank string of at most 512 characters with no control characters, and not `__proto__`. Headers are still matched exactly against the input columns.
-- Identifiers (datasets, dimensions, code lists, measures, units, revisions, snapshot fields) keep the strict `assertId` rules.
+- Identifiers (datasets, dimensions, code lists, measures, revisions, snapshot fields) keep the strict `assertId` rules.
 - Loosens validation and adds one export; no migration required and no production dependencies.
 
 ### Dataset coverage queries

@@ -5,6 +5,7 @@ import {
   assertBound,
   assertFieldName,
   assertId,
+  assertUnit,
   UDC_LIMITS,
   UdcError,
 } from "./limits";
@@ -49,7 +50,7 @@ export function validateSemanticSchema(
     }
     assertFieldName(mapping.field, "field");
     assertId(mapping.measure.id, "measure");
-    assertId(mapping.measure.unit, "unit");
+    assertUnit(mapping.measure.unit, "unit");
     if (
       !["sum", "count", "average", "none", "min", "max"].includes(
         mapping.measure.aggregation,

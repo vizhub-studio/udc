@@ -38,6 +38,26 @@ export function assertId(value: string, label = "identifier"): void {
     throw new UdcError("INVALID", "Invalid " + label);
   }
 }
+/**
+ * Units are bounded, case-sensitive labels, not semantic identifiers.
+ * Preserve the exact spelling (no normalization or implicit conversion).
+ */
+export function assertUnit(
+  value: unknown,
+  label = "unit",
+): asserts value is string {
+  if (
+    typeof value !== "string" ||
+    !value.trim() ||
+    value.trim() !== value ||
+    value.length > 128 ||
+    [...value].some((char) => {
+      const code = char.charCodeAt(0);
+      return code < 32 || (code >= 127 && code <= 159);
+    })
+  )
+    throw new UdcError("INVALID", "Invalid " + label);
+}
 /** Longest accepted physical column header, in UTF-16 code units. */
 const MAX_FIELD_NAME_LENGTH = 512;
 /**

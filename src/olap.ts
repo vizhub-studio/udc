@@ -11,7 +11,7 @@ import type {
 import type { Hierarchy } from "./hierarchy";
 import { aggregateByCoordinate } from "./aggregate-cube";
 import { hasAxisSemantics } from "./axis-aggregate";
-import { assertBound, assertId, UDC_LIMITS, UdcError } from "./limits";
+import { assertBound, assertId, assertUnit, UDC_LIMITS, UdcError } from "./limits";
 
 type QueryCube = CanonicalCube | AggregatedCube | SparseIntegratedCube;
 export interface DiceSelection {
@@ -248,7 +248,7 @@ export function planCalculatedMeasures(
     if (!definition || typeof definition !== "object")
       throw new UdcError("INVALID", "Invalid calculated measure");
     assertId(definition.id, "calculated measure");
-    assertId(definition.unit, "calculated unit");
+    assertUnit(definition.unit, "calculated unit");
     if (typeof definition.name !== "string" || !definition.name.trim())
       throw new UdcError("INVALID", "Missing calculated measure name");
     if (byId.has(definition.id))
