@@ -16,8 +16,18 @@ Declare a measure's temporalObservation as stock, intervalTotal, intervalAverage
 duration, or ratio. A duration remains a number and a unit (e.g. seconds); calendar
 months are not fixed elapsed seconds. The source measure field mapping may provide
 observationTime as {kind:"instant",field:"asOf"}, {kind:"interval",startField:"start",
-endField:"end"}, or {kind:"calendarPeriod",dimensionId:"time"}. This is optional
+endField:"end"}, {kind:"calendarPeriod",dimensionId:"time"}, or
+{kind:"calendarInstant",dimensionId:"time",month:7,day:1}. This is optional
 for backwards compatibility; when supplied it becomes immutable source lineage.
+
+A calendar instant uses a native annual dimension and explicit integer month and
+day, with midnight Gregorian UTC as the reference convention. For year:2024,
+month:7 and day:1 resolve to 2024-07-01T00:00:00.000Z without a source date
+column. The annual coordinate is unchanged. Impossible dates are rejected at
+schema validation; February 29 is allowed by the schema but fails on non-leap
+year rows. Nonannual dimensions are not supported by this mapping. Stocks accept
+instant or calendarInstant timing; interval totals and averages reject both.
+Ratios and measures with no temporal observation kind may also carry instants.
 
 Example population definition:
 
