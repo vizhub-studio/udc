@@ -85,8 +85,15 @@ export function rollupCube(
       "INCOMPATIBLE",
       "Sparse roll-up requires a missingness policy",
     );
-  if (cube.dimensions.some(d => d.id === hierarchy.dimensionId && d.numericUnit !== undefined))
-    throw new UdcError("INCOMPATIBLE", "Numeric hierarchy rollup is unsupported");
+  if (
+    cube.dimensions.some(
+      (d) => d.id === hierarchy.dimensionId && d.numericUnit !== undefined,
+    )
+  )
+    throw new UdcError(
+      "INCOMPATIBLE",
+      "Numeric hierarchy rollup is unsupported",
+    );
   if (!cube.dimensions.some((d) => d.id === hierarchy.dimensionId))
     throw new UdcError("INCOMPATIBLE", "Hierarchy dimension not in cube");
   if (!Array.isArray(targetMembers) || targetMembers.length === 0)

@@ -41,7 +41,11 @@ export function createCube(
       : Object.keys(rows[0] ?? {});
   validateSemanticSchema(schema, columns);
   const compiled = compileMeasureQualifiers(schema);
-  assertBound(rows.length * compiled.tuples.length, UDC_LIMITS.outputObservations, "normalized observations");
+  assertBound(
+    rows.length * compiled.tuples.length,
+    UDC_LIMITS.outputObservations,
+    "normalized observations",
+  );
   const seen = new Set<string>();
   const observations = rows.flatMap((row, index) => {
     if (!row || typeof row !== "object")
@@ -65,28 +69,31 @@ export function createCube(
       seen.add(cellKey);
       const entries: [string, MeasureValue][] = [];
       for (const { field, measure, scale, observationTime } of tuple.fields) {
-        entries.push([measure.id, {
-        value: numeric(row[field], scale),
-        provenance: {
-          snapshot,
-          sourceRow: index + 1,
-          ...(compiled.qualified ? { sourceField: field } : {}),
-          sourceCoordinate: coordinate,
-          schemaId: schema.id,
-          schemaRevision: schema.revision,
-          measureId: measure.id,
-          unit: measure.unit,
-          ...(observationTime
-            ? {
-                observationTime: resolveObservationTime(
-                  observationTime,
-                  row,
-                  coordinate.members,
-                ),
-              }
-            : {}),
-        },
-        }]);
+        entries.push([
+          measure.id,
+          {
+            value: numeric(row[field], scale),
+            provenance: {
+              snapshot,
+              sourceRow: index + 1,
+              ...(compiled.qualified ? { sourceField: field } : {}),
+              sourceCoordinate: coordinate,
+              schemaId: schema.id,
+              schemaRevision: schema.revision,
+              measureId: measure.id,
+              unit: measure.unit,
+              ...(observationTime
+                ? {
+                    observationTime: resolveObservationTime(
+                      observationTime,
+                      row,
+                      coordinate.members,
+                    ),
+                  }
+                : {}),
+            },
+          },
+        ]);
       }
       return { coordinate, cellKey, values: Object.fromEntries(entries) };
     });
@@ -97,7 +104,9 @@ export function createCube(
       ...schema.dimensions.map((x) =>
         x.temporal
           ? { ...x.dimension, temporalGranularity: x.temporal.granularity }
-          : x.numeric ? { ...x.dimension, numericUnit: x.numeric.unit } : x.dimension,
+          : x.numeric
+            ? { ...x.dimension, numericUnit: x.numeric.unit }
+            : x.dimension,
       ),
       ...compiled.dimensions,
     ],

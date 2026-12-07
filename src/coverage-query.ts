@@ -1,4 +1,8 @@
-import { numericMemberId, validateNumericRef, compareNumericIds } from "./numeric-dimension";
+import {
+  numericMemberId,
+  validateNumericRef,
+  compareNumericIds,
+} from "./numeric-dimension";
 import { validateDimensionRepresentation } from "./temporal";
 import type {
   CellKey,
@@ -14,11 +18,7 @@ import type {
   Member,
 } from "./types";
 import { canonicalMember, getCellKey } from "./coordinate";
-import {
-  sourceMember,
-  validatePeriod,
-  type TemporalOptions,
-} from "./temporal";
+import { sourceMember, validatePeriod, type TemporalOptions } from "./temporal";
 import {
   assertBound,
   assertFieldName,
@@ -136,7 +136,8 @@ function normalizeDimensions(
   assertBound(dimensions.length, UDC_LIMITS.columns, "coverage dimensions");
   const seen = new Set<string>();
   const result = dimensions.map((entry) => {
-    if (!entry || !entry.dimension) throw new UdcError("INVALID", "Invalid coverage dimension");
+    if (!entry || !entry.dimension)
+      throw new UdcError("INVALID", "Invalid coverage dimension");
     validateDimensionRepresentation({ ...entry, field: "coverage" });
     const { dimension, codelist, temporal, numeric } = entry;
     assertId(dimension.id, "dimension");
@@ -146,18 +147,23 @@ function normalizeDimensions(
       throw new UdcError("DUPLICATE", "Duplicate dimension");
     seen.add(dimension.id);
     const base = { dimension: { id: dimension.id, name: dimension.name } };
-    return numeric ? { dimension: { ...base.dimension, numericUnit: numeric.unit }, numeric: { unit: numeric.unit } } : temporal
+    return numeric
       ? {
-          dimension: {
-            ...base.dimension,
-            temporalGranularity: temporal.granularity,
-          },
-          temporal: { ...temporal },
+          dimension: { ...base.dimension, numericUnit: numeric.unit },
+          numeric: { unit: numeric.unit },
         }
-      : {
-          ...base,
-          codelist: { id: codelist!.id, revision: codelist!.revision },
-        };
+      : temporal
+        ? {
+            dimension: {
+              ...base.dimension,
+              temporalGranularity: temporal.granularity,
+            },
+            temporal: { ...temporal },
+          }
+        : {
+            ...base,
+            codelist: { id: codelist!.id, revision: codelist!.revision },
+          };
   });
   return result.sort((a, b) => stable(a.dimension.id, b.dimension.id));
 }
@@ -212,10 +218,14 @@ export function createCodedCoverageSource(
       throw new UdcError("INVALID", "Missing mapped column");
   }
   const dimensions = normalizeDimensions(
-    schema.dimensions.map(mapping => {
+    schema.dimensions.map((mapping) => {
       validateDimensionRepresentation(mapping);
       const { dimension, codelist, temporal, numeric } = mapping;
-      return numeric ? { dimension, numeric } : temporal ? { dimension, temporal } : { dimension, codelist: codelist! };
+      return numeric
+        ? { dimension, numeric }
+        : temporal
+          ? { dimension, temporal }
+          : { dimension, codelist: codelist! };
     }),
   );
   const coordinates = rows.map((row) => {
@@ -423,14 +433,24 @@ export function executeCoverageQuery(
   }
 
   const ordered = [...groups.values()].sort((a, b) => {
-    if (!plan.source.dimensions.some(d => d.numeric && retained.has(d.dimension.id))) return stable(a.cellKey, b.cellKey);
+    if (
+      !plan.source.dimensions.some(
+        (d) => d.numeric && retained.has(d.dimension.id),
+      )
+    )
+      return stable(a.cellKey, b.cellKey);
     for (let i = 0; i < a.coordinate.members.length; i++) {
-      const left = a.coordinate.members[i], right = b.coordinate.members[i];
+      const left = a.coordinate.members[i],
+        right = b.coordinate.members[i];
       if (left.kind === "numeric" && right.kind === "numeric") {
-        const comparison = left.value < right.value ? -1 : left.value > right.value ? 1 : 0;
+        const comparison =
+          left.value < right.value ? -1 : left.value > right.value ? 1 : 0;
         if (comparison) return comparison;
       } else {
-        const comparison = stable(getCellKey({ members: [left] }), getCellKey({ members: [right] }));
+        const comparison = stable(
+          getCellKey({ members: [left] }),
+          getCellKey({ members: [right] }),
+        );
         if (comparison) return comparison;
       }
     }
@@ -445,9 +465,11 @@ export function executeCoverageQuery(
     dimensions: plan.source.dimensions
       .filter((d) => retained.has(d.dimension.id))
       .map((d) =>
-        d.numeric ? { dimension: { ...d.dimension }, numeric: { ...d.numeric } } : d.temporal
-          ? { dimension: { ...d.dimension }, temporal: { ...d.temporal } }
-          : { dimension: { ...d.dimension }, codelist: { ...d.codelist! } },
+        d.numeric
+          ? { dimension: { ...d.dimension }, numeric: { ...d.numeric } }
+          : d.temporal
+            ? { dimension: { ...d.dimension }, temporal: { ...d.temporal } }
+            : { dimension: { ...d.dimension }, codelist: { ...d.codelist! } },
       ),
     members,
     totalMembers: ordered.length,
@@ -501,15 +523,23 @@ export function resolveCoverageMembers(
     if (!ref)
       throw new UdcError("INCOMPATIBLE", "Coverage member lacks the dimension");
     if (ref.kind === "numeric") {
-      const declaration = result.dimensions.find(d => d.dimension.id === dimensionId);
-      if (declaration?.numeric?.unit !== ref.numeric.unit) throw new UdcError("INCOMPATIBLE", "Coverage numeric unit mismatch");
+      const declaration = result.dimensions.find(
+        (d) => d.dimension.id === dimensionId,
+      );
+      if (declaration?.numeric?.unit !== ref.numeric.unit)
+        throw new UdcError("INCOMPATIBLE", "Coverage numeric unit mismatch");
       validateNumericRef(ref);
       const id = numericMemberId(ref.value);
       resolved.set(id, canonicalMember(dimensionId, id));
       continue;
     }
-    if (result.dimensions.some(d => d.dimension.id === dimensionId && d.numeric))
-      throw new UdcError("INCOMPATIBLE", "Nonnumeric member on numeric coverage axis");
+    if (
+      result.dimensions.some((d) => d.dimension.id === dimensionId && d.numeric)
+    )
+      throw new UdcError(
+        "INCOMPATIBLE",
+        "Nonnumeric member on numeric coverage axis",
+      );
     if (ref.kind === "temporal") {
       validatePeriod(ref.period, ref.temporal.granularity);
       resolved.set(ref.period, canonicalMember(dimensionId, ref.period));
@@ -533,7 +563,11 @@ export function resolveCoverageMembers(
   }
   return {
     dimensionId,
-    members: [...resolved.values()].sort((a, b) => result.dimensions.some(d => d.dimension.id === dimensionId && d.numeric) ? compareNumericIds(a.id,b.id) : stable(a.id, b.id)),
+    members: [...resolved.values()].sort((a, b) =>
+      result.dimensions.some((d) => d.dimension.id === dimensionId && d.numeric)
+        ? compareNumericIds(a.id, b.id)
+        : stable(a.id, b.id),
+    ),
     diagnostics,
     ...(concordance ? { concordanceRevision: concordance.revision } : {}),
     complete: !result.truncated && diagnostics.length === 0,

@@ -50,7 +50,9 @@ export interface TemporalMemberRef {
   codelistId?: never;
   codelistRevision?: never;
 }
-export interface NumericMapping { unit: string }
+export interface NumericMapping {
+  unit: string;
+}
 export interface NumericMemberRef {
   kind: "numeric";
   dimensionId: string;
@@ -60,7 +62,8 @@ export interface NumericMemberRef {
   codelistId?: never;
   codelistRevision?: never;
 }
-export type SourceMemberRef = CodedMemberRef | TemporalMemberRef | NumericMemberRef;
+export type SourceMemberRef =
+  CodedMemberRef | TemporalMemberRef | NumericMemberRef;
 export type MemberRef = SourceMemberRef | Member;
 export interface Coordinate<T extends MemberRef> {
   members: readonly T[];
@@ -104,7 +107,12 @@ export type ObservationTimeMapping =
   | { kind: "interval"; startField: string; endField: string }
   | { kind: "calendarPeriod"; dimensionId: string }
   /** Midnight UTC on an explicit month/day of a native annual member. */
-  | { kind: "calendarInstant"; dimensionId: string; month: number; day: number };
+  | {
+      kind: "calendarInstant";
+      dimensionId: string;
+      month: number;
+      day: number;
+    };
 
 export interface MeasureDefinition {
   id: string;

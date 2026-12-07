@@ -84,7 +84,9 @@ describe("implicit qualified code identities", () => {
       mappingRevisions: [],
     });
     expect(
-      resolveConcordance([], { ...policy, revision: "different" }).resolve(code),
+      resolveConcordance([], { ...policy, revision: "different" }).resolve(
+        code,
+      ),
     ).toEqual(resolver.resolve(code));
     expect(
       derivedCanonicalMember(ref("界".repeat(256))).id.length,
@@ -100,8 +102,9 @@ describe("implicit qualified code identities", () => {
       codedRef("other-space", "fips", "2016", "01001"),
       ref("01001 "),
     ];
-    expect(new Set(codes.map((code) => derivedCanonicalMember(code).id)).size)
-      .toBe(codes.length);
+    expect(
+      new Set(codes.map((code) => derivedCanonicalMember(code).id)).size,
+    ).toBe(codes.length);
   });
 
   it("executes a FIPS statistical join with zero concordance rows", async () => {
@@ -122,7 +125,11 @@ describe("implicit qualified code identities", () => {
     );
     const cubes = [education, unemployment];
     const plan = planQuery(
-      { version: 1, dimensions: ["space"], measures: ["education", "unemployment"] },
+      {
+        version: 1,
+        dimensions: ["space"],
+        measures: ["education", "unemployment"],
+      },
       { sources: cubes.map(describeQuerySource) },
     );
     const result = await executeQuery(plan, {
@@ -130,7 +137,9 @@ describe("implicit qualified code identities", () => {
     });
     expect(result.observations).toHaveLength(1);
     const row = result.observations[0];
-    expect(row.coordinate.members).toEqual([derivedCanonicalMember(ref("01001"))]);
+    expect(row.coordinate.members).toEqual([
+      derivedCanonicalMember(ref("01001")),
+    ]);
     expect(row.values.education?.value).toBe(29.5);
     expect(row.values.unemployment?.value).toBe(5.2);
     expect(row.values.education).toMatchObject({
@@ -139,62 +148,97 @@ describe("implicit qualified code identities", () => {
   });
 
   it("keeps strict mode and never treats unverified or fuzzy edges as equivalence", () => {
-    const a = ref("01001"), b = ref("01001", "other");
-    expect(resolveConcordance([], { revision: "strict" }).resolve(a).status)
-      .toBe("unresolved");
+    const a = ref("01001"),
+      b = ref("01001", "other");
+    expect(
+      resolveConcordance([], { revision: "strict" }).resolve(a).status,
+    ).toBe("unresolved");
     for (const overrides of [
       { verified: false },
       { relationship: "close" as const },
     ]) {
       const resolver = resolveConcordance([edge(a, b, overrides)], policy);
-      expect(resolver.resolve(a)).toMatchObject({ member: derivedCanonicalMember(a) });
-      expect(resolver.resolve(b)).toMatchObject({ member: derivedCanonicalMember(b) });
+      expect(resolver.resolve(a)).toMatchObject({
+        member: derivedCanonicalMember(a),
+      });
+      expect(resolver.resolve(b)).toMatchObject({
+        member: derivedCanonicalMember(b),
+      });
     }
   });
 
   it("derives one deterministic identity for an unanchored exact class", () => {
-    const a = ref("01001"), b = ref("Autauga", "names"), c = ref("1", "third");
+    const a = ref("01001"),
+      b = ref("Autauga", "names"),
+      c = ref("1", "third");
     const edges = [edge(a, b), edge(b, c, { revision: "edge-v2" })];
     const first = resolveConcordance(edges, policy);
     const reverse = resolveConcordance([...edges].reverse(), policy);
     expect(first.resolve(a)).toEqual(first.resolve(c));
     expect(first.resolve(b)).toEqual(reverse.resolve(c));
     expect(first.resolve(a)).toMatchObject({
-      status: "resolved", mappingRevisions: ["edge-v1", "edge-v2"],
+      status: "resolved",
+      mappingRevisions: ["edge-v1", "edge-v2"],
     });
   });
 
   it("preserves reviewed anchors and refuses conflicting or ambiguous mappings", () => {
-    const a = ref("01001"), b = ref("Autauga", "names");
+    const a = ref("01001"),
+      b = ref("Autauga", "names");
     const anchor = canonicalMember(space.id, "county:autauga");
     const mapping: CodeMapping = {
-      source: a, canonical: anchor, verified: true, relationship: "exact",
-      revision: "anchor-v1", provenance: "synthetic fixture",
+      source: a,
+      canonical: anchor,
+      verified: true,
+      relationship: "exact",
+      revision: "anchor-v1",
+      provenance: "synthetic fixture",
     };
-    expect(resolveConcordance([mapping, edge(a, b)], policy).resolve(b))
-      .toMatchObject({ status: "resolved", member: anchor });
-    const conflict = resolveConcordance([
-      mapping,
-      { ...mapping, canonical: canonicalMember(space.id, "county:other") },
-      edge(a, b),
-    ], policy);
+    expect(
+      resolveConcordance([mapping, edge(a, b)], policy).resolve(b),
+    ).toMatchObject({ status: "resolved", member: anchor });
+    const conflict = resolveConcordance(
+      [
+        mapping,
+        { ...mapping, canonical: canonicalMember(space.id, "county:other") },
+        edge(a, b),
+      ],
+      policy,
+    );
     expect(conflict.resolve(a).status).toBe("conflict");
     expect(conflict.resolve(b).status).toBe("conflict");
 
-    const dated = edge(a, b, { effectiveFrom: "2016-01-01", effectiveTo: "2016-12-31" });
+    const dated = edge(a, b, {
+      effectiveFrom: "2016-01-01",
+      effectiveTo: "2016-12-31",
+    });
     const ambiguous = resolveConcordance([dated], policy);
     expect(ambiguous.resolve(a).status).toBe("conflict");
     expect(ambiguous.resolve(b).status).toBe("conflict");
-    expect(resolveConcordance([dated], { ...policy, at: "2017-01-01" }).resolve(a))
-      .toMatchObject({ member: derivedCanonicalMember(a), mappingRevisions: [] });
+    expect(
+      resolveConcordance([dated], { ...policy, at: "2017-01-01" }).resolve(a),
+    ).toMatchObject({
+      member: derivedCanonicalMember(a),
+      mappingRevisions: [],
+    });
   });
 
   it("rejects caller anchors in the derived identity namespace", () => {
     const a = ref("01001");
-    expect(() => resolveConcordance([{
-      source: a, canonical: derivedCanonicalMember(ref("01003")),
-      verified: true, relationship: "exact", revision: "bad",
-      provenance: "synthetic fixture",
-    }], policy)).toThrow("Reserved derived member namespace");
+    expect(() =>
+      resolveConcordance(
+        [
+          {
+            source: a,
+            canonical: derivedCanonicalMember(ref("01003")),
+            verified: true,
+            relationship: "exact",
+            revision: "bad",
+            provenance: "synthetic fixture",
+          },
+        ],
+        policy,
+      ),
+    ).toThrow("Reserved derived member namespace");
   });
 });

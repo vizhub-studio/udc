@@ -297,7 +297,6 @@ describe("OWL-Time inspired observation timing", () => {
   });
 });
 
-
 describe("annual calendar-derived observation instants", () => {
   const timing = (month = 7, day = 1): ObservationTimeMapping => ({
     kind: "calendarInstant",
@@ -313,105 +312,219 @@ describe("annual calendar-derived observation instants", () => {
     ["2000", 2, 29, "2000-02-29"],
     ["2023", 12, 31, "2023-12-31"],
     ["2025", 7, 1, "2025-07-01"],
-  ] as const)("resolves %s month %i day %i without a date column", (year, month, day, expected) => {
-    const cube = build(
-      [{ date: year, value: "10" }],
-      stock(),
-      "year",
-      false,
-      timing(month, day),
-    );
-    const row = cube.observations[0];
-    expect(row.coordinate.members[0].id).toBe("year:" + year);
-    const provenance = row.values.population.provenance;
-    expect(provenance.sourceCoordinate.members[0].code).toBe(year);
-    expect(provenance.observationTime).toEqual({
-      kind: "instant",
-      at: expected + "T00:00:00.000Z",
-      referenceSystem: "gregorian-utc",
-    });
-  });
+  ] as const)(
+    "resolves %s month %i day %i without a date column",
+    (year, month, day, expected) => {
+      const cube = build(
+        [{ date: year, value: "10" }],
+        stock(),
+        "year",
+        false,
+        timing(month, day),
+      );
+      const row = cube.observations[0];
+      expect(row.coordinate.members[0].id).toBe("year:" + year);
+      const provenance = row.values.population.provenance;
+      expect(provenance.sourceCoordinate.members[0].code).toBe(year);
+      expect(provenance.observationTime).toEqual({
+        kind: "instant",
+        at: expected + "T00:00:00.000Z",
+        referenceSystem: "gregorian-utc",
+      });
+    },
+  );
 
   it.each([
-    [0, 1], [13, 1], [1.5, 1], [7, 0], [7, 32], [7, 1.5],
-    [4, 31], [2, 30], [NaN, 1], [7, Infinity],
+    [0, 1],
+    [13, 1],
+    [1.5, 1],
+    [7, 0],
+    [7, 32],
+    [7, 1.5],
+    [4, 31],
+    [2, 30],
+    [NaN, 1],
+    [7, Infinity],
   ])("rejects invalid month/day %s/%s at schema validation", (month, day) => {
-    expect(() => validateSemanticSchema(schema(stock(), "year", false, timing(month, day)))).toThrow();
+    expect(() =>
+      validateSemanticSchema(
+        schema(stock(), "year", false, timing(month, day)),
+      ),
+    ).toThrow();
   });
 
-  it.each(["2023", "1900", "2100"])("rejects February 29 in non-leap year %s", (year) => {
-    expect(() => build([{ date: year, value: "1" }], stock(), "year", false, timing(2, 29))).toThrow();
-  });
+  it.each(["2023", "1900", "2100"])(
+    "rejects February 29 in non-leap year %s",
+    (year) => {
+      expect(() =>
+        build(
+          [{ date: year, value: "1" }],
+          stock(),
+          "year",
+          false,
+          timing(2, 29),
+        ),
+      ).toThrow();
+    },
+  );
 
-  it.each(["quarter", "month", "day"] as const)("rejects a nonannual %s dimension", (grain) => {
-    expect(() => validateSemanticSchema(schema(stock(), grain, false, timing()))).toThrow();
-  });
+  it.each(["quarter", "month", "day"] as const)(
+    "rejects a nonannual %s dimension",
+    (grain) => {
+      expect(() =>
+        validateSemanticSchema(schema(stock(), grain, false, timing())),
+      ).toThrow();
+    },
+  );
 
   it("rejects absent or categorical reference dimensions", () => {
-    expect(() => validateSemanticSchema(schema(stock(), "year", false, {
-      kind: "calendarInstant", dimensionId: "missing", month: 7, day: 1,
-    }))).toThrow();
-    expect(() => validateSemanticSchema(schema(stock(), "year", true, {
-      kind: "calendarInstant", dimensionId: "space", month: 7, day: 1,
-    }))).toThrow();
+    expect(() =>
+      validateSemanticSchema(
+        schema(stock(), "year", false, {
+          kind: "calendarInstant",
+          dimensionId: "missing",
+          month: 7,
+          day: 1,
+        }),
+      ),
+    ).toThrow();
+    expect(() =>
+      validateSemanticSchema(
+        schema(stock(), "year", true, {
+          kind: "calendarInstant",
+          dimensionId: "space",
+          month: 7,
+          day: 1,
+        }),
+      ),
+    ).toThrow();
   });
 
-  it.each(["intervalTotal", "intervalAverage"] as const)("rejects instant timing for %s", (temporalObservation) => {
-    expect(() => validateSemanticSchema(schema({
-      ...flow, temporalObservation, aggregationByDimension: { time: "none" },
-    }, "year", false, timing()))).toThrow("Interval observation requires interval timing");
-  });
+  it.each(["intervalTotal", "intervalAverage"] as const)(
+    "rejects instant timing for %s",
+    (temporalObservation) => {
+      expect(() =>
+        validateSemanticSchema(
+          schema(
+            {
+              ...flow,
+              temporalObservation,
+              aggregationByDimension: { time: "none" },
+            },
+            "year",
+            false,
+            timing(),
+          ),
+        ),
+      ).toThrow("Interval observation requires interval timing");
+    },
+  );
 
-  it.each(["ratio", undefined] as const)("accepts a point-in-time measure of kind %s", (temporalObservation) => {
-    const measure: MeasureDefinition = {
-      ...stock(), temporalObservation, aggregation: "none",
-      aggregationByDimension: { time: "none" },
-    };
-    const cube = build([{ date: "2024", value: "20" }], measure, "year", false, timing());
-    expect(cube.observations[0].values.population.provenance.observationTime).toMatchObject({
-      kind: "instant", at: "2024-07-01T00:00:00.000Z",
-    });
-  });
+  it.each(["ratio", undefined] as const)(
+    "accepts a point-in-time measure of kind %s",
+    (temporalObservation) => {
+      const measure: MeasureDefinition = {
+        ...stock(),
+        temporalObservation,
+        aggregation: "none",
+        aggregationByDimension: { time: "none" },
+      };
+      const cube = build(
+        [{ date: "2024", value: "20" }],
+        measure,
+        "year",
+        false,
+        timing(),
+      );
+      expect(
+        cube.observations[0].values.population.provenance.observationTime,
+      ).toMatchObject({
+        kind: "instant",
+        at: "2024-07-01T00:00:00.000Z",
+      });
+    },
+  );
 
   it("supports distinct per-measure reference dates within one annual row", () => {
     const base = schema(stock(), "year", false, timing(1, 1));
     const july = { ...stock(), id: "midyear", name: "Midyear population" };
     const annualSchema: SemanticSchema = {
       ...base,
-      measures: [...base.measures, {
-        field: "midyear", measure: july, scale: 1000, observationTime: timing(),
-      }, {
-        field: "births", measure: flow, scale: 1,
-        observationTime: { kind: "calendarPeriod", dimensionId: "time" },
-      }],
+      measures: [
+        ...base.measures,
+        {
+          field: "midyear",
+          measure: july,
+          scale: 1000,
+          observationTime: timing(),
+        },
+        {
+          field: "births",
+          measure: flow,
+          scale: 1,
+          observationTime: { kind: "calendarPeriod", dimensionId: "time" },
+        },
+      ],
     };
-    const cube = canonicalizeCube(createCube(
-      [{ date: "2024", value: "10", midyear: "12", births: "3" }],
-      annualSchema, { datasetId: "annual", revision: "v1" }, { temporalParser: parser },
-    ));
+    const cube = canonicalizeCube(
+      createCube(
+        [{ date: "2024", value: "10", midyear: "12", births: "3" }],
+        annualSchema,
+        { datasetId: "annual", revision: "v1" },
+        { temporalParser: parser },
+      ),
+    );
     const values = cube.observations[0].values;
-    expect(values.population.provenance.observationTime).toMatchObject({ at: "2024-01-01T00:00:00.000Z" });
+    expect(values.population.provenance.observationTime).toMatchObject({
+      at: "2024-01-01T00:00:00.000Z",
+    });
     expect(values.midyear.value).toBe(12000);
-    expect(values.midyear.provenance.observationTime).toMatchObject({ at: "2024-07-01T00:00:00.000Z" });
+    expect(values.midyear.provenance.observationTime).toMatchObject({
+      at: "2024-07-01T00:00:00.000Z",
+    });
     expect(values.births.provenance.observationTime).toMatchObject({
-      kind: "interval", start: "2024-01-01T00:00:00.000Z", end: "2025-01-01T00:00:00.000Z",
+      kind: "interval",
+      start: "2024-01-01T00:00:00.000Z",
+      end: "2025-01-01T00:00:00.000Z",
     });
   });
 
   it("retains the selected source instant during temporal aggregation and query execution", async () => {
-    const cube = build([
-      { date: "2023", value: "10" },
-      { date: "2024", value: "20" },
-      { date: "2025", value: "" },
-    ], stock(), "year", false, timing());
+    const cube = build(
+      [
+        { date: "2023", value: "10" },
+        { date: "2024", value: "20" },
+        { date: "2025", value: "" },
+      ],
+      stock(),
+      "year",
+      false,
+      timing(),
+    );
     const direct = aggregateCube(cube, []).observations[0].values.population;
     expect(direct.value).toBe(20);
-    expect(direct.contributors.map(p => p.observationTime)).toEqual([{
-      kind: "instant", at: "2024-07-01T00:00:00.000Z", referenceSystem: "gregorian-utc",
-    }]);
-    const result = await query(cube, { version: 1, dimensions: [], measures: ["population"] });
+    expect(direct.contributors.map((p) => p.observationTime)).toEqual([
+      {
+        kind: "instant",
+        at: "2024-07-01T00:00:00.000Z",
+        referenceSystem: "gregorian-utc",
+      },
+    ]);
+    const result = await query(cube, {
+      version: 1,
+      dimensions: [],
+      measures: ["population"],
+    });
     expect(result.observations[0].values.population?.value).toBe(20);
-    expect(() => build([{ date: "2024", value: "1" }], stock("sum"), "year", false, timing())).toThrow();
+    expect(() =>
+      build(
+        [{ date: "2024", value: "1" }],
+        stock("sum"),
+        "year",
+        false,
+        timing(),
+      ),
+    ).toThrow();
   });
 });
 

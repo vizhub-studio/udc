@@ -20,8 +20,11 @@ export function validateSemanticSchema(
 ): void {
   assertId(schema.id, "schema");
   assertId(schema.revision, "schema revision");
-  if (!schema.measures.length ||
-      (!schema.dimensions.length && !schema.measures.some(m => m.qualifiers?.length)))
+  if (
+    !schema.measures.length ||
+    (!schema.dimensions.length &&
+      !schema.measures.some((m) => m.qualifiers?.length))
+  )
     throw new UdcError("INVALID", "A cube needs dimensions and measures");
   assertBound(
     schema.dimensions.length + schema.measures.length,
@@ -46,7 +49,9 @@ export function validateSemanticSchema(
   const dimensions = schema.dimensions.map((m) =>
     m.temporal
       ? { ...m.dimension, temporalGranularity: m.temporal.granularity }
-      : m.numeric ? { ...m.dimension, numericUnit: m.numeric.unit } : m.dimension,
+      : m.numeric
+        ? { ...m.dimension, numericUnit: m.numeric.unit }
+        : m.dimension,
   );
   const compiled = compileMeasureQualifiers(schema);
   dimensions.push(...compiled.dimensions);

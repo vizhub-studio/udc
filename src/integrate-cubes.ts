@@ -1,4 +1,7 @@
-import { numericValueFromId, validateNumericDimension } from "./numeric-dimension";
+import {
+  numericValueFromId,
+  validateNumericDimension,
+} from "./numeric-dimension";
 import type {
   CanonicalCube,
   Dimension,
@@ -35,7 +38,9 @@ function validate(cube: CanonicalCube): Map<string, Observation<Member>> {
     validateNumericDimension(dimension);
     if (dimension.numericUnit !== undefined)
       for (const observation of cube.observations) {
-        const member = observation.coordinate.members.find(m => m.dimensionId === dimension.id);
+        const member = observation.coordinate.members.find(
+          (m) => m.dimensionId === dimension.id,
+        );
         if (member) numericValueFromId(member.id);
       }
     if (dimension.temporalGranularity)
@@ -119,7 +124,13 @@ export function integrateCubes(
   const right = validate(b);
   const dimIds = (dims: readonly Dimension[]) =>
     dims
-      .map((x) => JSON.stringify([x.id, x.temporalGranularity ?? null, x.numericUnit ?? null]))
+      .map((x) =>
+        JSON.stringify([
+          x.id,
+          x.temporalGranularity ?? null,
+          x.numericUnit ?? null,
+        ]),
+      )
       .sort(stable);
   if (
     new Set(dimIds(a.dimensions)).size !== a.dimensions.length ||
@@ -250,7 +261,11 @@ export function integrateManyCubes(
   const dimIds = (cube: CanonicalCube) =>
     cube.dimensions
       .map((dimension) =>
-        JSON.stringify([dimension.id, dimension.temporalGranularity ?? null, dimension.numericUnit ?? null]),
+        JSON.stringify([
+          dimension.id,
+          dimension.temporalGranularity ?? null,
+          dimension.numericUnit ?? null,
+        ]),
       )
       .sort(stable);
   const grain = JSON.stringify(dimIds(first));

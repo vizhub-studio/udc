@@ -206,11 +206,19 @@ export function resolveObservationTime(
 ): ObservationTime {
   if (mapping.kind === "calendarInstant") {
     const member = members.find((m) => m.dimensionId === mapping.dimensionId);
-    if (!member || member.kind !== "temporal" || member.temporal.granularity !== "year")
+    if (
+      !member ||
+      member.kind !== "temporal" ||
+      member.temporal.granularity !== "year"
+    )
       return fail("Missing annual observation calendar member");
     validatePeriod(member.period, "year");
     const year = Number(member.period.slice("year:".length));
-    const date = canonicalPeriod("day", { year, month: mapping.month, day: mapping.day });
+    const date = canonicalPeriod("day", {
+      year,
+      month: mapping.month,
+      day: mapping.day,
+    });
     return {
       kind: "instant",
       at: normalizeInstant(date.slice("day:".length) + "T00:00:00Z"),
@@ -244,7 +252,8 @@ export function validateObservationMapping(
   measure: MeasureDefinition,
   mapping: ObservationTimeMapping,
 ): void {
-  const instant = mapping.kind === "instant" || mapping.kind === "calendarInstant";
+  const instant =
+    mapping.kind === "instant" || mapping.kind === "calendarInstant";
   if (measure.temporalObservation === "stock" && !instant)
     fail("Stock observation requires instant timing");
   if (

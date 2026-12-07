@@ -9,21 +9,31 @@ observations; no column-name inference or new canonical identity is introduced.
 const sex = { id: "sex", name: "Sex" };
 const codes = { id: "wpp-sex", revision: "2022" };
 const population = {
-  id: "population", name: "Population", unit: "persons",
+  id: "population",
+  name: "Population",
+  unit: "persons",
   aggregation: "sum" as const,
 };
 const mapping = (field: string, code: string) => ({
-  field, measure: population, scale: 1000,
+  field,
+  measure: population,
+  scale: 1000,
   qualifiers: [{ dimension: sex, codelist: codes, code }],
 });
 const schema = {
-  id: "wpp", revision: "v1",
-  dimensions: [{
-    field: "location", dimension: { id: "space", name: "Space" },
-    codelist: { id: "wpp-location", revision: "2022" },
-  }],
+  id: "wpp",
+  revision: "v1",
+  dimensions: [
+    {
+      field: "location",
+      dimension: { id: "space", name: "Space" },
+      codelist: { id: "wpp-location", revision: "2022" },
+    },
+  ],
   measures: [
-    mapping("male", "M"), mapping("female", "F"), mapping("total", "T"),
+    mapping("male", "M"),
+    mapping("female", "F"),
+    mapping("total", "T"),
   ],
 };
 ```

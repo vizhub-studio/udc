@@ -25,10 +25,15 @@ export function sliceCube(
     throw new UdcError("INCOMPATIBLE", "Member dimension not in cube");
   const dimensions = cube.dimensions.filter((x) => x.id !== member.dimensionId);
   const measures = cube.measures.map((m) => {
-    if (!m.aggregationByDimension || !Object.hasOwn(m.aggregationByDimension, member.dimensionId))
+    if (
+      !m.aggregationByDimension ||
+      !Object.hasOwn(m.aggregationByDimension, member.dimensionId)
+    )
       return m;
     const policies = Object.fromEntries(
-      Object.entries(m.aggregationByDimension).filter(([id]) => id !== member.dimensionId),
+      Object.entries(m.aggregationByDimension).filter(
+        ([id]) => id !== member.dimensionId,
+      ),
     );
     return { ...m, aggregationByDimension: policies };
   });

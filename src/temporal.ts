@@ -1,4 +1,8 @@
-import { numericRef, validateNumericMapping, validateNumericDimension } from "./numeric-dimension";
+import {
+  numericRef,
+  validateNumericMapping,
+  validateNumericDimension,
+} from "./numeric-dimension";
 import { UdcError, assertId } from "./limits";
 import type {
   DimensionFieldMapping,
@@ -188,17 +192,26 @@ export function temporalRef(
 export function validateDimensionRepresentation(
   mapping: DimensionFieldMapping,
 ): void {
-  if (Number(!!mapping.codelist) + Number(!!mapping.temporal) + Number(!!mapping.numeric) !== 1)
+  if (
+    Number(!!mapping.codelist) +
+      Number(!!mapping.temporal) +
+      Number(!!mapping.numeric) !==
+    1
+  )
     fail("Choose exactly one dimension representation");
   validateNumericDimension(mapping.dimension);
   if (mapping.numeric) {
     validateNumericMapping(mapping.numeric);
-    if (mapping.dimension.temporalGranularity !== undefined ||
-        (mapping.dimension.numericUnit !== undefined && mapping.dimension.numericUnit !== mapping.numeric.unit))
+    if (
+      mapping.dimension.temporalGranularity !== undefined ||
+      (mapping.dimension.numericUnit !== undefined &&
+        mapping.dimension.numericUnit !== mapping.numeric.unit)
+    )
       fail("Conflicting numeric dimension declaration");
     return;
   }
-  if (mapping.dimension.numericUnit !== undefined) fail("Numeric unit requires numeric mapping");
+  if (mapping.dimension.numericUnit !== undefined)
+    fail("Numeric unit requires numeric mapping");
   if (mapping.temporal) {
     validateTemporalMapping(mapping.temporal);
     if (
@@ -218,7 +231,8 @@ export function sourceMember(
   value: string,
   options: TemporalOptions,
 ): SourceMemberRef {
-  if (mapping.numeric) return numericRef(mapping.dimension.id, value, mapping.numeric);
+  if (mapping.numeric)
+    return numericRef(mapping.dimension.id, value, mapping.numeric);
   if (mapping.temporal)
     return temporalRef(
       mapping.dimension.id,

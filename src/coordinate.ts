@@ -17,7 +17,12 @@ export function memberIdentity(member: MemberRef): string {
   }
   if (member.kind === "numeric") {
     validateNumericRef(member);
-    return JSON.stringify(["numeric", member.dimensionId, member.numeric.unit, numericMemberId(member.value)]);
+    return JSON.stringify([
+      "numeric",
+      member.dimensionId,
+      member.numeric.unit,
+      numericMemberId(member.value),
+    ]);
   }
   if (member.kind === "temporal") {
     validateTemporalMapping(member.temporal);

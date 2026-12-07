@@ -13,7 +13,8 @@ export function planSourcePushdown(
 ): SourcePushdownPlan | undefined {
   // Until a provider contract explicitly supports native periods, use the full loader.
   if (
-    plan.query.numericRanges?.length || selected.source.numericUnits ||
+    plan.query.numericRanges?.length ||
+    selected.source.numericUnits ||
     plan.query.temporalRanges?.length ||
     selected.source.temporalGranularities ||
     plan.query.reductionOrder !== undefined ||

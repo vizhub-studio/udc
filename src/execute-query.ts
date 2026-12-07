@@ -66,7 +66,12 @@ function projectSource(
       for (const member of row.coordinate.members) {
         const g = temporal.get(member.dimensionId);
         if (g) validatePeriod(member.id, g);
-        if (cube.dimensions.some(d => d.id === member.dimensionId && d.numericUnit !== undefined)) numericValueFromId(member.id);
+        if (
+          cube.dimensions.some(
+            (d) => d.id === member.dimensionId && d.numericUnit !== undefined,
+          )
+        )
+          numericValueFromId(member.id);
       }
       const actual = row.coordinate.members.map((m) => m.dimensionId);
       if (
@@ -298,7 +303,10 @@ function compareObservations(
       const right = b.coordinate.members.find(
         (m) => m.dimensionId === order.dimensionId,
       )!;
-      const comparison = (numericAxes.has(order.dimensionId) ? compareNumericIds(left.id, right.id) : compareKey(left.id, right.id)) * direction;
+      const comparison =
+        (numericAxes.has(order.dimensionId)
+          ? compareNumericIds(left.id, right.id)
+          : compareKey(left.id, right.id)) * direction;
       if (comparison) return comparison;
     } else {
       const left = a.values[order.measureId]?.value;
@@ -414,27 +422,39 @@ export async function executeQuery(
     );
     sources.push({
       ...projected,
-      observations: projected.observations.filter((row) =>
-        (query.numericRanges ?? []).every(range => {
-          const member = row.coordinate.members.find(m => m.dimensionId === range.dimensionId);
-          if (!member) return false;
-          const value = numericValueFromId(member.id);
-          return (range.start === undefined || (range.includeStart === false ? value > range.start : value >= range.start)) &&
-            (range.end === undefined || (range.includeEnd === false ? value < range.end : value <= range.end));
-        }) && (query.temporalRanges ?? []).every((range) => {
-          const id = row.coordinate.members.find(
-            (m) => m.dimensionId === range.dimensionId,
-          )?.id;
-          return (
-            id !== undefined &&
-            (range.start === undefined ||
-              (range.includeStart === false
-                ? id > range.start
-                : id >= range.start)) &&
-            (range.end === undefined ||
-              (range.includeEnd === false ? id < range.end : id <= range.end))
-          );
-        }),
+      observations: projected.observations.filter(
+        (row) =>
+          (query.numericRanges ?? []).every((range) => {
+            const member = row.coordinate.members.find(
+              (m) => m.dimensionId === range.dimensionId,
+            );
+            if (!member) return false;
+            const value = numericValueFromId(member.id);
+            return (
+              (range.start === undefined ||
+                (range.includeStart === false
+                  ? value > range.start
+                  : value >= range.start)) &&
+              (range.end === undefined ||
+                (range.includeEnd === false
+                  ? value < range.end
+                  : value <= range.end))
+            );
+          }) &&
+          (query.temporalRanges ?? []).every((range) => {
+            const id = row.coordinate.members.find(
+              (m) => m.dimensionId === range.dimensionId,
+            )?.id;
+            return (
+              id !== undefined &&
+              (range.start === undefined ||
+                (range.includeStart === false
+                  ? id > range.start
+                  : id >= range.start)) &&
+              (range.end === undefined ||
+                (range.includeEnd === false ? id < range.end : id <= range.end))
+            );
+          }),
       ),
     });
   }
@@ -507,9 +527,13 @@ export async function executeQuery(
     return measure;
   });
   const orderBy = query.orderBy ?? [];
-  const numericAxes = new Set(cube.dimensions.filter(d => d.numericUnit !== undefined).map(d => d.id));
+  const numericAxes = new Set(
+    cube.dimensions.filter((d) => d.numericUnit !== undefined).map((d) => d.id),
+  );
   const ordered = orderBy.length
-    ? [...cube.observations].sort((a, b) => compareObservations(a, b, orderBy, numericAxes))
+    ? [...cube.observations].sort((a, b) =>
+        compareObservations(a, b, orderBy, numericAxes),
+      )
     : query.topN
       ? cube.observations
       : [...cube.observations].sort((a, b) => compareKey(a.cellKey, b.cellKey));

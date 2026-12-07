@@ -20,11 +20,19 @@ const derivedPrefix = "udc-code-v1:";
 
 /** Stable singleton identity; a reviewed equivalence may replace it. */
 export function derivedCanonicalMember(ref: CodedMemberRef): Member {
-  if (ref.kind !== "coded") throw new UdcError("INVALID", "Expected coded member");
-  return canonicalMember(ref.dimensionId, derivedPrefix + identityDigest(memberIdentity(ref)));
+  if (ref.kind !== "coded")
+    throw new UdcError("INVALID", "Expected coded member");
+  return canonicalMember(
+    ref.dimensionId,
+    derivedPrefix + identityDigest(memberIdentity(ref)),
+  );
 }
 
-function identityResolution(dimensionId: string, key: string, mappingRevisions: string[]): Resolution {
+function identityResolution(
+  dimensionId: string,
+  key: string,
+  mappingRevisions: string[],
+): Resolution {
   return {
     status: "resolved",
     member: canonicalMember(dimensionId, derivedPrefix + identityDigest(key)),

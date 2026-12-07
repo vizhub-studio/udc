@@ -39,17 +39,17 @@ and reference systems.
 
 ## Conceptual crosswalk
 
-| UDC | RDF Data Cube | Cube Schema | Qualification |
-| --- | --- | --- | --- |
-| `CubeBase` | `qb:DataSet` | `cube:Cube` | Exportable view; UDC stages have different execution contracts. |
-| `SemanticSchema` / normalized cube metadata | `qb:DataStructureDefinition`, `qb:component` | `cube:Constraint`, SHACL property shapes | Physical source mappings and normalized observation structure are distinct. |
-| `Dimension` | `qb:DimensionProperty` | RDF predicate, property shape typed `cube:KeyDimension` | UDC IDs are not necessarily IRIs. |
-| `MeasureDefinition` | `qb:MeasureProperty` | RDF predicate, property shape typed `cube:MeasureDimension` | Aggregation semantics need separate representation. |
-| `Observation`, `Coordinate`, `MeasureValue` | `qb:Observation` and its component values | `cube:Observation` and its property values | A coordinate is not itself an RDF observation identifier. |
-| `Codelist`, `CodedMemberRef` | `qb:codeList`, SKOS concepts/schemes | SHACL value constraints, optionally SKOS resources | UDC codes are scoped by list and revision. |
-| Measure unit | Unit attribute, e.g. SDMX unit measure | `qudt:hasUnit` | Use an explicit unit mapping, not a guessed IRI. |
-| `Hierarchy` | SKOS or `qb:HierarchicalCodeList` | Hierarchy extension | Reviewed rollup semantics and edge evidence need preservation. |
-| `Concordance`, `MeasureProvenance` | No direct core equivalent | No direct core equivalent | SKOS mapping and PROV-O may help but do not replace UDC contracts. |
+| UDC                                         | RDF Data Cube                                | Cube Schema                                                 | Qualification                                                               |
+| ------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `CubeBase`                                  | `qb:DataSet`                                 | `cube:Cube`                                                 | Exportable view; UDC stages have different execution contracts.             |
+| `SemanticSchema` / normalized cube metadata | `qb:DataStructureDefinition`, `qb:component` | `cube:Constraint`, SHACL property shapes                    | Physical source mappings and normalized observation structure are distinct. |
+| `Dimension`                                 | `qb:DimensionProperty`                       | RDF predicate, property shape typed `cube:KeyDimension`     | UDC IDs are not necessarily IRIs.                                           |
+| `MeasureDefinition`                         | `qb:MeasureProperty`                         | RDF predicate, property shape typed `cube:MeasureDimension` | Aggregation semantics need separate representation.                         |
+| `Observation`, `Coordinate`, `MeasureValue` | `qb:Observation` and its component values    | `cube:Observation` and its property values                  | A coordinate is not itself an RDF observation identifier.                   |
+| `Codelist`, `CodedMemberRef`                | `qb:codeList`, SKOS concepts/schemes         | SHACL value constraints, optionally SKOS resources          | UDC codes are scoped by list and revision.                                  |
+| Measure unit                                | Unit attribute, e.g. SDMX unit measure       | `qudt:hasUnit`                                              | Use an explicit unit mapping, not a guessed IRI.                            |
+| `Hierarchy`                                 | SKOS or `qb:HierarchicalCodeList`            | Hierarchy extension                                         | Reviewed rollup semantics and edge evidence need preservation.              |
+| `Concordance`, `MeasureProvenance`          | No direct core equivalent                    | No direct core equivalent                                   | SKOS mapping and PROV-O may help but do not replace UDC contracts.          |
 
 The crosswalk does not imply that all external data can be imported into UDC
 or that all UDC data can be exported without loss. Dashed links below denote

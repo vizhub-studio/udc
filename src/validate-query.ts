@@ -173,16 +173,33 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
   }
   if (q.numericRanges !== undefined) {
     const seen = new Set<string>();
-    for (const item of arr(q.numericRanges, UDC_LIMITS.columns, "numeric ranges")) {
-      const range = obj(item, ["dimensionId", "start", "end", "includeStart", "includeEnd"], "numeric range");
+    for (const item of arr(
+      q.numericRanges,
+      UDC_LIMITS.columns,
+      "numeric ranges",
+    )) {
+      const range = obj(
+        item,
+        ["dimensionId", "start", "end", "includeStart", "includeEnd"],
+        "numeric range",
+      );
       const axis = id(range.dimensionId);
-      if (seen.has(axis)) throw new UdcError("DUPLICATE", "Duplicate numeric range");
+      if (seen.has(axis))
+        throw new UdcError("DUPLICATE", "Duplicate numeric range");
       seen.add(axis);
-      if (range.start === undefined && range.end === undefined) invalid("empty numeric range");
+      if (range.start === undefined && range.end === undefined)
+        invalid("empty numeric range");
       if (range.start !== undefined) finite(range.start);
       if (range.end !== undefined) finite(range.end);
-      for (const [flag, bound] of [["includeStart", "start"], ["includeEnd", "end"]])
-        if (range[flag] !== undefined && (typeof range[flag] !== "boolean" || range[bound] === undefined)) invalid("numeric range inclusivity");
+      for (const [flag, bound] of [
+        ["includeStart", "start"],
+        ["includeEnd", "end"],
+      ])
+        if (
+          range[flag] !== undefined &&
+          (typeof range[flag] !== "boolean" || range[bound] === undefined)
+        )
+          invalid("numeric range inclusivity");
     }
   }
   if (q.temporalRanges !== undefined) {

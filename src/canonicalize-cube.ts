@@ -1,4 +1,8 @@
-import { numericMemberId, validateNumericRef, validateNumericDimension } from "./numeric-dimension";
+import {
+  numericMemberId,
+  validateNumericRef,
+  validateNumericDimension,
+} from "./numeric-dimension";
 import type { SourceCube, CanonicalCube } from "./types";
 import type { Concordance } from "./types";
 import { getCellKey, canonicalMember } from "./coordinate";
@@ -11,12 +15,13 @@ export function canonicalizeCube(
 ): CanonicalCube {
   if (source.stage !== "source")
     throw new UdcError("INCOMPATIBLE", "Expected SourceCube");
-  for (const dimension of source.dimensions) validateNumericDimension(dimension);
+  for (const dimension of source.dimensions)
+    validateNumericDimension(dimension);
   const seen = new Set<string>();
   const observations = source.observations.map((observation) => {
     const mappingRevisions = new Set<string>();
     const members = observation.coordinate.members.map((ref) => {
-      const axis = source.dimensions.find(d => d.id === ref.dimensionId);
+      const axis = source.dimensions.find((d) => d.id === ref.dimensionId);
       if (ref.kind === "numeric") {
         validateNumericRef(ref);
         if (axis?.numericUnit !== ref.numeric.unit)
