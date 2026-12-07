@@ -62,17 +62,17 @@ change a canonical ID or reinterpret a previously approved classification.
 
 ## Conceptual crosswalk
 
-| UDC concept | Potential external reference | Qualification |
-| --- | --- | --- |
-| Dimension | Wikidata concept item | Axis meaning and permitted representation remain local. |
-| MeasureDefinition | Concept item, observation property, official indicator URI | Methodology, unit, scaling, qualifiers and aggregation remain explicit. |
-| Codelist | Classification item or official vocabulary URI | Namespace, edition and code formatting must remain distinct. |
-| CodedMemberRef | Code statement on an item | Validate the source vocabulary and revision, not just the string. |
-| Member | Entity IRI | An annotation does not determine canonical identity. |
-| Concordance / CodeMapping | Shared external entity or reviewed mapping evidence | Candidate only; exactness, temporal scope and conflicts require approval. |
-| Hierarchy | Administrative or statistical relationships | Validate the intended classification and rollup semantics separately. |
-| Unit | QUDT unit or Wikidata unit item | No implicit conversion or dimensional compatibility inference. |
-| MeasureProvenance / HierarchyProvenance | Statement references and source snapshots | Preserve existing UDC lineage; external evidence supplements it. |
+| UDC concept                             | Potential external reference                               | Qualification                                                             |
+| --------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Dimension                               | Wikidata concept item                                      | Axis meaning and permitted representation remain local.                   |
+| MeasureDefinition                       | Concept item, observation property, official indicator URI | Methodology, unit, scaling, qualifiers and aggregation remain explicit.   |
+| Codelist                                | Classification item or official vocabulary URI             | Namespace, edition and code formatting must remain distinct.              |
+| CodedMemberRef                          | Code statement on an item                                  | Validate the source vocabulary and revision, not just the string.         |
+| Member                                  | Entity IRI                                                 | An annotation does not determine canonical identity.                      |
+| Concordance / CodeMapping               | Shared external entity or reviewed mapping evidence        | Candidate only; exactness, temporal scope and conflicts require approval. |
+| Hierarchy                               | Administrative or statistical relationships                | Validate the intended classification and rollup semantics separately.     |
+| Unit                                    | QUDT unit or Wikidata unit item                            | No implicit conversion or dimensional compatibility inference.            |
+| MeasureProvenance / HierarchyProvenance | Statement references and source snapshots                  | Preserve existing UDC lineage; external evidence supplements it.          |
 
 These are conceptual correspondences, not formal OWL equivalences or
 implemented RDF support.
@@ -155,12 +155,12 @@ SELECT ?alpha2 ?alpha3 ?numeric ?m49 WHERE {
 }
 ```
 
-| Property | Vocabulary | Returned code |
-| --- | --- | --- |
-| P297 | ISO 3166-1 alpha-2 | US |
-| P298 | ISO 3166-1 alpha-3 | USA |
-| P299 | ISO 3166-1 numeric | 840 |
-| P2082 | UN M49 | 840 |
+| Property | Vocabulary         | Returned code |
+| -------- | ------------------ | ------------- |
+| P297     | ISO 3166-1 alpha-2 | US            |
+| P298     | ISO 3166-1 alpha-3 | USA           |
+| P299     | ISO 3166-1 numeric | 840           |
+| P2082    | UN M49             | 840           |
 
 The full M49 statement returned normal rank and a reference to the
 [UN Statistics Division M49 standard](https://unstats.un.org/unsd/methodology/m49/).
@@ -196,15 +196,15 @@ materialize artificial concordances for approved same-vocabulary identities.
 Targeted entity/property searches and direct statement retrieval established
 these candidate references:
 
-| Statistical concept | Wikidata item | Wikidata property | Caveat |
-| --- | --- | --- | --- |
-| Population size | Q1613416 | P1082 | Stock date, scope, population basis and units matter. |
-| Life expectancy | Q188419 | P2250 | Not necessarily life expectancy at birth or a particular sex. |
-| Population density | Q22856 | Not established | Area versus volume and denominator definition matter. |
-| Total fertility rate | Not investigated | P4841 | Verify indicator methodology and population scope. |
-| Age | Q185836 | Not proposed | Age at observation, units and interval semantics matter. |
-| Sex or gender | Q18382802 | Not proposed | Demographic sex categories may have narrower semantics. |
-| UN M49 | Q7865431 | P2082 | Classification item and code property have different roles. |
+| Statistical concept  | Wikidata item    | Wikidata property | Caveat                                                        |
+| -------------------- | ---------------- | ----------------- | ------------------------------------------------------------- |
+| Population size      | Q1613416         | P1082             | Stock date, scope, population basis and units matter.         |
+| Life expectancy      | Q188419          | P2250             | Not necessarily life expectancy at birth or a particular sex. |
+| Population density   | Q22856           | Not established   | Area versus volume and denominator definition matter.         |
+| Total fertility rate | Not investigated | P4841             | Verify indicator methodology and population scope.            |
+| Age                  | Q185836          | Not proposed      | Age at observation, units and interval semantics matter.      |
+| Sex or gender        | Q18382802        | Not proposed      | Demographic sex categories may have narrower semantics.       |
+| UN M49               | Q7865431         | P2082             | Classification item and code property have different roles.   |
 
 Q1613416 explicitly links to P1082, and Q188419 to P2250, using
 [P1687](https://www.wikidata.org/wiki/Property:P1687) (main Wikidata property).
@@ -247,10 +247,10 @@ Use full statements (p:, ps:, pq:, prov:wasDerivedFrom, statement rank)
 or entity JSON when evaluating candidates. A full population statement may
 carry a point-in-time qualifier (P585), references, and competing values.
 
-Live inspection of Q30/P1082 returned two different normal-rank values for 1820;
-one cited a US census
-publication and the other had no reference in the returned statement. This illustrates why
-rank and year alone cannot determine a canonical observation. The live
+Live inspection of Q30/P1082 returned two different normal-rank values for
+1820. One cited a US census publication and the other had no reference in
+the returned statement. This illustrates why rank and year alone cannot
+determine a canonical observation. The live
 exploration did not capture entity revision IDs; these are illustrative
 findings, not approved reproducible metadata snapshots.
 
@@ -286,15 +286,15 @@ snapshot. No autonomous approval or write access is implied.
 
 ## Proposed experiments (not authorized implementation)
 
-| Scope | Suggested home | Deliverable and validation |
-| --- | --- | --- |
-| WD-00 | UDC | This docs-only exploration. |
-| WD-01 | UDC or host | Decide whether portable external references are needed upstream; test role, direction, serialization and identity invariance. |
+| Scope  | Suggested home         | Deliverable and validation                                                                                                             |
+| ------ | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| WD-00  | UDC                    | This docs-only exploration.                                                                                                            |
+| WD-01  | UDC or host            | Decide whether portable external references are needed upstream; test role, direction, serialization and identity invariance.          |
 | WD-02A | Host / offline fixture | Small edition-pinned geographic concordance pilot; check official crosswalks, leading zeros, territories, conflicts and missing codes. |
-| WD-02B | Host / offline fixture | Annotate a small set of official demographic indicators; check units, scope, timing and aggregation remain unchanged. |
-| WD-03A | Host / offline fixture | Compare statistical and administrative hierarchy candidates; test cycles, multiple parents, coverage and unsafe rollups. |
-| WD-03B | Host / offline fixture | Test unit and classification reference mappings without adding implicit conversion. |
-| WD-04 | VizHub | Agent discovery, evidence display, approval, immutable catalog snapshots and refresh. |
+| WD-02B | Host / offline fixture | Annotate a small set of official demographic indicators; check units, scope, timing and aggregation remain unchanged.                  |
+| WD-03A | Host / offline fixture | Compare statistical and administrative hierarchy candidates; test cycles, multiple parents, coverage and unsafe rollups.               |
+| WD-03B | Host / offline fixture | Test unit and classification reference mappings without adding implicit conversion.                                                    |
+| WD-04  | VizHub                 | Agent discovery, evidence display, approval, immutable catalog snapshots and refresh.                                                  |
 
 ```mermaid
 flowchart TD
