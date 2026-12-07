@@ -43,8 +43,8 @@ const cube = createCube(
 
 The resulting `SourceCube` retains original **coded** members. For integration:
 
-1. Provide explicitly reviewed `CodeMapping` records that assign coded source members to stable canonical members.
-2. Build a concordance using `resolveConcordance(mappings, { revision })`, optionally specifying `at` for effective-dated mappings.
+1. Approve the source dimension and code-list vocabulary/revision in the host. Provide reviewed exact `CodeMapping` records only where equivalence or explicit anchoring is needed.
+2. Build a concordance using `resolveConcordance(mappings, { revision, unmapped: "identity" })` for qualified-code identity fallback, optionally specifying `at` for effective-dated mappings. With an empty mapping list, two sources sharing the same dimension, code list, vocabulary revision and literal code can join directly. Omit `unmapped` to retain strict explicit-anchor resolution.
 3. Call `canonicalizeCube(source, concordance)` for each source.
 4. Call `integrateCubes(a, b)` for strict inner-join integration, or pass `{ join: "left" | "right" | "full" }` to retain coordinates missing from one side. All joins still require identical canonical dimension sets and grain. `sliceCube(result, member)` preserves either result stage.
 

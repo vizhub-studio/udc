@@ -5,12 +5,31 @@ import type {
   Member,
   Resolution,
 } from "./types";
-import { memberIdentity } from "./coordinate";
+import { canonicalMember, memberIdentity } from "./coordinate";
+import { identityDigest } from "./identity-digest";
 import { assertId, UdcError } from "./limits";
 
 export interface ConcordanceContext {
   revision: string;
   at?: string;
+  /** Opt in to namespace-qualified identities for codes without an exact anchor. */
+  unmapped?: "identity";
+}
+
+const derivedPrefix = "udc-code-v1:";
+
+/** Stable singleton identity; a reviewed equivalence may replace it. */
+export function derivedCanonicalMember(ref: CodedMemberRef): Member {
+  if (ref.kind !== "coded") throw new UdcError("INVALID", "Expected coded member");
+  return canonicalMember(ref.dimensionId, derivedPrefix + identityDigest(memberIdentity(ref)));
+}
+
+function identityResolution(dimensionId: string, key: string, mappingRevisions: string[]): Resolution {
+  return {
+    status: "resolved",
+    member: canonicalMember(dimensionId, derivedPrefix + identityDigest(key)),
+    mappingRevisions,
+  };
 }
 const isoDate = (x: string) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(x)) return false;
@@ -26,6 +45,9 @@ export function resolveConcordance(
   context: ConcordanceContext,
 ): Concordance {
   assertId(context.revision, "concordance revision");
+  if (context.unmapped !== undefined && context.unmapped !== "identity")
+    throw new UdcError("INVALID", "Invalid unmapped policy");
+  const derive = context.unmapped === "identity";
   if (context.at && !isoDate(context.at))
     throw new UdcError("INVALID", "Invalid effective date");
   const parent = new Map<string, string>();
@@ -85,7 +107,11 @@ export function resolveConcordance(
         "Cross-dimension canonical assignment",
       );
     if (mapping.target) memberIdentity(mapping.target);
-    if (mapping.canonical) memberIdentity(mapping.canonical);
+    if (mapping.canonical) {
+      memberIdentity(mapping.canonical);
+      if (derive && mapping.canonical.id.startsWith(derivedPrefix))
+        throw new UdcError("INVALID", "Reserved derived member namespace");
+    }
     if (
       (mapping.effectiveFrom && !isoDate(mapping.effectiveFrom)) ||
       (mapping.effectiveTo && !isoDate(mapping.effectiveTo))
@@ -101,6 +127,8 @@ export function resolveConcordance(
     if (mapping.effectiveFrom || mapping.effectiveTo) {
       if (!context.at) {
         conflicted.add(find(source));
+        if (derive && mapping.target)
+          conflicted.add(find(memberIdentity(mapping.target)));
         continue;
       }
       if (
@@ -131,7 +159,13 @@ export function resolveConcordance(
       : ids.size > 1
         ? { status: "conflict", reason: "Conflicting canonical assignments" }
         : ids.size === 0
-          ? { status: "unresolved", reason: "No canonical member assignment" }
+          ? derive
+            ? identityResolution(
+                (JSON.parse(root) as string[])[1],
+                root,
+                [...(revisions.get(root) ?? [])].sort(),
+              )
+            : { status: "unresolved", reason: "No canonical member assignment" }
           : {
               status: "resolved",
               member: [...ids.values()][0],
@@ -142,11 +176,12 @@ export function resolveConcordance(
   return {
     revision: context.revision,
     resolve(ref: CodedMemberRef): Resolution {
+      const key = memberIdentity(ref);
       return (
-        resolutions.get(memberIdentity(ref)) ?? {
-          status: "unresolved",
-          reason: "No verified exact mapping",
-        }
+        resolutions.get(key) ??
+        (derive
+          ? identityResolution(ref.dimensionId, key, [])
+          : { status: "unresolved", reason: "No verified exact mapping" })
       );
     },
   };
