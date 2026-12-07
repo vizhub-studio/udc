@@ -380,3 +380,16 @@ The [population/GDP example](https://github.com/vizhub-studio/udc/blob/main/exam
 This is the modern continuation of the original 2014 Universal Data Cube project by Curran Kelleher; it is usable without VizHub. The legacy implementation is preserved on the [historical branch](https://github.com/curran/udc/tree/gh-pages).
 
 MIT — see [LICENSE](https://github.com/vizhub-studio/udc/blob/main/LICENSE) and [NOTICE](https://github.com/vizhub-studio/udc/blob/main/NOTICE.md).
+
+
+### Native exact numeric coordinates
+
+Declare a physical numeric dimension independently of a measure, code list, or calendar:
+```ts
+{ field: "Age", dimension: { id: "age", name: "Age" }, numeric: { unit: "years" } }
+```
+Values are finite JavaScript numbers, with safe-integer checks and underflow rejection. Equivalent spellings (e.g. `01`, `1.0`) have the same coordinate. Canonical IDs use `numericMemberId(value)` and can be decoded using `numericValueFromId(id)`; the dimension declares the exact, case-sensitive unit. Source spelling and row provenance are retained. Native numeric coordinates need no concordance; categorical dimensions still do.
+
+Use `filters` with canonical member IDs for exact selection or `numericRanges: [{ dimensionId: "age", start: 0, end: 10, includeEnd: false }]` for numeric ranges (inclusive by default). Explicit dimension ordering and coverage-member ordering are numeric, not lexicographic. Sources with different numeric units or representations cannot join. A numeric axis can only be removed after selecting a single coordinate; direct reductions of multiple distinct numeric coordinates fail. Source pushdown is disabled for numeric sources in this release.
+
+Intervals, unit conversion, automatic binning, numeric constant qualifiers, and quantitative rollups are intentionally deferred.
