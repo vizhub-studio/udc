@@ -102,7 +102,15 @@ export interface MeasureDefinition {
   temporalObservation?: TemporalObservationKind;
   aggregationByDimension?: Readonly<Record<string, AxisAggregation>>;
 }
+/** Explicit source-coded coordinate supplied by a physical measure column. */
+export interface ConstantDimensionQualifier {
+  dimension: Dimension;
+  codelist: Codelist;
+  code: string;
+}
 export interface MeasureFieldMapping {
+  /** Complete tuple of constant coordinates for this field, if any. */
+  qualifiers?: readonly ConstantDimensionQualifier[];
   field: string;
   measure: MeasureDefinition;
   scale: number;
@@ -117,6 +125,8 @@ export interface SemanticSchema {
 export interface MeasureProvenance {
   snapshot: DatasetSnapshot;
   sourceRow: number; // 1-based data row; header excluded
+  /** Original physical measure column for a normalized qualified observation. */
+  sourceField?: string;
   sourceCoordinate: Coordinate<SourceMemberRef>;
   schemaId: string;
   schemaRevision: string;
