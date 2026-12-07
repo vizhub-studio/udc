@@ -6,6 +6,7 @@ import {
   integrateCubes, integrateManyCubes, numericMemberId, numericRef,
   numericValueFromId, parseNumericCoordinate, planCoverageQuery, planQuery,
   resolveConcordance, resolveCoverageMembers, validateSemanticSchema,
+  projectDatasetCoverage, countDatasetCoverage,
   validateQuery, planSourcePushdown,
   type SemanticSchema, type QuerySpec, type DimensionFieldMapping,
 } from "../src";
@@ -163,4 +164,12 @@ describe("numeric coverage queries",()=>{
     const forged={...s,coordinates:[{members:[{...numericRef("age","10",{unit:"years"}),value:11}]}]};
     expect(()=>executeCoverageQuery(plan,[forged])).toThrow();
   });
+});
+
+it("prevents canonical coverage from combining incompatible numeric units", () => {
+  const a = cube(["1","2"]), b = cube(["1","3"],"births","months");
+  const left = projectDatasetCoverage(a,["age"]), right = projectDatasetCoverage(b,["age"]);
+  expect(()=>countDatasetCoverage([left,right],a.dimensions)).toThrow();
+  const matching = projectDatasetCoverage(cube(["1","3"],"births"),["age"]);
+  expect(countDatasetCoverage([left,matching],a.dimensions).observations.map(o=>o.datasetCount).sort()).toEqual([1,1,2]);
 });

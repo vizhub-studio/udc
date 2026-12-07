@@ -423,6 +423,7 @@ export function executeCoverageQuery(
   }
 
   const ordered = [...groups.values()].sort((a, b) => {
+    if (!plan.source.dimensions.some(d => d.numeric && retained.has(d.dimension.id))) return stable(a.cellKey, b.cellKey);
     for (let i = 0; i < a.coordinate.members.length; i++) {
       const left = a.coordinate.members[i], right = b.coordinate.members[i];
       if (left.kind === "numeric" && right.kind === "numeric") {
@@ -507,6 +508,8 @@ export function resolveCoverageMembers(
       resolved.set(id, canonicalMember(dimensionId, id));
       continue;
     }
+    if (result.dimensions.some(d => d.dimension.id === dimensionId && d.numeric))
+      throw new UdcError("INCOMPATIBLE", "Nonnumeric member on numeric coverage axis");
     if (ref.kind === "temporal") {
       validatePeriod(ref.period, ref.temporal.granularity);
       resolved.set(ref.period, canonicalMember(dimensionId, ref.period));

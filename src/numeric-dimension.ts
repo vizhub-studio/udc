@@ -12,7 +12,7 @@ export function validateNumericMapping(mapping: NumericMapping): void {
 }
 export function parseNumericCoordinate(code: string): number {
   if (typeof code !== "string" || code.length > 256 ||
-      /[\x00-\x1f\x7f]/.test(code) || !decimal.test(code.trim()))
+      Array.from(code).some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127) || !decimal.test(code.trim()))
     return fail("Invalid numeric coordinate");
   const value = Number(code.trim());
   if (!Number.isFinite(value) || (Number.isInteger(value) && !Number.isSafeInteger(value)))
