@@ -1,4 +1,5 @@
 import type { SemanticSchema } from "./types";
+import { compileMeasureQualifiers } from "./measure-qualifiers";
 import { validateDimensionRepresentation } from "./temporal";
 import {
   observationTimeFields,
@@ -19,7 +20,8 @@ export function validateSemanticSchema(
 ): void {
   assertId(schema.id, "schema");
   assertId(schema.revision, "schema revision");
-  if (!schema.dimensions.length || !schema.measures.length)
+  if (!schema.measures.length ||
+      (!schema.dimensions.length && !schema.measures.some(m => m.qualifiers?.length)))
     throw new UdcError("INVALID", "A cube needs dimensions and measures");
   assertBound(
     schema.dimensions.length + schema.measures.length,
@@ -27,8 +29,7 @@ export function validateSemanticSchema(
     "mapped columns",
   );
   const fields = new Set<string>(),
-    dims = new Set<string>(),
-    measures = new Set<string>();
+    dims = new Set<string>();
   for (const mapping of schema.dimensions) {
     assertFieldName(mapping.field, "field");
     assertId(mapping.dimension.id, "dimension");
@@ -47,7 +48,12 @@ export function validateSemanticSchema(
       ? { ...m.dimension, temporalGranularity: m.temporal.granularity }
       : m.dimension,
   );
+  const compiled = compileMeasureQualifiers(schema);
+  dimensions.push(...compiled.dimensions);
+  for (const measure of compiled.measures)
+    validateMeasureSemantics(measure, dimensions);
   for (const mapping of schema.measures) {
+    // Validate the raw definition as well; normalization cannot hide invalid metadata.
     validateMeasureSemantics(mapping.measure, dimensions);
     if (mapping.observationTime) {
       validateObservationMapping(mapping.measure, mapping.observationTime);
@@ -71,9 +77,6 @@ export function validateSemanticSchema(
       throw new UdcError("INVALID", "Empty measure name");
     if (!Number.isFinite(mapping.scale) || mapping.scale === 0)
       throw new UdcError("INVALID", "Invalid scale");
-    if (measures.has(mapping.measure.id))
-      throw new UdcError("DUPLICATE", "Duplicate measure");
-    measures.add(mapping.measure.id);
     if (fields.has(mapping.field))
       throw new UdcError("DUPLICATE", "Duplicate field");
     fields.add(mapping.field);

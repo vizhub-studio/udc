@@ -24,6 +24,14 @@ export function sliceCube(
   if (!cube.dimensions.some((d) => d.id === member.dimensionId))
     throw new UdcError("INCOMPATIBLE", "Member dimension not in cube");
   const dimensions = cube.dimensions.filter((x) => x.id !== member.dimensionId);
+  const measures = cube.measures.map((m) => {
+    if (!m.aggregationByDimension || !Object.hasOwn(m.aggregationByDimension, member.dimensionId))
+      return m;
+    const policies = Object.fromEntries(
+      Object.entries(m.aggregationByDimension).filter(([id]) => id !== member.dimensionId),
+    );
+    return { ...m, aggregationByDimension: policies };
+  });
   if (cube.stage === "canonical") {
     const observations = cube.observations.flatMap((obs) => {
       if (
@@ -39,7 +47,7 @@ export function sliceCube(
       };
       return [{ ...obs, coordinate, cellKey: getCellKey(coordinate) }];
     });
-    return { ...cube, dimensions, observations };
+    return { ...cube, dimensions, measures, observations };
   }
   const observations = cube.observations.flatMap((obs) => {
     if (
@@ -55,5 +63,5 @@ export function sliceCube(
     };
     return [{ ...obs, coordinate, cellKey: getCellKey(coordinate) }];
   });
-  return { ...cube, dimensions, observations };
+  return { ...cube, dimensions, measures, observations };
 }

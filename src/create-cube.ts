@@ -8,6 +8,7 @@ import type {
 import { getCellKey } from "./coordinate";
 import { sourceMember, type TemporalOptions } from "./temporal";
 import { validateSemanticSchema } from "./semantic-schema";
+import { compileMeasureQualifiers } from "./measure-qualifiers";
 import { resolveObservationTime } from "./observation-time";
 import { assertBound, assertId, UDC_LIMITS, UdcError } from "./limits";
 
@@ -39,8 +40,10 @@ export function createCube(
       ? (rows.columns as string[])
       : Object.keys(rows[0] ?? {});
   validateSemanticSchema(schema, columns);
+  const compiled = compileMeasureQualifiers(schema);
+  assertBound(rows.length * compiled.tuples.length, UDC_LIMITS.outputObservations, "normalized observations");
   const seen = new Set<string>();
-  const observations = rows.map((row, index) => {
+  const observations = rows.flatMap((row, index) => {
     if (!row || typeof row !== "object")
       throw new UdcError("INVALID", "Invalid tabular row");
     assertBound(Object.keys(row).length, UDC_LIMITS.columns, "input columns");
@@ -54,18 +57,20 @@ export function createCube(
         throw new UdcError("INVALID", "Missing dimension code");
       return sourceMember(mapping, code, options);
     });
-    const coordinate = { members };
-    const cellKey = getCellKey(coordinate);
-    if (seen.has(cellKey))
-      throw new UdcError("DUPLICATE", "Duplicate source coordinate");
-    seen.add(cellKey);
-    const values: Record<string, MeasureValue> = {};
-    for (const { field, measure, scale, observationTime } of schema.measures) {
-      values[measure.id] = {
+    return compiled.tuples.map((tuple) => {
+      const coordinate = { members: [...members, ...tuple.members] };
+      const cellKey = getCellKey(coordinate);
+      if (seen.has(cellKey))
+        throw new UdcError("DUPLICATE", "Duplicate source coordinate");
+      seen.add(cellKey);
+      const entries: [string, MeasureValue][] = [];
+      for (const { field, measure, scale, observationTime } of tuple.fields) {
+        entries.push([measure.id, {
         value: numeric(row[field], scale),
         provenance: {
           snapshot,
           sourceRow: index + 1,
+          ...(compiled.qualified ? { sourceField: field } : {}),
           sourceCoordinate: coordinate,
           schemaId: schema.id,
           schemaRevision: schema.revision,
@@ -76,23 +81,27 @@ export function createCube(
                 observationTime: resolveObservationTime(
                   observationTime,
                   row,
-                  members,
+                  coordinate.members,
                 ),
               }
             : {}),
         },
-      };
-    }
-    return { coordinate, cellKey, values };
+        }]);
+      }
+      return { coordinate, cellKey, values: Object.fromEntries(entries) };
+    });
   });
   return {
     stage: "source",
-    dimensions: schema.dimensions.map((x) =>
-      x.temporal
-        ? { ...x.dimension, temporalGranularity: x.temporal.granularity }
-        : x.dimension,
-    ),
-    measures: schema.measures.map((x) => x.measure),
+    dimensions: [
+      ...schema.dimensions.map((x) =>
+        x.temporal
+          ? { ...x.dimension, temporalGranularity: x.temporal.granularity }
+          : x.dimension,
+      ),
+      ...compiled.dimensions,
+    ],
+    measures: compiled.measures,
     observations,
     snapshots: [snapshot],
     schemaRevisions: [schema.revision],
