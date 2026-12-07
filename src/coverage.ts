@@ -230,7 +230,8 @@ export function countDatasetCoverage(
   datasets: readonly ProjectedDatasetCoverage[],
   dimensions: readonly Dimension[],
 ): DatasetCoverageSummary {
-  if (!Array.isArray(datasets))
+  // Validate the runtime shape without narrowing the readonly array to any[].
+  if (!Array.isArray(datasets as unknown))
     throw new UdcError("INVALID", "Invalid coverage datasets");
   assertBound(
     datasets.length,
