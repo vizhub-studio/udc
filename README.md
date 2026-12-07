@@ -10,7 +10,7 @@ UDC separates semantic identity from physical dataset representation. These diag
 
 ### Core semantic ontology
 
-A dimension identifies a semantic axis. A codelist provides a source vocabulary for that axis, while a concordance resolves reviewed code mappings to canonical members. A dimension field mapping uses either a codelist or a native temporal mapping, never both.
+A dimension identifies a semantic axis. Wide measure columns can supply [explicit constant dimension qualifiers](docs/measure-qualifiers.md) to normalize into ordinary source observations. A codelist provides a source vocabulary for that axis, while a concordance resolves reviewed code mappings to canonical members. A dimension field mapping uses either a codelist or a native temporal mapping, never both.
 
 ```mermaid
 flowchart TD
