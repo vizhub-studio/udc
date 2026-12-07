@@ -133,7 +133,9 @@ describe("implicit qualified code identities", () => {
     expect(row.coordinate.members).toEqual([derivedCanonicalMember(ref("01001"))]);
     expect(row.values.education?.value).toBe(29.5);
     expect(row.values.unemployment?.value).toBe(5.2);
-    expect(row.values.education?.provenance.mappingRevisions).toEqual([]);
+    expect(row.values.education).toMatchObject({
+      provenance: { mappingRevisions: [] },
+    });
   });
 
   it("keeps strict mode and never treats unverified or fuzzy edges as equivalence", () => {
