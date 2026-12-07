@@ -57,6 +57,8 @@ export function drilldownCube(
       "Drill-down requires dense finer-grained observations",
     );
   assertId(parentMemberId, "drill-down parent");
+  if (cube.dimensions.some(d => d.id === hierarchy.dimensionId && d.numericUnit !== undefined))
+    throw new UdcError("INCOMPATIBLE", "Numeric hierarchy drilldown is unsupported");
   if (
     !cube.dimensions.some((dimension) => dimension.id === hierarchy.dimensionId)
   )

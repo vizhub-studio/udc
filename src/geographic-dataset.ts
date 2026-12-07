@@ -107,6 +107,8 @@ export function validateGeographicDatasetSchema(
       throw new UdcError("DUPLICATE", "Duplicate geometry collection mapping");
     seen.add(mapping.collection);
     assertId(mapping.dimension.id, "dimension");
+    if (mapping.dimension.numericUnit !== undefined)
+      throw new UdcError("INCOMPATIBLE", "Geographic identifier requires a categorical dimension");
     assertId(mapping.codelist.id, "codelist");
     assertId(mapping.codelist.revision, "codelist revision");
     if (

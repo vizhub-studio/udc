@@ -1,3 +1,4 @@
+import { numericMemberId, validateNumericRef } from "./numeric-dimension";
 import type {
   CellKey,
   Coordinate,
@@ -13,6 +14,10 @@ export function memberIdentity(member: MemberRef): string {
   if (member.kind === "canonical") {
     assertId(member.id, "member");
     return JSON.stringify(["canonical", member.dimensionId, member.id]);
+  }
+  if (member.kind === "numeric") {
+    validateNumericRef(member);
+    return JSON.stringify(["numeric", member.dimensionId, member.numeric.unit, numericMemberId(member.value)]);
   }
   if (member.kind === "temporal") {
     validateTemporalMapping(member.temporal);

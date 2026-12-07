@@ -97,7 +97,7 @@ export function createCube(
       ...schema.dimensions.map((x) =>
         x.temporal
           ? { ...x.dimension, temporalGranularity: x.temporal.granularity }
-          : x.dimension,
+          : x.numeric ? { ...x.dimension, numericUnit: x.numeric.unit } : x.dimension,
       ),
       ...compiled.dimensions,
     ],

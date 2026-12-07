@@ -15,6 +15,7 @@ export interface Dimension {
   id: string;
   name: string;
   temporalGranularity?: TemporalGranularity;
+  numericUnit?: string;
 }
 export type TemporalGranularity = "year" | "quarter" | "month" | "day";
 export interface TemporalMapping {
@@ -49,7 +50,17 @@ export interface TemporalMemberRef {
   codelistId?: never;
   codelistRevision?: never;
 }
-export type SourceMemberRef = CodedMemberRef | TemporalMemberRef;
+export interface NumericMapping { unit: string }
+export interface NumericMemberRef {
+  kind: "numeric";
+  dimensionId: string;
+  code: string;
+  value: number;
+  numeric: NumericMapping;
+  codelistId?: never;
+  codelistRevision?: never;
+}
+export type SourceMemberRef = CodedMemberRef | TemporalMemberRef | NumericMemberRef;
 export type MemberRef = SourceMemberRef | Member;
 export interface Coordinate<T extends MemberRef> {
   members: readonly T[];
@@ -59,8 +70,9 @@ export type DimensionFieldMapping = {
   field: string;
   dimension: Dimension;
 } & (
-  | { codelist: Codelist; temporal?: never }
-  | { temporal: TemporalMapping; codelist?: never }
+  | { codelist: Codelist; temporal?: never; numeric?: never }
+  | { temporal: TemporalMapping; codelist?: never; numeric?: never }
+  | { numeric: NumericMapping; codelist?: never; temporal?: never }
 );
 /** An explicit roll-up rule for non-null measure values. */
 export type AggregationOperator =

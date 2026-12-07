@@ -1,3 +1,4 @@
+import { numericValueFromId, validateNumericDimension } from "./numeric-dimension";
 import type {
   CanonicalCoordinateDataset,
   CanonicalCube,
@@ -37,6 +38,7 @@ function validateDimensions(dimensions: readonly Dimension[]): string[] {
     )
       throw new UdcError("INVALID", "Invalid coverage dimension");
     assertId(dimension.id, "dimension");
+    validateNumericDimension(dimension);
     return dimension.id;
   });
   if (new Set(ids).size !== ids.length)
@@ -170,6 +172,7 @@ export function projectDatasetCoverage(
         ? (item as CanonicalCube["observations"][number]).coordinate
         : (item as Coordinate<Member>);
     validateCoordinate(coordinate, originalIds);
+    for (const member of coordinate.members) if (source.dimensions.some(d => d.id === member.dimensionId && d.numericUnit !== undefined)) numericValueFromId(member.id);
     const originalKey = getCellKey(coordinate);
     if (source.stage === "canonical") {
       if (
@@ -227,7 +230,8 @@ export function countDatasetCoverage(
   datasets: readonly ProjectedDatasetCoverage[],
   dimensions: readonly Dimension[],
 ): DatasetCoverageSummary {
-  if (!Array.isArray(datasets))
+  // Validate the runtime shape without narrowing the readonly array to any[].
+  if (!Array.isArray(datasets as unknown))
     throw new UdcError("INVALID", "Invalid coverage datasets");
   assertBound(
     datasets.length,
@@ -253,6 +257,8 @@ export function countDatasetCoverage(
       JSON.stringify(ids)
     )
       throw new UdcError("INCOMPATIBLE", "Coverage dimension sets differ");
+    for (const dimension of dimensions) if (dataset.dimensions.find(d => d.id === dimension.id)?.numericUnit !== dimension.numericUnit)
+      throw new UdcError("INCOMPATIBLE", "Coverage numeric units differ");
 
     const pin = JSON.stringify([
       dataset.snapshot.revision ?? null,
@@ -290,6 +296,7 @@ export function countDatasetCoverage(
       if (!item || !item.coordinate)
         throw new UdcError("INVALID", "Invalid projected coordinate");
       validateCoordinate(item.coordinate, ids);
+      for (const member of item.coordinate.members) if (dimensions.some(d => d.id === member.dimensionId && d.numericUnit !== undefined)) numericValueFromId(member.id);
       const key = getCellKey(item.coordinate);
       if (key !== item.cellKey || seen.has(key))
         throw new UdcError(

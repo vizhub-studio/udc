@@ -54,6 +54,13 @@ export interface TemporalRange {
 }
 
 /** A JSON-only semantic request. No physical source names or executable code. */
+export interface NumericRange {
+  dimensionId: string;
+  start?: number;
+  end?: number;
+  includeStart?: boolean;
+  includeEnd?: boolean;
+}
 export interface QuerySpec {
   version: 1;
   dimensions: readonly string[];
@@ -61,6 +68,7 @@ export interface QuerySpec {
   aggregationOverrides?: readonly AggregationOverride[];
   filters?: readonly DiceSelection[];
   temporalRanges?: readonly TemporalRange[];
+  numericRanges?: readonly NumericRange[];
   /** Explicit order for dropping axes with noncommuting aggregation policies. */
   reductionOrder?: readonly string[];
   temporalRollups?: readonly { dimensionId: string; to: TemporalGranularity }[];
@@ -81,6 +89,7 @@ export interface QuerySource {
   snapshot: DatasetSnapshot & { revision: string };
   dimensions: readonly string[];
   temporalGranularities?: Readonly<Record<string, TemporalGranularity>>;
+  numericUnits?: Readonly<Record<string, string>>;
   measures: readonly MeasureDefinition[];
   schemaRevisions: readonly string[];
   concordanceRevisions: readonly string[];
