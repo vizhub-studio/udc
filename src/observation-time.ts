@@ -156,12 +156,27 @@ export function coarsenPeriod(
     quarter: Math.ceil(month / 3),
   });
 }
+/** Validate the month/day in a leap year; validate the actual year at resolution. */
+function validateCalendarInstantDate(month: number, day: number): void {
+  canonicalPeriod("day", { year: 2000, month, day });
+}
 export function observationTimeFields(
   mapping: ObservationTimeMapping,
   dimensions: readonly Dimension[],
 ): string[] {
   if (!mapping || typeof mapping !== "object")
     return fail("Invalid observation time mapping");
+  if (mapping.kind === "calendarInstant") {
+    assertId(mapping.dimensionId, "observation dimension");
+    if (
+      !dimensions.some(
+        (d) => d.id === mapping.dimensionId && d.temporalGranularity === "year",
+      )
+    )
+      fail("Calendar instant requires native annual dimension");
+    validateCalendarInstantDate(mapping.month, mapping.day);
+    return [];
+  }
   if (mapping.kind === "calendarPeriod") {
     if (
       !dimensions.some(
@@ -189,6 +204,19 @@ export function resolveObservationTime(
   row: Record<string, string>,
   members: readonly SourceMemberRef[],
 ): ObservationTime {
+  if (mapping.kind === "calendarInstant") {
+    const member = members.find((m) => m.dimensionId === mapping.dimensionId);
+    if (!member || member.kind !== "temporal" || member.temporal.granularity !== "year")
+      return fail("Missing annual observation calendar member");
+    validatePeriod(member.period, "year");
+    const year = Number(member.period.slice("year:".length));
+    const date = canonicalPeriod("day", { year, month: mapping.month, day: mapping.day });
+    return {
+      kind: "instant",
+      at: normalizeInstant(date.slice("day:".length) + "T00:00:00Z"),
+      referenceSystem: "gregorian-utc",
+    };
+  }
   if (mapping.kind === "calendarPeriod") {
     const member = members.find((m) => m.dimensionId === mapping.dimensionId);
     if (!member || member.kind !== "temporal")
@@ -216,12 +244,13 @@ export function validateObservationMapping(
   measure: MeasureDefinition,
   mapping: ObservationTimeMapping,
 ): void {
-  if (measure.temporalObservation === "stock" && mapping.kind !== "instant")
+  const instant = mapping.kind === "instant" || mapping.kind === "calendarInstant";
+  if (measure.temporalObservation === "stock" && !instant)
     fail("Stock observation requires instant timing");
   if (
     (measure.temporalObservation === "intervalTotal" ||
       measure.temporalObservation === "intervalAverage") &&
-    mapping.kind === "instant"
+    instant
   )
     fail("Interval observation requires interval timing");
 }
