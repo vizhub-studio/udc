@@ -102,7 +102,9 @@ export type ObservationTime =
 export type ObservationTimeMapping =
   | { kind: "instant"; field: string }
   | { kind: "interval"; startField: string; endField: string }
-  | { kind: "calendarPeriod"; dimensionId: string };
+  | { kind: "calendarPeriod"; dimensionId: string }
+  /** Midnight UTC on an explicit month/day of a native annual member. */
+  | { kind: "calendarInstant"; dimensionId: string; month: number; day: number };
 
 export interface MeasureDefinition {
   id: string;
