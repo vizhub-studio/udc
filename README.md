@@ -104,7 +104,7 @@ flowchart TD
         Mapping["TemporalMapping<br/>format · locale? · version?"]
         Period["TemporalMemberRef<br/>canonical calendar period"]
         MFM["MeasureFieldMapping"]
-        TimeMap["ObservationTimeMapping<br/>instant field · interval fields<br/>calendarPeriod dimensionId"]
+        TimeMap["ObservationTimeMapping<br/>instant field · interval fields<br/>calendarPeriod dimensionId<br/>calendarInstant dimensionId · month · day"]
         Prov["MeasureProvenance"]
         Timing["ObservationTime"]
         Point["instant variant<br/>at · referenceSystem"]
