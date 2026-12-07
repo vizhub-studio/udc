@@ -52,7 +52,7 @@ export function compileMeasureQualifiers(schema: SemanticSchema): {
     for (const q of qualifiers) {
       if (!q || !q.dimension || !q.codelist ||
           typeof q.dimension.name !== "string" || !q.dimension.name.trim() ||
-          q.dimension.temporalGranularity !== undefined ||
+          q.dimension.temporalGranularity !== undefined || q.dimension.numericUnit !== undefined ||
           typeof q.code !== "string" || !q.code.trim())
         fail("INVALID", "Invalid coded qualifier");
       if (baseIds.has(q.dimension.id))

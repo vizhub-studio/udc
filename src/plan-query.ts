@@ -1,3 +1,4 @@
+import { numericValueFromId, numericMemberId } from "./numeric-dimension";
 import {
   assertBound,
   assertId,
@@ -67,6 +68,11 @@ function normalizeSource(source: QuerySource): QuerySource {
     if (!dimensions.includes(axis) || !temporalGranularities.includes(grain))
       fail("INVALID", "Invalid temporal grain declaration");
   }
+  const numeric = Object.entries(source.numericUnits ?? {}).sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0);
+  for (const [axis, unit] of numeric) {
+    if (!dimensions.includes(axis) || temporal.some(([id]) => id === axis)) fail("INVALID", "Invalid numeric axis declaration");
+    assertUnit(unit, "numeric coordinate unit");
+  }
   for (const measure of measures)
     validateMeasureSemantics(
       measure,
@@ -82,6 +88,7 @@ function normalizeSource(source: QuerySource): QuerySource {
     ...(temporal.length
       ? { temporalGranularities: Object.fromEntries(temporal) }
       : {}),
+    ...(numeric.length ? { numericUnits: Object.fromEntries(numeric) } : {}),
     measures: measures.map((m) => ({ ...m })),
     schemaRevisions: sorted(source.schemaRevisions),
     concordanceRevisions: sorted(source.concordanceRevisions),
@@ -108,6 +115,7 @@ export function describeQuerySource(cube: CanonicalCube): QuerySource {
         d.temporalGranularity ? [[d.id, d.temporalGranularity]] : [],
       ),
     ),
+    numericUnits: Object.fromEntries(cube.dimensions.flatMap(d => d.numericUnit !== undefined ? [[d.id, d.numericUnit]] : [])),
     measures: cube.measures,
     schemaRevisions: cube.schemaRevisions,
     concordanceRevisions: cube.concordanceRevisions,
@@ -141,6 +149,7 @@ export function planQuery(query: QuerySpec, catalog: QueryCatalog): QueryPlan {
     ...query.dimensions,
     ...(query.filters ?? []).map((f) => f.dimensionId),
     ...(query.temporalRanges ?? []).map((f) => f.dimensionId),
+    ...(query.numericRanges ?? []).map((f) => f.dimensionId),
     ...(query.temporalRollups ?? []).map((r) => r.dimensionId),
   ]);
   const hierarchyAxes = new Set<string>();
@@ -272,6 +281,20 @@ export function planQuery(query: QuerySpec, catalog: QueryCatalog): QueryPlan {
     )
   )
     fail("INCOMPATIBLE", "Sources must share identical temporal grain");
+  const numeric = planSources[0].source.numericUnits ?? {};
+  if (planSources.some(s => JSON.stringify(s.source.numericUnits ?? {}) !== JSON.stringify(numeric)))
+    fail("INCOMPATIBLE", "Sources must share identical numeric units");
+  for (const range of query.numericRanges ?? []) {
+    if (!Object.hasOwn(numeric, range.dimensionId)) fail("INCOMPATIBLE", "Range requires native numeric dimension");
+    if (range.start !== undefined) numericMemberId(range.start);
+    if (range.end !== undefined) numericMemberId(range.end);
+    if (range.start !== undefined && range.end !== undefined && range.start > range.end) fail("INVALID", "Reversed numeric range");
+  }
+  for (const axis of Object.keys(numeric)) {
+    if (hierarchyAxes.has(axis)) fail("INCOMPATIBLE", "Numeric hierarchy rollup is unsupported");
+    if (!query.dimensions.includes(axis) && !(query.filters ?? []).some(f => f.dimensionId === axis && new Set(f.memberIds).size === 1))
+      fail("INCOMPATIBLE", "Dropping numeric axis requires selecting one coordinate");
+  }
   for (const range of query.temporalRanges ?? []) {
     const g = temporal[range.dimensionId];
     if (!g)
@@ -291,6 +314,7 @@ export function planQuery(query: QuerySpec, catalog: QueryCatalog): QueryPlan {
   for (const filter of query.filters ?? []) {
     const g = temporal[filter.dimensionId];
     if (g) for (const id of filter.memberIds) validatePeriod(id, g);
+    if (Object.hasOwn(numeric, filter.dimensionId)) for (const id of filter.memberIds) numericValueFromId(id);
   }
   const selectedMeasures = planSources.flatMap((s) =>
     s.source.measures.filter((m) => s.measureIds.includes(m.id)),
@@ -303,6 +327,7 @@ export function planQuery(query: QuerySpec, catalog: QueryCatalog): QueryPlan {
     id,
     name: id,
     temporalGranularity: temporal[id],
+    numericUnit: Object.hasOwn(numeric,id) ? numeric[id] : undefined,
   }));
   if (staged) {
     if (hierarchyAxes.size)
@@ -422,7 +447,7 @@ export function planQuery(query: QuerySpec, catalog: QueryCatalog): QueryPlan {
     "intermediate measures",
   );
   const steps: QueryStep[] = [];
-  if (query.filters?.length || query.temporalRanges?.length)
+  if (query.filters?.length || query.temporalRanges?.length || query.numericRanges?.length)
     steps.push("filter-dimensions");
   if (planSources.length > 1) steps.push("integrate");
   if (query.drilldown) steps.push("drilldown");

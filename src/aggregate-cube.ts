@@ -1,3 +1,4 @@
+import { guardNumericReduction } from "./numeric-dimension";
 import type {
   AggregatedCube,
   AggregatedMeasureValue,
@@ -62,6 +63,7 @@ export function aggregateByCoordinate(
     throw new UdcError("INCOMPATIBLE", "Expected canonical or aggregated cube");
   if (!Array.isArray(retainDimensionIds))
     throw new UdcError("INVALID", "Invalid retained dimensions");
+  guardNumericReduction(cube, retainDimensionIds);
   assertBound(cube.observations.length, UDC_LIMITS.rows, "input observations");
   assertBound(cube.measures.length, UDC_LIMITS.columns, "input measures");
 

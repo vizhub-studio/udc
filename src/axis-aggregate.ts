@@ -1,3 +1,4 @@
+import { guardNumericReduction } from "./numeric-dimension";
 import type {
   AggregatedCube,
   AggregatedMeasureValue,
@@ -289,6 +290,7 @@ export function aggregateByAxes(
 ): AggregatedCube {
   if (!cube || (cube.stage !== "canonical" && cube.stage !== "aggregated"))
     return fail("Expected dense canonical input");
+  guardNumericReduction(cube, retained);
   const axes = validateReductionOrder(
     cube.dimensions,
     cube.measures,

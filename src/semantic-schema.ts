@@ -46,7 +46,7 @@ export function validateSemanticSchema(
   const dimensions = schema.dimensions.map((m) =>
     m.temporal
       ? { ...m.dimension, temporalGranularity: m.temporal.granularity }
-      : m.dimension,
+      : m.numeric ? { ...m.dimension, numericUnit: m.numeric.unit } : m.dimension,
   );
   const compiled = compileMeasureQualifiers(schema);
   dimensions.push(...compiled.dimensions);
