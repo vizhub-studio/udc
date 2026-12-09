@@ -4,14 +4,14 @@
 
 Two kinds of data sets
 
- * cube
- * concordance
+- cube
+- concordance
 
 Each comprised of
 
- * table
- * dimensions
- * measures
+- table
+- dimensions
+- measures
 
 <div style="text-align: center; margin-top: 600px;">A population cube</div>
 <div style="text-align: center; margin-top: 10px;"> <img src="images/udcPopCube.png"> </div>

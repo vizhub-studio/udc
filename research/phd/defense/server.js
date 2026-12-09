@@ -3,8 +3,8 @@
 // (first install Express with the command "npm install express")
 // (first install Node.js, see https://github.com/joyent/node/wiki/Installation
 var port = 8080,
-    express = require('express'),
-    app = express();
-app.use('/', express.static(__dirname));
+  express = require("express"),
+  app = express();
+app.use("/", express.static(__dirname));
 app.listen(port);
-console.log('Now serving http://localhost:'+port+'/');
+console.log("Now serving http://localhost:" + port + "/");

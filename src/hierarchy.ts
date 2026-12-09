@@ -1,6 +1,12 @@
 import type { CodedMemberRef, DatasetSnapshot, Member } from "./types";
 import { memberIdentity } from "./coordinate";
-import { assertBound, assertId, assertMemberId, UDC_LIMITS, UdcError } from "./limits";
+import {
+  assertBound,
+  assertId,
+  assertMemberId,
+  UDC_LIMITS,
+  UdcError,
+} from "./limits";
 
 /** Evidence for one asserted row-level parent/child relationship. */
 export interface HierarchyProvenance {

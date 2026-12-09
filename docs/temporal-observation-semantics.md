@@ -90,7 +90,7 @@ constantTemporalDimensions: [
     granularity: "day",
     period: "day:2020-10-01",
   },
-]
+];
 ```
 
 The period must already be canonical for the declared granularity. Fixed

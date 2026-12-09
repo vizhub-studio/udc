@@ -12,7 +12,7 @@
       "codeList": "UN M.49"
     }
   },
-  "measures":{
+  "measures": {
     "Population": {
       "column": "population",
       "scale": 1000

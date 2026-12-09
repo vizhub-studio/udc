@@ -7,10 +7,7 @@
         {
           "size": 2,
           "orientation": "horizontal",
-          "children": [
-            { "name": "map" },
-            { "name": "timeline" }
-          ]
+          "children": [{ "name": "map" }, { "name": "timeline" }]
         },
         {
           "orientation": "horizontal",
@@ -61,7 +58,7 @@
   },
   "data": {
     "module": "data",
-    "sources": [ "data/un_population/un_population" ]
+    "sources": ["data/un_population/un_population"]
   },
   "timeline": {
     "module": "timeline",

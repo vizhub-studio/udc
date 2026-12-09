@@ -5,8 +5,8 @@
 applied to interactive data visualization.
 </div>
 
- * declarative specification of data dependency graphs
- * managed update propagation
- * clean architecture for reusable visualization components
- * straightforwardly supports linked views
- * implemented in the [Model.js Open Source Project](https://github.com/curran/model)
+- declarative specification of data dependency graphs
+- managed update propagation
+- clean architecture for reusable visualization components
+- straightforwardly supports linked views
+- implemented in the [Model.js Open Source Project](https://github.com/curran/model)

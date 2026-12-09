@@ -52,7 +52,7 @@
 //
 //  * `dependencies` An array of dependency properties.
 //    These are property names in the Backbone model.
-//    This can also be a single string in the case of 
+//    This can also be a single string in the case of
 //    having only one dependency property.
 //
 //  * `fn` The callback function that will be invoked with
@@ -63,8 +63,8 @@
 //    * once immediately after calling `wire`
 //
 //    * every time any dependency property changes
-//    
-//    `fn` will not be invoked unless all dependency property 
+//
+//    `fn` will not be invoked unless all dependency property
 //    values have been defined (if any property values are
 //    `undefined`, `fn` will not be invoked).
 //
@@ -82,32 +82,29 @@
 
 /* TODO support var callbacks = when().when().when().callbacks()
  * and model.cancel(callbacks); for component deletion handling */
-Backbone.Model.prototype.wire = function (dependencies, fn, thisArg){
-
+Backbone.Model.prototype.wire = function (dependencies, fn, thisArg) {
   // Grab a reference to `this` for use in inner closures.
   var model = this,
-      set = _.bind(model.set, model);
+    set = _.bind(model.set, model);
 
   // Support passing a single string as `dependencies`
-  if(!(dependencies instanceof Array)) {
+  if (!(dependencies instanceof Array)) {
     dependencies = [dependencies];
   }
 
   // `callFn()` will invoke `fn` with values of dependency properties
   // on the next tick of the JavaScript event loop.
-  var callFn = _.debounce(function(){
-
+  var callFn = _.debounce(function () {
     // Extract the values for each dependency property from the model.
     var values = dependencies.map(model.get, model),
-        computedProperties;
+      computedProperties;
 
     // Add the model `set` function as the last argument,
     // allowing callbacks to set computed properties.
     values.push(set);
 
     // Only call the function if all values are defined.
-    if(!_.some(values, _.isUndefined)){
-
+    if (!_.some(values, _.isUndefined)) {
       // Call `fn` with the dependency property values.
       computedProperties = fn.apply(thisArg, values);
     }
@@ -118,14 +115,14 @@ Backbone.Model.prototype.wire = function (dependencies, fn, thisArg){
 
   // Invoke `fn` when dependency properties change.
   //
-  // Multiple sequential dependency property changes 
+  // Multiple sequential dependency property changes
   // result in only a single invocation of `fn`
   // because callFn is [debounced](underscorejs.org/#debounce).
-  dependencies.forEach(function(property){
-    model.on('change:' + property, callFn);
+  dependencies.forEach(function (property) {
+    model.on("change:" + property, callFn);
   });
 
   // Return the model for chaining.
   // TODO test this
   return model;
-}
+};

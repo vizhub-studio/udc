@@ -263,7 +263,15 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
         throw new UdcError("DUPLICATE", "Duplicate rollup hierarchy");
       seen.add(key);
       id(rollup.revision);
-      if (!ids(rollup.targetMembers, UDC_LIMITS.rows, "rollup targets", true, true).length)
+      if (
+        !ids(
+          rollup.targetMembers,
+          UDC_LIMITS.rows,
+          "rollup targets",
+          true,
+          true,
+        ).length
+      )
         invalid("empty rollup targets");
     }
   }

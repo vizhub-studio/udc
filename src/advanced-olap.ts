@@ -7,7 +7,13 @@ import type {
 import type { Hierarchy } from "./hierarchy";
 import { getCellKey } from "./coordinate";
 import { diceCube, rollupCube, type CalculatedCube } from "./olap";
-import { assertBound, assertId, assertMemberId, UDC_LIMITS, UdcError } from "./limits";
+import {
+  assertBound,
+  assertId,
+  assertMemberId,
+  UDC_LIMITS,
+  UdcError,
+} from "./limits";
 
 export type AnalyticalCube =
   CanonicalCube | AggregatedCube | SparseIntegratedCube | CalculatedCube;

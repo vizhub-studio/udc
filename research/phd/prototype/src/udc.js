@@ -1,7 +1,7 @@
 // This module implements the Universal Data Cube client.
 // Curran Kelleher 3/30/2014
 define([], function () {
-  return function UDC(){
+  return function UDC() {
     // The index of data sources.
     //  * Keys are source names
     //  * Values are `source` objects with
@@ -30,16 +30,16 @@ define([], function () {
       //TODO write proper docs
       // callback is optional
       load: function (url, callback) {
-        d3.json(url + '.json', function (dataSet) {
+        d3.json(url + ".json", function (dataSet) {
           var dimensionNames = _.keys(dataSet.dimensions).sort(),
-              measureNames = _.keys(dataSet.measures);
+            measureNames = _.keys(dataSet.measures);
           // TODO validate config
           //TODO var source = getSource(config.source);
           //TODO test for multiple data sets
-          var source = sources[dataSet.source] = {};
+          var source = (sources[dataSet.source] = {});
           source[dataSet.name] = dataSet;
 
-          d3.csv(url + '.csv', function (table) {
+          d3.csv(url + ".csv", function (table) {
             dataSet.table = table;
 
             // Compute dimension domains
@@ -51,12 +51,13 @@ define([], function () {
             // Build the index
             dataSet.index = {};
             table.forEach(function (row) {
-              var cell = {}, values = {};
+              var cell = {},
+                values = {};
               dimensionNames.forEach(function (dimensionName) {
                 var dimension = dataSet.dimensions[dimensionName];
                 cell[dimensionName] = {
                   code: row[dimension.column],
-                  codeList: dimension.codeList
+                  codeList: dimension.codeList,
                 };
               });
               measureNames.forEach(function (measureName) {
@@ -65,15 +66,19 @@ define([], function () {
               });
               dataSet.index[key(cell)] = values;
             });
-            
-            if(callback && typeof callback === 'function') {
+
+            if (callback && typeof callback === "function") {
               callback();
             }
           });
         });
       },
-      listSources: function () { return _.keys(sources); },
-      listDataSets: function (source) { return _.keys(sources[source]); },
+      listSources: function () {
+        return _.keys(sources);
+      },
+      listDataSets: function (source) {
+        return _.keys(sources[source]);
+      },
       listDimensions: function (source, dataSet) {
         return _.keys(sources[source][dataSet].dimensions);
       },
@@ -92,15 +97,15 @@ define([], function () {
       },
       waitFor: function waitFor(source, dataSet, callback) {
         var exists = sources[source] && sources[source][dataSet],
-            loaded = exists && sources[source][dataSet].table;
-        if(loaded){
+          loaded = exists && sources[source][dataSet].table;
+        if (loaded) {
           callback();
         } else {
           setTimeout(function () {
             waitFor(source, dataSet, callback);
           }, 10);
         }
-      }
+      },
     };
   };
 
@@ -109,22 +114,26 @@ define([], function () {
   //  * Values are objects with
   //    * `code` the code representing a dimension member
   //    * `codeList` the name of the codeList used
-  function key(cell){
+  function key(cell) {
     var dimensionNames = _.keys(cell).sort();
-    var key = dimensionNames.map(function (dimensionName) {
-      var member = cell[dimensionName];
-      // TODO compute and use canonical code
-      // based on loaded concordance tables.
-      // TODO write a unit test for this with simple data
-      return member.code;
-    }).join('|');
+    var key = dimensionNames
+      .map(function (dimensionName) {
+        var member = cell[dimensionName];
+        // TODO compute and use canonical code
+        // based on loaded concordance tables.
+        // TODO write a unit test for this with simple data
+        return member.code;
+      })
+      .join("|");
     return key;
   }
 
   // Computes the set of unique codes for a given dimension.
-  function domain(table, column){
+  function domain(table, column) {
     var set = {};
-    table.forEach(function (row) { set[row[column]] = true; });
+    table.forEach(function (row) {
+      set[row[column]] = true;
+    });
     return _.keys(set);
   }
 });

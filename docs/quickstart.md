@@ -58,7 +58,7 @@ constantTemporalDimensions: [
     granularity: "day",
     period: "day:2020-10-01",
   },
-]
+];
 ```
 
 No date column or parser is needed. Use the actual reviewed reference period,

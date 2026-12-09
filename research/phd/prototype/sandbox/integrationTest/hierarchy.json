@@ -3,7 +3,8 @@
   "children": [
     { "name": "India" },
     { "name": "China" },
-    { "name": "USA" ,
+    {
+      "name": "USA",
       "children": [
         { "name": "Massachusetts" },
         { "name": "New York" },

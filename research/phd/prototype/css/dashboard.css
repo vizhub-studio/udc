@@ -4,14 +4,12 @@
  * By Curran Kelleher 3/26/2014
  */
 #dashboard {
-
   /**
    * Position the dashboard in the center of the page with margins.
    */
   position: fixed;
-  top:    15px;
+  top: 15px;
   bottom: 15px;
-  left:   15px;
-  right:  15px;
-
+  left: 15px;
+  right: 15px;
 }

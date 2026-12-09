@@ -159,7 +159,7 @@ what a map can draw greyed out.
 
 | Code         | Raised when                                                                   |
 | ------------ | ----------------------------------------------------------------------------- |
-| INVALID      | Malformed query, schema or rows; invalid or missing dimension representation              |
+| INVALID      | Malformed query, schema or rows; invalid or missing dimension representation  |
 | DUPLICATE    | Repeated dimension or field                                                   |
 | UNRESOLVED   | The named source is not in the catalog                                        |
 | CONFLICT     | Several catalog snapshots for one dataset, or a stale or tampered plan        |

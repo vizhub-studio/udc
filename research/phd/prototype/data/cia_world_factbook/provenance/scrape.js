@@ -12,49 +12,56 @@
 //
 // By Curran Kelleher 4/3/2014
 
-var fs = require('fs'),
-    fieldsDir = fs.workingDirectory + '/fields',
-    page = require('webpage').create(),
-    raw = {};
+var fs = require("fs"),
+  fieldsDir = fs.workingDirectory + "/fields",
+  page = require("webpage").create(),
+  raw = {};
 
 // Use only pages that start with "print",
 // because the page structure is simple.
-var pageNames = (fs.list(fieldsDir).filter(function(name){
-  return name.substr(0, 5) == 'print';
-}));
+var pageNames = fs.list(fieldsDir).filter(function (name) {
+  return name.substr(0, 5) == "print";
+});
 
 // Supress errors
-page.onError = function(msg, trace) { };
+page.onError = function (msg, trace) {};
 
-function loadPage(i){
-  var fullPath = fieldsDir + '/' + pageNames[i];
-  page.open(fullPath, function (status){
+function loadPage(i) {
+  var fullPath = fieldsDir + "/" + pageNames[i];
+  page.open(fullPath, function (status) {
     var data = page.evaluate(function () {
       return {
-        fieldName: [].map.call(document.querySelectorAll('th'), function(el){
-            return el.innerText;
-          })[1],
-        entries: [].map.call(document.querySelectorAll('table'), function(el){
+        fieldName: [].map.call(document.querySelectorAll("th"), function (el) {
+          return el.innerText;
+        })[1],
+        entries: [].map
+          .call(document.querySelectorAll("table"), function (el) {
             return el;
-          }).filter( function (el) {
-            return el.id.length == 2;
-          }).map(function (el) {
-            return {
-              country: el.querySelector('.fl_region a').innerText,
-              value: el.querySelector('.category_data').innerText
-            };
           })
+          .filter(function (el) {
+            return el.id.length == 2;
+          })
+          .map(function (el) {
+            return {
+              country: el.querySelector(".fl_region a").innerText,
+              value: el.querySelector(".category_data").innerText,
+            };
+          }),
       };
     });
 
-    console.log('Scraped ' + data.fieldName)
+    console.log("Scraped " + data.fieldName);
     raw[data.fieldName] = data.entries;
 
-    if(i < pageNames.length - 1) {
+    if (i < pageNames.length - 1) {
       loadPage(i + 1);
     } else {
-      console.log('Done scraping! Writing file raw.json');
-      fs.write(fs.workingDirectory + '/raw.json', JSON.stringify(raw, null, 2), 'w');
+      console.log("Done scraping! Writing file raw.json");
+      fs.write(
+        fs.workingDirectory + "/raw.json",
+        JSON.stringify(raw, null, 2),
+        "w",
+      );
       phantom.exit();
     }
   });

@@ -4,13 +4,13 @@
   Curran Kelleher 2/26/2014
   Updated November 2014
 -->
-<!DOCTYPE html>
+<!doctype html>
 <html ng-app="app">
   <head>
-    <meta charset="utf-8">
+    <meta charset="utf-8" />
 
     <!-- Our CSS -->
-    <link rel="stylesheet" type="text/css" href="styles.css">
+    <link rel="stylesheet" type="text/css" href="styles.css" />
 
     <!-- Angular framework -->
     <script src="js/libs/angular.min.js"></script>
@@ -32,14 +32,15 @@
     <title>{{title}}</title>
   </head>
   <body ng-controller="ArrowKeyCtrl" ng-keydown="changeSlide($event.keyCode)">
-    
     <!-- Split the page vertically into two parts. -->
     <div class="split">
-
       <!-- The navigation part with the outline of slides -->
       <div class="split-left">
         <div ng-repeat="slide in slides">
-          <a href="#/{{slide.name}}" ng-class="{currentSlide: slide.name === currentSlide.name, indented: slide.indent}">
+          <a
+            href="#/{{slide.name}}"
+            ng-class="{currentSlide: slide.name === currentSlide.name, indented: slide.indent}"
+          >
             {{slide.title}}
           </a>
         </div>
@@ -53,9 +54,7 @@
       </div>
 
       <!-- The slide content part -->
-      <div ng-view class="split-right"> </div>
-
+      <div ng-view class="split-right"></div>
     </div>
   </body>
 </html>
-

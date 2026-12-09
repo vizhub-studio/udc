@@ -5,10 +5,8 @@
 //
 // Curran Kelleher 3/28/2014
 define([], function () {
-
   // The constructor function.
   return function (dashboard) {
-
     // The configuration expects a single property,
     // `bindings`, which is an array of objects with:
     //
@@ -20,7 +18,7 @@ define([], function () {
     // A binding string is a string of the form "foo.bar"
     // where "foo" is the alias of the dashboard component,
     // and "bar" is a model property name on that component.
-    // 
+    //
     // For each binding entry in `bindings`, a one-way data binding
     // is established between the source and destination properties.
     //
@@ -33,10 +31,10 @@ define([], function () {
     //    whenever the source property changes.
     var model = new Backbone.Model();
 
-    model.wire('bindings', function (bindings) {
+    model.wire("bindings", function (bindings) {
       bindings.forEach(function (binding) {
         var source = parse(binding.source),
-            destination = parse(binding.destination);
+          destination = parse(binding.destination);
         dashboard.getComponent(destination.alias, function (destinationModel) {
           dashboard.getComponent(source.alias, function (sourceModel) {
             sourceModel.wire(source.property, function (value) {
@@ -48,11 +46,11 @@ define([], function () {
     });
 
     // Parses a binding string.
-    function parse(bindingStr){
-      var arr = bindingStr.split('.');
+    function parse(bindingStr) {
+      var arr = bindingStr.split(".");
       return { alias: arr[0], property: arr[1] };
     }
 
     return model;
-  }
+  };
 });

@@ -3,7 +3,6 @@
  * @namespace
  */
 var Universe = (function () {
-
   var dimensions = {};
   return {
     /**
@@ -24,21 +23,20 @@ var Universe = (function () {
      * @memberof Universe
      * @param {string} codeList A codeList name.
      */
-    addCodeList: function (codeList) {
-    }
+    addCodeList: function (codeList) {},
     // addMeasure(string)
     // addCodeList(string)
     // addConcordanceTable(table) where
     // addHierarchy
   };
-}());
+})();
 
 /**
  * A data structure containing the raw data behind a {@link ConcordanceTable} or {@link DataCube}.
  *
  * @class
  */
-function Table(){
+function Table() {
   var dimensions = [];
   return {
     /**
@@ -47,18 +45,17 @@ function Table(){
      * @memberof Table#
      * @param {string} dimension A dimension name from the UDC {@link Universe}.
      * @param {string} codeList A code list name from the UDC {@link Universe}.
-     * @param {string} columnName The name of a column in the table that contains references 
+     * @param {string} columnName The name of a column in the table that contains references
      *   to members of the specified dimension using codes from the specified code list.
      */
     addDimension: function (dimension, codeList, columnName) {
-
       //type(dimension, String);
       //constraints(dimension, Universe.containsDimension);
 
       dimensions.push({
         dimension: dimension,
         codeList: codeList,
-        columnName: columnName
+        columnName: columnName,
       });
     },
     // addDimensionColumnDescriptor(dimension:string, codeList:string, columnName:string)
@@ -77,67 +74,72 @@ function Table(){
  * @constructor
  * @param {Table} table
  */
-function DataCube(table){
-
-//  object
-//    properties
-//    map
-//    type: object, constraints: function
+function DataCube(table) {
+  //  object
+  //    properties
+  //    map
+  //    type: object, constraints: function
 
   type(table, {
     properties: {
-      dimensions: [{
-        properties: {
-          dimension: {
-            type: String,
-            constraints: Universe.containsDimension
+      dimensions: [
+        {
+          properties: {
+            dimension: {
+              type: String,
+              constraints: Universe.containsDimension,
+            },
+            codeList: {
+              type: String,
+              constraints: Universe.containsCodeList,
+            },
+            columnName: {
+              type: String,
+              constraints: function (columnName) {
+                return _.every(table.content, function (row) {
+                  return row.hasOwnProperty(columnName);
+                });
+              },
+            },
           },
-          codeList: {
-            type: String,
-            constraints: Universe.containsCodeList
-          },
-          columnName: {
-            type: String,
-            constraints: function (columnName) {
-              return _.every(table.content, function (row) {
-                return row.hasOwnProperty(columnName);
-              });
-            }
-          }
-        }
-      }],
-      measures: [{
-        properties: {
-          measure: {
-            type: String,
-            constraints: Universe.containsMeasure
-          },
-          scale: Number,
-          columnName: {
-            type: String,
-            constraints: function (columnName) {
-              return _.every(table.content, function (row) {
-                return row.hasOwnProperty(columnName);
-              });
-            }
-          }
-        }
-      }],
-      content: [{
-        type: {
-          map: {
-            keys: String,
-            values: { either: [String, Number]}
-          }
         },
-        constraints: function (row) {
-          // if a dimension column,
-          // values must be strings
-          // if a measure column
-          // values must be numbers
-        }
-      }]
-    }
+      ],
+      measures: [
+        {
+          properties: {
+            measure: {
+              type: String,
+              constraints: Universe.containsMeasure,
+            },
+            scale: Number,
+            columnName: {
+              type: String,
+              constraints: function (columnName) {
+                return _.every(table.content, function (row) {
+                  return row.hasOwnProperty(columnName);
+                });
+              },
+            },
+          },
+        },
+      ],
+      content: [
+        {
+          type: {
+            map: {
+              keys: String,
+              values: { either: [String, Number] },
+            },
+          },
+          constraints: function (row) {
+            // if a dimension column,
+            // values must be strings
+            // if a measure column
+            // values must be numbers
+          },
+        },
+      ],
+    },
   });
 
   return {
@@ -152,8 +154,7 @@ function DataCube(table){
  * @constructor
  * @param {Table} table
  */
-function ConcordanceTable(table){
-
+function ConcordanceTable(table) {
   return {
     // dimension()
     // codeLists()

@@ -7,7 +7,7 @@
   "bin": {
     "server": "./server"
   },
-  "dependencies" : {
-    "express":  "*"
+  "dependencies": {
+    "express": "*"
   }
 }

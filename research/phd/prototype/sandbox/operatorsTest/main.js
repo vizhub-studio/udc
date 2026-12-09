@@ -7,28 +7,28 @@
  */
 
 // Fetch the input files
-d3.json('countryPopulations.json', function(popTable) {
-  d3.json('countryGDP.json', function(gdpTable) {
-    d3.json('concordance.json', function(concordanceTable) {
+d3.json("countryPopulations.json", function (popTable) {
+  d3.json("countryGDP.json", function (gdpTable) {
+    d3.json("concordance.json", function (concordanceTable) {
       var popCube = createCubeFromTable(popTable),
-          gdpCube = createCubeFromTable(gdpTable),
-          concordance = createConcordanceFromTable(concordanceTable),
-          cube = merge(popCube, gdpCube, concordance);
-//      console.log(JSON.stringify(concordance, null, 2));
+        gdpCube = createCubeFromTable(gdpTable),
+        concordance = createConcordanceFromTable(concordanceTable),
+        cube = merge(popCube, gdpCube, concordance);
+      //      console.log(JSON.stringify(concordance, null, 2));
     });
   });
 });
 
 function createCubeFromTable(table) {
   var cube = {
-        dimensions: [],
-        measures: [],
-        observations: []
-      },
-      columns = {},
-      codeLists = {},
-      scales = {};
-  
+      dimensions: [],
+      measures: [],
+      observations: [],
+    },
+    columns = {},
+    codeLists = {},
+    scales = {};
+
   table.dimensionColumns.forEach(function (dimensionColumn) {
     var dimension = dimensionColumn.dimension;
     cube.dimensions.push(dimension);
@@ -44,12 +44,13 @@ function createCubeFromTable(table) {
   });
 
   table.rows.forEach(function (row) {
-    var cell = {}, values = {};
+    var cell = {},
+      values = {};
 
     cube.dimensions.forEach(function (dimension) {
       cell[dimension] = {
         codeList: codeLists[dimension],
-        code: row[columns[dimension]]
+        code: row[columns[dimension]],
       };
     });
 
@@ -61,7 +62,6 @@ function createCubeFromTable(table) {
   });
 
   return cube;
-
 }
 function createConcordanceFromTable(table) {
   // Helps translate between codeLists.
@@ -74,22 +74,22 @@ function createConcordanceFromTable(table) {
   //      * codeList
   //      * code
   var indices = {},
-      codeLists = [],
-      // Keys are column names
-      // Values are codeList names
-      columnsByCodeList = {};
+    codeLists = [],
+    // Keys are column names
+    // Values are codeList names
+    columnsByCodeList = {};
 
   table.dimensionColumns.forEach(function (dimensionColumn) {
     var column = dimensionColumn.column,
-        codeList = dimensionColumn.codeList;
+      codeList = dimensionColumn.codeList;
     codeLists.push(codeList);
     columnsByCodeList[codeList] = column;
   });
 
-  function getIndex(codeList){
+  function getIndex(codeList) {
     return indices[codeList] || (indices[codeList] = {});
   }
-  
+
   table.rows.forEach(function (row) {
     // Keys are codeLists
     // Values are codes
@@ -97,11 +97,11 @@ function createConcordanceFromTable(table) {
 
     codeLists.forEach(function (codeList) {
       var column = columnsByCodeList[codeList],
-          code = row[column],
-          member = {
-            codeList: codeList,
-            code: code
-          };
+        code = row[column],
+        member = {
+          codeList: codeList,
+          code: code,
+        };
       equivalenceClass[codeList] = member;
       getIndex(codeList)[code] = equivalenceClass;
     });
@@ -110,13 +110,13 @@ function createConcordanceFromTable(table) {
   return {
     dimension: table.dimensionColumns[0].dimension,
     codeLists: codeLists,
-    indices: indices
+    indices: indices,
   };
 }
 
 function merge(cubeA, cubeB, concordance) {
   var canonicalCubeA = canonicalizeCube(cubeA, concordance),
-      canonicalCubeB = canonicalizeCube(cubeB, concordance);
+    canonicalCubeB = canonicalizeCube(cubeB, concordance);
   // transform cubes to use canonical member identifiers
   // find the union of codes present
   // for each code in the union,
@@ -130,8 +130,7 @@ function merge(cubeA, cubeB, concordance) {
 }
 
 // TODO generalize to multiple concordance tables
-function canonicalizeCube(cube, concordance){
-
+function canonicalizeCube(cube, concordance) {
   // For each dimension, choose a canonical codeList
   // based on alphanumeric sorting
 
@@ -142,10 +141,11 @@ function canonicalizeCube(cube, concordance){
   // TODO for each concordance
   canonicalCodeLists[concordance.dimension] = concordance.codeLists.sort()[0];
 
-  function canonicalizeMember(dimension, member){
-    return concordance.indices[member.codeList][member.code][canonicalCodeLists[dimension]];
+  function canonicalizeMember(dimension, member) {
+    return concordance.indices[member.codeList][member.code][
+      canonicalCodeLists[dimension]
+    ];
   }
-
 
   return {
     dimensions: cube.dimensions,
@@ -161,10 +161,10 @@ function canonicalizeCube(cube, concordance){
 
       return {
         cell: canonicalCell,
-        values: observation.values
+        values: observation.values,
       };
-    })
-  }; 
+    }),
+  };
 }
 
 // TODO merge cubes

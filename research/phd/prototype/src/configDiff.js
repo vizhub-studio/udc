@@ -5,29 +5,27 @@
 //
 // Curran Kelleher 3/27/2014
 define([], function () {
-
-  return function (oldConfig, newConfig){
+  return function (oldConfig, newConfig) {
     var actions = [],
-        newAliases = _.keys(newConfig),
-        oldAliases = _.keys(oldConfig);
+      newAliases = _.keys(newConfig),
+      oldAliases = _.keys(oldConfig);
 
     // Handle removed aliases.
     _.difference(oldAliases, newAliases).forEach(destroy);
 
     newAliases.forEach(function (alias) {
       var oldOptions = oldConfig[alias],
-          newOptions = newConfig[alias],
-          oldKeys = _.keys(oldOptions),
-          newKeys = _.keys(newOptions);
+        newOptions = newConfig[alias],
+        oldKeys = _.keys(oldOptions),
+        newKeys = _.keys(newOptions);
 
       // Handle added aliases.
-      if(!oldOptions){
+      if (!oldOptions) {
         create(alias);
         newKeys.forEach(function (property) {
           set(alias, property, newOptions[property]);
         });
       } else {
-
         // Handle added properties.
         _.difference(newKeys, oldKeys).forEach(function (property) {
           set(alias, property, newOptions[property]);
@@ -40,7 +38,7 @@ define([], function () {
 
         // Handle updated properties.
         _.intersection(newKeys, oldKeys).forEach(function (property) {
-          if(!_.isEqual(oldOptions[property], newOptions[property])){
+          if (!_.isEqual(oldOptions[property], newOptions[property])) {
             set(alias, property, newOptions[property]);
           }
         });
@@ -48,29 +46,29 @@ define([], function () {
     });
     function create(alias) {
       actions.push({
-        method: 'create',
-        alias: alias
+        method: "create",
+        alias: alias,
       });
     }
     function destroy(alias) {
       actions.push({
-        method: 'destroy',
-        alias: alias
+        method: "destroy",
+        alias: alias,
       });
     }
     function set(alias, property, value) {
       actions.push({
-        method: 'set',
+        method: "set",
         alias: alias,
         property: property,
-        value: value
+        value: value,
       });
     }
     function unset(alias, property, value) {
       actions.push({
-        method: 'unset',
+        method: "unset",
         alias: alias,
-        property: property
+        property: property,
       });
     }
     return actions;

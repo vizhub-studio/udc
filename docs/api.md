@@ -4,14 +4,14 @@ All documented functions and types are exported from `@vizhub/udc` and `src/inde
 
 | Export                    | Signature / behavior                                                                                                                |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `createCube`              | `(rows, semanticSchema, datasetSnapshot, options?) => SourceCube`                                                                             |
+| `createCube`              | `(rows, semanticSchema, datasetSnapshot, options?) => SourceCube`                                                                   |
 | `validateSemanticSchema`  | `(schema: SemanticSchema, columns?: readonly string[]) => void`; validates IDs, field coverage, aggregation declarations and limits |
 | `getCellKey`              | `(coordinate) => CellKey` with stable `udc-cell-v1:` prefix                                                                         |
 | `codedRef`                | Create `CodedMemberRef` for dimension/codelist/revision/code                                                                        |
 | `canonicalMember`         | Create canonical `Member` for dimension/member ID                                                                                   |
 | `memberIdentity`          | `(member: MemberRef) => string`; canonical identity string used inside cell keys                                                    |
 | `resolveConcordance`      | `(mappings, {revision, at?}) => Concordance`                                                                                        |
-| `canonicalizeCube`        | `(source, concordance?) => CanonicalCube`                                                                                            |
+| `canonicalizeCube`        | `(source, concordance?) => CanonicalCube`                                                                                           |
 | `integrateCubes`          | `(a, b, {join:"inner"}) => CanonicalCube`; `left`/`right`/`full` return `SparseIntegratedCube`                                      |
 | `aggregateCube`           | `(canonicalOrAggregatedCube, retainDimensionIds) => AggregatedCube`; explicitly reduce coordinates using declared measure policies  |
 | `createHierarchy`         | `(definition: HierarchyDefinition) => Hierarchy`; deterministic, validated canonical parent/ancestor traversal without IO           |

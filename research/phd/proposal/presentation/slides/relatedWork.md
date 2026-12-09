@@ -1,5 +1,5 @@
 ## Related Work
 
- * Data Representation
- * Data Integration
- * Data Visualization
+- Data Representation
+- Data Integration
+- Data Visualization

@@ -1,18 +1,20 @@
 // Responsible for handling the arrow keys to change slides.
-app.controller('ArrowKeyCtrl', function ($scope, $rootScope, $location){
-
+app.controller("ArrowKeyCtrl", function ($scope, $rootScope, $location) {
   // Key codes for arrow keys.
-  var LEFT = 37, RIGHT = 39, NEXT = 1, PREVIOUS = -1;
+  var LEFT = 37,
+    RIGHT = 39,
+    NEXT = 1,
+    PREVIOUS = -1;
 
   // Navigates to the previous or next slide.
   // Called on key down event of the <body> element.
-  $scope.changeSlide = function(arrow) {
-    if(arrow === RIGHT){
+  $scope.changeSlide = function (arrow) {
+    if (arrow === RIGHT) {
       moveSlide(NEXT);
-    } else if(arrow === LEFT){
+    } else if (arrow === LEFT) {
       moveSlide(PREVIOUS);
-    }      
-  }
+    }
+  };
 
   function moveSlide(increment) {
     var i = $rootScope.currentSlide.index + increment;
@@ -27,6 +29,6 @@ app.controller('ArrowKeyCtrl', function ($scope, $rootScope, $location){
   // Navigates to the given slide
   // by changing the URL hash fragment.
   function navigateTo(slide) {
-    $location.path('/' + slide.name);
+    $location.path("/" + slide.name);
   }
 });

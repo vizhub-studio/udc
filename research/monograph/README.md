@@ -16,7 +16,7 @@ For Debian/Ubuntu a typical package set is `make inkscape latexmk lmodern texliv
 
 Alternatively, build in the pinned container image (no host toolchain required):
 
-```sh
+````sh
 cd research/monograph
 docker build -t udc-latex .
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
@@ -37,3 +37,4 @@ The canonical [research index](../../docs/research/README.md), [planning index](
 ## Build validation
 
 Run `make check` for a clean compilation with latexmk and a check for unresolved references/citations. The compiled artifact is committed as `udc-monograph.pdf`; refresh it with `make publish` after content changes. Review page layout and SVG rendering after compilation before distribution.
+````

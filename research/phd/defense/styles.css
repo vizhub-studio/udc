@@ -8,19 +8,24 @@
 @import url(http://fonts.googleapis.com/css?family=Raleway);
 
 /* Remove margin and padding, make body full height. */
-html, body {
+html,
+body {
   background-color: black;
   height: 100%;
   margin: 0px;
   padding: 0px;
-  font-family: 'Raleway', sans-serif;
+  font-family: "Raleway", sans-serif;
   color: white;
 }
 
 /* apply a natural box layout model to all elements */
 /* See http://www.paulirish.com/2012/box-sizing-border-box-ftw/ */
-*, *:before, *:after {
-  -moz-box-sizing: border-box; -webkit-box-sizing: border-box; box-sizing: border-box;
+*,
+*:before,
+*:after {
+  -moz-box-sizing: border-box;
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
 }
 
 /* Split the page vertically into two parts. */
@@ -32,7 +37,7 @@ html, body {
 
 /* The navigation part with the outline of slides */
 .split-left {
-  float: left; 
+  float: left;
   height: 100%;
   width: 230px;
   padding: 5px;
@@ -42,7 +47,7 @@ html, body {
 a {
   /* Remove underlines */
   text-decoration: none;
-  color: #72CBDB;
+  color: #72cbdb;
 }
 a:hover {
   color: white;
@@ -78,7 +83,7 @@ a:hover {
 .split-right {
   height: 100%;
   width: auto;
-  overflow: auto; 
+  overflow: auto;
 }
 
 /* The current slide listing on the left is "active" */
@@ -93,7 +98,8 @@ a:hover {
 }
 
 /* The slide titles. */
-.slide h1, h2 {
+.slide h1,
+h2 {
   text-align: center;
   padding-top: 30px;
   margin: 0px;
@@ -150,8 +156,8 @@ img {
   text-align: center;
 }
 video {
-  position:fixed;
+  position: fixed;
   bottom: 0px;
   right: 0px;
-  border-radius:120px;
+  border-radius: 120px;
 }

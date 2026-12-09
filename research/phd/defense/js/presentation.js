@@ -1,20 +1,16 @@
 // This service is responsible for loading and querying `presentation.json`
-app.factory('presentation', function($http){
-
+app.factory("presentation", function ($http) {
   // Stores the cached JSON data.
   var cachedConfig,
+    // Maps slide names to their configurations.
+    slidesByName = {};
 
-      // Maps slide names to their configurations.
-      slidesByName = {}
-
-  function getConfig(callback){
-    if(cachedConfig) {
+  function getConfig(callback) {
+    if (cachedConfig) {
       callback(cachedConfig);
     } else {
-      $http.get('presentation.json').success(function(config){
-
-        config.slides.forEach(function(slide, index){
-
+      $http.get("presentation.json").success(function (config) {
+        config.slides.forEach(function (slide, index) {
           // Add indices to the slides for use in nextSlide() and previousSlide().
           slide.index = index;
 
@@ -33,10 +29,10 @@ app.factory('presentation', function($http){
     getConfig: getConfig,
 
     // Returns the slide entry in the JSON file by slide name.
-    getSlide: function(name, callback){
-      getConfig(function(config) {
+    getSlide: function (name, callback) {
+      getConfig(function (config) {
         callback(slidesByName[name]);
       });
-    }
+    },
   };
 });
