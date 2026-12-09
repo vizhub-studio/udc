@@ -43,13 +43,13 @@ $$
 
 For a span A ← E → B, use nonnegative weights w(e) and require each source's outgoing weights sum to one; conservation for every source vector follows and conversely requires column normalization for that linear map. Partial coverage needs explicit residual accounting. A normalized map does not prove allocation accuracy, compatible units, valid ratios, statistical unbiasedness, or IEEE 754 associativity.
 
-~~~mermaid
+```mermaid
 flowchart LR
     S["Schema and instance"] --> P["Path equations and keys"]
     P --> A["Measure algebra and multiplicity"]
     A --> W["Total rollup or normalized weighted span"]
     W --> G["Conditional numerical guarantee"]
     P --> X["Structural evidence only"]
-~~~
+```
 
 Example: 100 in tract t, two alias paths to same county c, both paths agree with direct t→c. Bag join produces 200; deduplicating by fact key or an explicitly justified normalized bridge produces 100. A split 0.3/0.7 yields 30/70; a split 0.7/0.7 fails before execution. Count, sum, ratio-of-sums and mergeable sketches need different sufficient states; a generic median cannot be reduced from medians. See I08 (structural), M01 (numerical), T30, [planner](../planning/semantic-query-planner.md) and [references](references.md). Investigate the minimal enriched language that supports audited migration without a generic categorical runtime.

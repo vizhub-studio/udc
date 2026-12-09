@@ -2,13 +2,13 @@
 
 Status: research and proposed contracts. Kuhn's 2012 spatial concepts include ten concepts; location, field, object, event and network are a selected subset, not mutually exclusive exhaustive classes. See [references](references.md).
 
-| Concept | Examples | Required semantics |
-| --- | --- | --- |
-| Location | CRS, datum, pressure level, DGGS cell | Reference frame, axis order, vertical datum, units |
-| Field | Temperature, land cover, soil moisture | Domain, support, sampling, cell methods and measures |
-| Object | Census tract, watershed, vessel | Persistent entity and changing extent |
-| Event | Cyclone, fire, voyage | Identity, duration, extent, lifecycle |
-| Network | Trade, power, river routing | Directed roles, edges/hyperedges, weights, topology |
+| Concept  | Examples                               | Required semantics                                   |
+| -------- | -------------------------------------- | ---------------------------------------------------- |
+| Location | CRS, datum, pressure level, DGGS cell  | Reference frame, axis order, vertical datum, units   |
+| Field    | Temperature, land cover, soil moisture | Domain, support, sampling, cell methods and measures |
+| Object   | Census tract, watershed, vessel        | Persistent entity and changing extent                |
+| Event    | Cyclone, fire, voyage                  | Identity, duration, extent, lifecycle                |
+| Network  | Trade, power, river routing            | Directed roles, edges/hyperedges, weights, topology  |
 
 A phenomenon can combine concepts (a storm event has a moving field and object identity). A categorical field is not necessarily an intensive numeric variable.
 
@@ -24,13 +24,13 @@ Proposed support contract: reference frame, CRS/DGGS, vertical coordinate and bo
 
 ## Transfer operators
 
-| Operator | Valid contract | Limitation |
-| --- | --- | --- |
-| Conservative remap | Extensive totals; partition weights and residual accounting | Does not infer within-cell density |
-| Areal weighting | Explicit homogeneous-density assumption | Modifiable areal unit problem (MAUP) |
-| Dasymetric allocation | Ancillary mask/weight version, normalization and conservation | Mask errors and uncertainty |
-| Block kriging | Variogram, stationarity/isotropy assumptions, support and prediction variance | Can smooth extremes; not a mass-conserving count allocator |
-| Interpolation | Declared method, resolution, tolerances and support | Cannot silently convert extrema to means |
+| Operator              | Valid contract                                                                | Limitation                                                 |
+| --------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Conservative remap    | Extensive totals; partition weights and residual accounting                   | Does not infer within-cell density                         |
+| Areal weighting       | Explicit homogeneous-density assumption                                       | Modifiable areal unit problem (MAUP)                       |
+| Dasymetric allocation | Ancillary mask/weight version, normalization and conservation                 | Mask errors and uncertainty                                |
+| Block kriging         | Variogram, stationarity/isotropy assumptions, support and prediction variance | Can smooth extremes; not a mass-conserving count allocator |
+| Interpolation         | Declared method, resolution, tolerances and support                           | Cannot silently convert extrema to means                   |
 
 DGGS provides indexing and reference frames. HEALPix equal-area cells are useful; H3 areas vary, and logical parents do not imply exact geometric containment. Never treat a logical parent edge as a certified physical partition. Administrative boundaries require explicit weighted overlap or allocation. Mesh and grid operations, geodesic area and spatial indexing live in adapters.
 
@@ -71,7 +71,7 @@ Column normalization proves conservation for full coverage, not correctness of w
 
 Time uses the same support semantics: an instantaneous population stock can sum across disjoint populations but not across time; births add over disjoint half-open intervals; a rate is integrated against its declared exposure/time basis. A point stock is not an intensive spatial quantity. Distinguish duration, time coordinate, and integration measure. Meshes, DGGS, trajectories and moving supports require pinned frames, geometry and sampling; no implicit CRS or dimensional conversion.
 
-~~~mermaid
+```mermaid
 flowchart TD
     S["Source support and measure"] --> A{"Axis-specific algebra"}
     A -->|Extensive| W["Conservative allocation and residuals"]
@@ -81,6 +81,6 @@ flowchart TD
     W --> R["Target support and evidence"]
     D --> R
     C --> R
-~~~
+```
 
 Synthetic gate: four equal subcells of a homogeneous total 100 receive 25 each; constant temperature 20 C stays 20 C and recombines to 20 C. Unequal subcell areas 1 and 3 with means 10 and 30 give 25, not 20. Refuse missing weights, overlapping totals, zero denominator and unknown within-cell allocation. Repartitioning is invariant only under the declared transfer model and compatible complete partition. See I01/I02/I04 and T29 in the [roadmap](../planning/roadmap.md) and [conformance](../planning/planetary-conformance.md). Remaining questions: mixed-dimensional support, bounded approximation error and model selection.

@@ -13,12 +13,12 @@ flowchart TD
     Adapter --> Kernel
 ```
 
-| Layer | Owns | Does not own |
-| --- | --- | --- |
-| Kernel | Identity, semantic types, mappings, aggregation, query AST, validation, proof contracts | HTTP, credentials, database, UI, geometry or array engine |
-| Catalog host | Registry, authorization, licensing, search, review workflow, immutable revisions | Hidden analytical rules |
-| Adapter | Parsing, SQL/Arrow/Parquet, SDMX/CSVW, array/spatial operations, caching | Silent approximation or semantic changes |
-| Client | Discovery, ambiguity resolution, provenance, visualization, agent interaction | Bypassing host authorization or kernel validation |
+| Layer        | Owns                                                                                    | Does not own                                              |
+| ------------ | --------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Kernel       | Identity, semantic types, mappings, aggregation, query AST, validation, proof contracts | HTTP, credentials, database, UI, geometry or array engine |
+| Catalog host | Registry, authorization, licensing, search, review workflow, immutable revisions        | Hidden analytical rules                                   |
+| Adapter      | Parsing, SQL/Arrow/Parquet, SDMX/CSVW, array/spatial operations, caching                | Silent approximation or semantic changes                  |
+| Client       | Discovery, ambiguity resolution, provenance, visualization, agent interaction           | Bypassing host authorization or kernel validation         |
 
 ## Measurement ontology
 
@@ -40,15 +40,32 @@ Population is a concept; resident population, all ages, July 1 stock is a specif
 interface MeasureSpecification {
   id: SemanticId;
   concept: SemanticId;
-  valueType: "number" | "boolean" | "ordinal" | "categorical" | "text"
-    | "geometry" | "vector" | "distribution";
+  valueType:
+    | "number"
+    | "boolean"
+    | "ordinal"
+    | "categorical"
+    | "text"
+    | "geometry"
+    | "vector"
+    | "distribution";
   quantityKind?: SemanticId;
   unit?: SemanticId;
   scale?: number;
   population?: { universe: SemanticId; constraints: SemanticConstraint[] };
   statistic?: {
-    kind: "count" | "sum" | "mean" | "median" | "rate" | "ratio"
-      | "index" | "stock" | "flow" | "quantile" | "estimate";
+    kind:
+      | "count"
+      | "sum"
+      | "mean"
+      | "median"
+      | "rate"
+      | "ratio"
+      | "index"
+      | "stock"
+      | "flow"
+      | "quantile"
+      | "estimate";
     numerator?: SemanticId;
     denominator?: SemanticId;
   };
@@ -67,7 +84,12 @@ Current numeric/null values and sparse absence remain distinct. Proposed value s
 
 ```ts
 type ObservationValue<T> =
-  | { state: "present"; value: T; quality?: SemanticId[]; uncertainty?: Uncertainty }
+  | {
+      state: "present";
+      value: T;
+      quality?: SemanticId[];
+      uncertainty?: Uncertainty;
+    }
   | { state: "missing" | "suppressed"; reason?: SemanticId }
   | { state: "notApplicable" }
   | { state: "structuralZero"; value: 0 };
@@ -82,10 +104,19 @@ Declare unique observation keys and functional dependencies, e.g. country/year/s
 ```ts
 type AggregationAlgebra =
   | { kind: "sum"; additiveOver: SemanticId[] }
-  | { kind: "stock"; overTime: "first" | "last" | "nearest"; additiveOver: SemanticId[] }
+  | {
+      kind: "stock";
+      overTime: "first" | "last" | "nearest";
+      additiveOver: SemanticId[];
+    }
   | { kind: "weightedMean"; weightMeasure: SemanticId }
   | { kind: "ratioOfSums"; numerator: SemanticId; denominator: SemanticId }
-  | { kind: "mergeable"; stateType: SemanticId; merge: SemanticId; finalize: SemanticId }
+  | {
+      kind: "mergeable";
+      stateType: SemanticId;
+      merge: SemanticId;
+      finalize: SemanticId;
+    }
   | { kind: "nonAggregatable"; reason: string };
 ```
 
@@ -99,15 +130,26 @@ Existing reviewed concordances and directed revision-pinned hierarchies remain a
 interface MappingEdge {
   source: MemberRef;
   target: MemberRef;
-  relation: "identity" | "exact" | "close" | "broader" | "narrower"
-    | "overlap" | "allocation" | "approximate";
+  relation:
+    | "identity"
+    | "exact"
+    | "close"
+    | "broader"
+    | "narrower"
+    | "overlap"
+    | "allocation"
+    | "approximate";
   validDuring?: TemporalInterval;
   weight?: number;
   weightMeasure?: SemanticId;
   method?: SemanticId;
   confidence?: number;
   evidence: EvidenceRef[];
-  review: { state: "proposed" | "approved" | "rejected"; revision: RevisionId; reviewer?: AgentRef };
+  review: {
+    state: "proposed" | "approved" | "rejected";
+    revision: RevisionId;
+    reviewer?: AgentRef;
+  };
 }
 ```
 

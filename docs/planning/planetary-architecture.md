@@ -13,13 +13,13 @@ flowchart TD
     Kernel --> Federation
 ```
 
-| Layer | Contract |
-| --- | --- |
-| Clients | Intent, explicit assumptions, alternatives, explanations |
-| Federation | Host authorization, trust, local execution, privacy ledger and disclosure |
-| Catalog | Semantic identities, reviewed mappings, immutable references, discovery |
-| Kernel | Deterministic typed support/measure algebra, query proof obligations, evidence validation and refusal |
-| Execution | Physical solvers, geospatial/array engines, SQL, streaming, cryptographic operations, bounded retrieval |
+| Layer      | Contract                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| Clients    | Intent, explicit assumptions, alternatives, explanations                                                |
+| Federation | Host authorization, trust, local execution, privacy ledger and disclosure                               |
+| Catalog    | Semantic identities, reviewed mappings, immutable references, discovery                                 |
+| Kernel     | Deterministic typed support/measure algebra, query proof obligations, evidence validation and refusal   |
+| Execution  | Physical solvers, geospatial/array engines, SQL, streaming, cryptographic operations, bounded retrieval |
 
 No HTTP, numerical solver, raster store, distributed state, AI inference, arbitrary code evaluator, authorization system or crypto hardware in the core. External proof checking uses a pure contract and host-supplied trusted verification, never a credential.
 
@@ -42,14 +42,20 @@ interface PlanetaryMeasureExtension {
     boundaryEdition?: RevisionId;
     perspective?: SemanticId;
   };
-  reductions: { axis: SemanticId; algebra: SupportAlgebra; method: SemanticId }[];
+  reductions: {
+    axis: SemanticId;
+    algebra: SupportAlgebra;
+    method: SemanticId;
+  }[];
   time: {
     calendar: SemanticId;
-    supportType: "instant" | "intervalTotal" | "intervalMean" | "climatology" | "rolling";
+    supportType:
+      "instant" | "intervalTotal" | "intervalMean" | "climatology" | "rolling";
     requiredLag?: Duration;
   };
   epistemic: {
-    kind: "observation" | "reanalysis" | "forecast" | "counterfactual" | "scenario";
+    kind:
+      "observation" | "reanalysis" | "forecast" | "counterfactual" | "scenario";
     worldlineId: SemanticId;
     observingSystem?: RevisionId;
     privacyRelease?: RevisionId;
@@ -72,7 +78,7 @@ The existing A–H foundation is a prerequisite, not a phase barrier; individual
 
 Extend the existing MeasureSpecification and PlanetaryMeasureExtension, not a competing ontology. Domain meaning, execution capability and evidence are distinct.
 
-~~~mermaid
+```mermaid
 flowchart TD
     A["Human or scientific agent intent"] --> C["Revision-pinned semantic catalog"]
     C --> K["Portable semantic kernel: support, algebra, migration, uncertainty, worldlines, privacy"]
@@ -83,12 +89,18 @@ flowchart TD
     E --> V["Validate result and scoped evidence"]
     V -->|Insufficient| F
     V -->|Valid| M["Result and SemanticProofManifest"]
-~~~
+```
 
 Illustrative TypeScript vocabulary; referenced IDs and evidence reuse proposed semantic architecture types, not implemented public interfaces.
 
-~~~ts
-type MeasureClass = "extensive" | "intensive" | "ratio" | "categorical" | "identity" | "nonAggregatable";
+```ts
+type MeasureClass =
+  | "extensive"
+  | "intensive"
+  | "ratio"
+  | "categorical"
+  | "identity"
+  | "nonAggregatable";
 
 interface SupportSpecification {
   frame: SemanticId;
@@ -117,8 +129,13 @@ interface MigrationProof {
   numericalGuarantees: SemanticGuarantee[];
 }
 interface UncertaintyRepresentation {
-  kind: "denseCovariance" | "ensemble" | "replicateWeights" |
-    "lowRank" | "precisionOperator" | "diagonalEstimate";
+  kind:
+    | "denseCovariance"
+    | "ensemble"
+    | "replicateWeights"
+    | "lowRank"
+    | "precisionOperator"
+    | "diagonalEstimate";
   model: RevisionId;
   coordinates: EvidenceRef;
   units: SemanticId;
@@ -137,8 +154,13 @@ interface ReproducibilityContract {
 }
 interface IncrementalOperatorContract {
   operation: RevisionId;
-  algebra: "linear" | "lagLinear" | "bilinear" | "algebraic" |
-    "statefulNonlinear" | "recompute";
+  algebra:
+    | "linear"
+    | "lagLinear"
+    | "bilinear"
+    | "algebraic"
+    | "statefulNonlinear"
+    | "recompute";
   stateRequirements: EvidenceRef;
   revisionAndFrontierPolicy: RevisionId;
   replayPolicy: RevisionId;
@@ -180,7 +202,7 @@ interface VerificationPolicy {
   bindingAndFreshness: EvidenceRef;
   disclosurePolicy: RevisionId;
 }
-~~~
+```
 
 Support, axis reduction and uncertainty extend existing measure specifications/facets and operation signatures, not a single global quantity flag. Require reference measure and cell methods where applicable, coverage/residual, normalized weights, denominator policy, causal identification and numerical tolerance. Scientific profile requires error evidence; strict tier pins all relevant operations and canonical bytes. Uncertainty representation cannot promise unavailable covariance. Evidence references are bounded, revisioned and authorization-filtered.
 

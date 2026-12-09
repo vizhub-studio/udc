@@ -44,13 +44,13 @@ Exact synthetic fixture: x is 95 or 105 with equal probability; independently p 
 
 For N=10^7 source units, M=10^6 targets, and nnz(W)=4×10^7, dense float64 source covariance costs 8N²=800 decimal TB; target covariance alone costs 8M²=8 TB. A rank/ensemble size m=100 requires 4(N+M)m=4.4 decimal GB for float32 source and target factors, excluding W, workspace and outputs. Sparse W times a dense factor costs approximately 2 nnz(W)m=8×10^9 floating-point operations. Dense multiplication of W and S has a different cost depending on W sparsity and whether the full target covariance is requested; no universal speedup or real-time claim follows. The supplied 2.5×10^10-fold figure compares unlike work and is not a gate.
 
-| Representation | Propagation contract | Limit |
-| --- | --- | --- |
-| Dense covariance | Fixed W: W S W^T | O(N²) source storage; full output O(M²) |
-| Ensemble anomalies / replicate weights | W A; paired W_k,x_k for joint uncertainty | Sample covariance uses appropriate scaling; survey replicate weights use their design formula |
-| Low-rank basis | Push factor and latent covariance | Truncation error and lost dependence must be measured |
-| SPDE–GMRF / general Vecchia | Precision operator Q and declared solve tolerance | Sparse factors/fill-in depend on ordering, graph and approximation |
-| Randomized variance probes | Estimate diagonal of W Q^-1 W^T with solves | Does not recover off-diagonals; include W products and statistical probe error |
+| Representation                         | Propagation contract                              | Limit                                                                                         |
+| -------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Dense covariance                       | Fixed W: W S W^T                                  | O(N²) source storage; full output O(M²)                                                       |
+| Ensemble anomalies / replicate weights | W A; paired W_k,x_k for joint uncertainty         | Sample covariance uses appropriate scaling; survey replicate weights use their design formula |
+| Low-rank basis                         | Push factor and latent covariance                 | Truncation error and lost dependence must be measured                                         |
+| SPDE–GMRF / general Vecchia            | Precision operator Q and declared solve tolerance | Sparse factors/fill-in depend on ordering, graph and approximation                            |
+| Randomized variance probes             | Estimate diagonal of W Q^-1 W^T with solves       | Does not recover off-diagonals; include W products and statistical probe error                |
 
 For p probes and sparse triangular factor U, a representative cost includes O(p(nnz(U)+nnz(W))) plus factorization, setup and sampling costs; no dense inverse is required. Compare against exact small fixtures, preserve aggregate contrast variance, and refuse unsupported requested uncertainty. See I07/M02 and T31; external numerical providers own algorithms and benchmarks.
 
@@ -81,7 +81,7 @@ $$
 \sum_{e\in E_p}\mu_p(e)=\sum_{a\in A}\mu(a)=\sum_{e\in E_q}\mu_q(e).
 $$
 
-~~~mermaid
+```mermaid
 flowchart TD
     A["Atoms: A=100, B=80, D=15"] --> P["Perspective A: 115,80"]
     A --> Q["Perspective B: 100,95"]
@@ -89,6 +89,6 @@ flowchart TD
     P --> S["Total 195"]
     Q --> S
     N --> S
-~~~
+```
 
 Assigning the disputed atom to both A and B in a single rollup yields 210 and fails multiplicity. Keep de facto control, de jure claims, statistical codes (UN M49), and reporting conventions distinct; no endorsement or adjudication of sovereignty follows from a selected reporting perspective. Overture and Natural Earth are candidate perspective sources, not interchangeable ontologies. Require explicit geopoliticalPerspective and boundary revision where administrative attribution matters; compare different perspectives side by side, or return to a verified shared atomic basis. Never reverse an aggregate into atoms without justified allocation. Investigate overlay complexity, historical validity, disputed maritime domains and incomplete coverage. See K07, I02, I08, T36 and [epistemic coordinates](epistemic-time.md).

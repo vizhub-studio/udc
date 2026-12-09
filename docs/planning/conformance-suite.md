@@ -4,36 +4,36 @@ Status: test design, not an assertion that these tests or future features exist.
 
 Each new capability requires positive, refusal, ambiguity and provenance assertions. Build minimal synthetic counterexamples first, then pinned public fixtures with licenses, expected outcomes and source metadata. Distinguish unsupported behavior today from future expected behavior.
 
-| ID | Stress case | Valid behavior | Invalid behavior / refusal |
-| --- | --- | --- | --- |
-| T01 | Population + GDP (UN/WDI) | Reviewed M49/ISO/name identities, country/year join, preserve facets | Join labels as identity |
-| T02 | Population stock vs births flow | Sum births over disjoint intervals; stock selection over time | Sum annual stock values by default |
-| T03 | Age/sex mortality | Compute crude rate from compatible numerator/denominator totals | Average published rates without weights |
-| T04 | Age-standardized mortality | Preserve standard population and method | Treat as crude rate |
-| T05 | Census tract boundary change (NHGIS) | Allocate additive counts via versioned weighted crosswalk | Treat split tracts as exact identity |
-| T06 | NAICS / ISIC editions | Approved relation-aware correspondence | Equate many-to-many classifications |
-| T07 | Trade flows | Preserve origin, destination, product, year | Collapse both country roles |
-| T08 | Survey estimates | Preserve estimator and uncertainty relation | Sum margins of error |
-| T09 | PPP/current/constant GDP | Distinct specifications; approved contextual conversion | Equate all USD GDP |
-| T10 | Epidemiology | Distinguish incidence, prevalence, suppression | Replace suppression with zero |
-| T11 | FRED/ALFRED vintages | Reproduce as-of knowledge | Always return latest revision |
-| T12 | Irregular weather stations | Duration-aware window policy | Assume equal sample duration |
-| T13 | Gridded climate (CF/netCDF) | Delegate subset/regrid/reduce with evidence | Materialize all cells into core |
-| T14 | Election precinct boundaries | Add disjoint votes; explicit boundary harmonization | Assume reused precinct IDs are stable |
-| T15 | Origin-destination transport | Role axes; validate overlapping hierarchy coverage | Double-count zones |
-| T16 | Microdata | Authorized aggregates or controlled statistical service | Expose unrestricted individual data |
-| T17 | Conflicting providers (Data Commons facets) | Expose alternatives or explicit policy | Silently pick/deduplicate |
-| T18 | Ordinal survey response | Ordered categories; supported median/mode | Sum category codes |
-| T19 | Global carbon stocktake | Versioned managed-land reconciliation with raw facets | Implicit accounting equivalence |
-| T20 | Methane warming policy | Pinned stateful formula and lag history | Static metric substitution or missing lag |
-| T21 | Live flood exposure | Conservation, covariance and privacy warning | Naive allocation or unqualified bias |
-| T22 | Direct-observation AI forecast | Sensor lineage and explicit QC retraction | Silent observing-regime equivalence |
-| T23 | ERA5T to ERA5 revision | Retained as-of vintage and signed replay | Overwrite prior snapshot silently |
-| T24 | CMIP6 to CMIP7 seam | Distinct worldlines and forcing metadata | Implicit scenario splice |
-| T25 | Extreme event attribution | Explicit paired counterfactual contrast | Pool distinct worlds |
-| T26 | Maritime storm routing | Trajectory/field sampling with identity | Implicit static rasterization |
-| T27 | Disputed territory GDP | Pinned perspective and boundary partition | Multi-parent double-counting |
-| T28 | Deep historical climate | Time-valid place attestations | Modern boundary assumed for historical place |
+| ID  | Stress case                                 | Valid behavior                                                       | Invalid behavior / refusal                   |
+| --- | ------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------- |
+| T01 | Population + GDP (UN/WDI)                   | Reviewed M49/ISO/name identities, country/year join, preserve facets | Join labels as identity                      |
+| T02 | Population stock vs births flow             | Sum births over disjoint intervals; stock selection over time        | Sum annual stock values by default           |
+| T03 | Age/sex mortality                           | Compute crude rate from compatible numerator/denominator totals      | Average published rates without weights      |
+| T04 | Age-standardized mortality                  | Preserve standard population and method                              | Treat as crude rate                          |
+| T05 | Census tract boundary change (NHGIS)        | Allocate additive counts via versioned weighted crosswalk            | Treat split tracts as exact identity         |
+| T06 | NAICS / ISIC editions                       | Approved relation-aware correspondence                               | Equate many-to-many classifications          |
+| T07 | Trade flows                                 | Preserve origin, destination, product, year                          | Collapse both country roles                  |
+| T08 | Survey estimates                            | Preserve estimator and uncertainty relation                          | Sum margins of error                         |
+| T09 | PPP/current/constant GDP                    | Distinct specifications; approved contextual conversion              | Equate all USD GDP                           |
+| T10 | Epidemiology                                | Distinguish incidence, prevalence, suppression                       | Replace suppression with zero                |
+| T11 | FRED/ALFRED vintages                        | Reproduce as-of knowledge                                            | Always return latest revision                |
+| T12 | Irregular weather stations                  | Duration-aware window policy                                         | Assume equal sample duration                 |
+| T13 | Gridded climate (CF/netCDF)                 | Delegate subset/regrid/reduce with evidence                          | Materialize all cells into core              |
+| T14 | Election precinct boundaries                | Add disjoint votes; explicit boundary harmonization                  | Assume reused precinct IDs are stable        |
+| T15 | Origin-destination transport                | Role axes; validate overlapping hierarchy coverage                   | Double-count zones                           |
+| T16 | Microdata                                   | Authorized aggregates or controlled statistical service              | Expose unrestricted individual data          |
+| T17 | Conflicting providers (Data Commons facets) | Expose alternatives or explicit policy                               | Silently pick/deduplicate                    |
+| T18 | Ordinal survey response                     | Ordered categories; supported median/mode                            | Sum category codes                           |
+| T19 | Global carbon stocktake                     | Versioned managed-land reconciliation with raw facets                | Implicit accounting equivalence              |
+| T20 | Methane warming policy                      | Pinned stateful formula and lag history                              | Static metric substitution or missing lag    |
+| T21 | Live flood exposure                         | Conservation, covariance and privacy warning                         | Naive allocation or unqualified bias         |
+| T22 | Direct-observation AI forecast              | Sensor lineage and explicit QC retraction                            | Silent observing-regime equivalence          |
+| T23 | ERA5T to ERA5 revision                      | Retained as-of vintage and signed replay                             | Overwrite prior snapshot silently            |
+| T24 | CMIP6 to CMIP7 seam                         | Distinct worldlines and forcing metadata                             | Implicit scenario splice                     |
+| T25 | Extreme event attribution                   | Explicit paired counterfactual contrast                              | Pool distinct worlds                         |
+| T26 | Maritime storm routing                      | Trajectory/field sampling with identity                              | Implicit static rasterization                |
+| T27 | Disputed territory GDP                      | Pinned perspective and boundary partition                            | Multi-parent double-counting                 |
+| T28 | Deep historical climate                     | Time-valid place attestations                                        | Modern boundary assumed for historical place |
 
 | T29 | Arbitrary support refinement | Extensive conservation and constant-field invariance | Unjustified homogeneous allocation or overlapping totals |
 | T30 | Categorical weighted migration | Path consistency plus multiplicity and conservation | Treat commuting paths as numerical proof |

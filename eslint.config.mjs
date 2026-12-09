@@ -11,4 +11,18 @@ export default tseslint.config(
       "@typescript-eslint/no-explicit-any": "off",
     },
   },
+  {
+    files: [
+      "scripts/**/*.{js,mjs}",
+      "examples/**/*.{js,mjs}",
+      "*.config.{js,mjs}",
+    ],
+    languageOptions: {
+      // Node.js runtime globals used by these scripts.
+      globals: {
+        console: "readonly",
+        URL: "readonly",
+      },
+    },
+  },
 );

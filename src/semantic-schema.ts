@@ -86,9 +86,14 @@ export function validateSemanticSchema(
         throw new UdcError("INVALID", "Invalid missing-value tokens");
       const seen = new Set<string>();
       for (const token of tokens) {
-        if (typeof token !== "string" || !token || token !== token.trim() ||
-            token.length > 128 || Number.isFinite(Number(token)) ||
-            seen.has(token))
+        if (
+          typeof token !== "string" ||
+          !token ||
+          token !== token.trim() ||
+          token.length > 128 ||
+          Number.isFinite(Number(token)) ||
+          seen.has(token)
+        )
           throw new UdcError("INVALID", "Invalid missing-value token");
         seen.add(token);
       }

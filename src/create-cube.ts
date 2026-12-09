@@ -74,7 +74,13 @@ export function createCube(
         throw new UdcError("DUPLICATE", "Duplicate source coordinate");
       seen.add(cellKey);
       const entries: [string, MeasureValue][] = [];
-      for (const { field, measure, scale, observationTime, missingValueTokens } of tuple.fields) {
+      for (const {
+        field,
+        measure,
+        scale,
+        observationTime,
+        missingValueTokens,
+      } of tuple.fields) {
         entries.push([
           measure.id,
           {

@@ -23,7 +23,7 @@ For Debian/Ubuntu a typical package set is `make inkscape latexmk texlive-latex-
 - `references.bib`: cited primary literature, official standards and project documentation.
 - `appendices/`: snapshot of canonical roadmap, conformance and research inventories with stable IDs.
 
-The canonical [research index](../../docs/research/README.md), [planning index](../../docs/planning/README.md) and [evidence register](../../docs/research/references.md) remain the source of truth; reconcile these snapshots when they change. The monograph is a working research synthesis, not a new API contract or peer-reviewed publication. Synthetic examples are not empirical validation; uncertain benchmark claims are deliberately qualified. Bibliographic checks inherit the selective verification and limitations of the canonical documents. 
+The canonical [research index](../../docs/research/README.md), [planning index](../../docs/planning/README.md) and [evidence register](../../docs/research/references.md) remain the source of truth; reconcile these snapshots when they change. The monograph is a working research synthesis, not a new API contract or peer-reviewed publication. Synthetic examples are not empirical validation; uncertain benchmark claims are deliberately qualified. Bibliographic checks inherit the selective verification and limitations of the canonical documents.
 
 ## Build validation
 
