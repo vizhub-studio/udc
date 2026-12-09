@@ -1,0 +1,42 @@
+\chapter{Privacy utility and plural geopolitical perspectives}
+\label{ch:privacy}
+\section{R14: mechanism-specific privacy bias}
+Differential privacy controls disclosure under a neighboring relation and privacy parameters; it does not guarantee accuracy. The US Census TopDown Algorithm applies noisy measurements and constrained post-processing \citep{census2022}. For a fixed affine invariant $Ax=b$ satisfied by the true vector, projection of $x+\eta$ onto that affine space equals $x+P\eta$ for the relevant linear projection $P$. With zero-mean noise this is unbiased. The statement depends on a correct fixed invariant and the projection; noisy invariants, nonnegativity and rounding change it \citep{zhu2021,zhu2022}.
+
+Let $Y=\max(0,\mu+\sigma Z)$ with $\mu\ge0$, $\sigma>0$ and standard Gaussian $Z$. The expected clipping bias is
+\begin{align}
+b(\mu,\sigma)&=\E[Y]-\mu\\
+&=\sigma\phi(\mu/\sigma)-\mu\Phi(-\mu/\sigma),\\
+0<b(\mu,\sigma)&\le\sigma/\sqrt{2\pi}.
+\end{align}
+Indeed, integrate the Gaussian density over $Z>-\mu/\sigma$, using $\int_a^\infty z\phi(z)dz=\phi(a)$; differentiation yields $\partial b/\partial\mu=-\Phi(-\mu/\sigma)<0$. The bound is attained at zero. A nonnegative weighted sum has bound $\sum_i w_i\sigma_i/\sqrt{2\pi}$ for this model, while its variance requires dependence information. For a unit-sensitivity continuous Gaussian mechanism with $\rho$-zCDP, $\sigma=(2\rho)^{-1/2}$; this is not a generic Census product noise formula.
+
+\begin{example}
+Take $\rho=.05$, $\sigma=\sqrt{10}$ and 100 blocks: 40 with true count 0, 30 with 2, 20 with 10, 10 with 50. The true total is 760. The analytic expected clipping bias is
+\[
+40b(0,\sigma)+30b(2,\sigma)+20b(10,\sigma)+10b(50,\sigma)
+\simeq65.65,
+\]
+bounded above by $100\sigma/\sqrt{2\pi}\simeq126.16$. This is a continuous clipping model, not a reproduction of the supplied rounded-noise experiment or actual TopDown release.
+\end{example}
+
+\fig{clipping}{Analytic expected bias of nonnegative Gaussian clipping decreases with true count. The curve is specific to the model and standard deviation, not an empirical Census bias estimate.}{clipping}
+
+For nonnegative simplex projection, take true vector $(0,2)$ and equiprobable noise $(1,-1)$ or $(-1,1)$. Equality-only outputs $(1,1),(-1,3)$ have mean $(0,2)$. The nonnegative sum-two projection produces $(1,1),(0,2)$, mean $(.5,1.5)$. Bias transfers while total remains exact; the example does not prove a universal direction of bias at every sparse unit.
+
+Published noisy measurement files can support alternative estimators when authorized and methodologically justified \citep{nmf}. They are not official counts. A linear estimator with coefficient vector $a$ and covariance $\Sigma$ has variance $a^\top\Sigma a$; independence and unbiasedness cannot simply be assumed. Attach mechanism, release, neighboring relation, sensitivity, budget, projection class, invariants, covariance and bias evidence. Unknown bias is not zero. Post-processing already released DP data does not consume additional privacy budget solely by virtue of post-processing; disclosure rules still apply.
+
+\section{R15: territorial partition and identity}
+Political boundaries encode claims, control and reporting conventions. Overture divisions, Natural Earth perspectives, UN M49 and historical gazetteers supply complementary vocabularies, not a universal sovereignty ontology \citep{overture,naturalearth,m49,whg}. A common overlay of selected boundary editions produces disjoint atomic territories $\mathcal A$ within a bounded domain. Geometry alone does not establish statistical values on those atoms. Approved disaggregation or direct measurement remains required.
+
+For each perspective $p$, choose a total single-valued rollup $\pi_p:\mathcal A\to\mathcal E_p$ with explicit disputed/unassigned bins if necessary. For an extensive measure on the same complete atom basis, Proposition in Chapter~\ref{ch:migration} implies
+\[
+\sum_{e\in\mathcal E_p}\mu_p(e)
+=\sum_{a\in\mathcal A}\mu(a)
+=\sum_{e\in\mathcal E_q}\mu_q(e).
+\]
+With undisputed areas A=100, B=80 and disputed D=15, perspective A reports $(115,80)$, B reports $(100,95)$ and neutral reports $(100,80,15)$. All conserve 195; assigning D to both parents in one aggregation yields 210. Switching perspectives is an explicit comparison axis, not an instruction to combine them.
+
+\fig{perspectives}{A shared synthetic territorial partition admits different exclusive reporting perspectives while conserving the global extensive total. A multi-parent aggregation double-counts the disputed atom.}{perspectives}
+
+\contract{Pin the geopolitical perspective, boundary edition, validity, authority, support and allocation method for administrative attribution. Reject silently mixed perspectives and unsupported return to atomic values. Preserve legal and statistical distinctions without adjudicating sovereignty. See L01/L03/M05/K07 and T35/T36.}

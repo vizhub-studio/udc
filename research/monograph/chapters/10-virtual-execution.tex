@@ -1,0 +1,46 @@
+\chapter{Virtual execution, provenance and numerical reproducibility}
+\label{ch:virtual}
+\section{Scale without central ingestion}
+For $N$ grid cells, 50 float32 variables, 20 levels and 24 samples per day, a simplified uncompressed workload is
+\[
+B_{\rm day}=N(50)(20)(24)(4)\text{ bytes}.
+\]
+\begin{center}
+\begin{tabular}{lrrr}\toprule
+Illustrative grid & Cells & TB/day & TiB/day\\\midrule
+Quarter-degree example & 1,038,240 & .0997 & .0907\\
+HEALPix example & 50,331,648 & 4.8318 & 4.3945\\
+Fine global example & 805,306,368 & 77.3094 & 70.3125\\\bottomrule
+\end{tabular}
+\end{center}
+The fine-grid example implies 28.22 decimal PB/year (25.06 PiB/year, 365 days). Actual compression, sampling frequency, variable dimensionality, ensembles and grid conventions vary. These are workload illustrations, not operational DestinE volume measurements.
+
+ECMWF Polytope and GribJump support feature-oriented extraction from production-layout GRIB \citep{polytope}; indexed extraction reduces unnecessary reads but is not zero physical data movement. VirtualiZarr and related references expose archival byte ranges as virtual arrays; Zarr v3 sharding groups chunks; Icechunk versions array state; Iceberg v3 defines table snapshots and geospatial types \citep{virtualizarr,zarr,icechunk,iceberg}. A host adapter binds immutable asset, snapshot, schema, support, decoder and capability; the kernel does not materialize global arrays. Provider subsets must be complete for the requested semantics or explicitly partial. No automatic support based only on file extension or storage engine name.
+
+\section{R11: compact lineage}
+Why-provenance records witnesses, how-provenance derivations and where-provenance source locations. A derivation DAG plus retained immutable sources can reconstruct selected values without storing every witness cell. For 1 decimal PB/day of float32 input, there are $2.5\times10^{14}$ cells. Consider 64 bytes per cell, or 128 bytes per chunk/shard leaf record:
+\begin{center}
+\begin{tabular}{lrr}\toprule
+Granularity & Number/day (approx.) & Leaf metadata/day\\\midrule
+Cell & $2.5\times10^{14}$ & 16 PB\\
+16 MB chunk & $6.25\times10^7$ & 8 GB\\
+256-chunk (4.096 GB) shard & 244,141 & 31.25 MB\\\bottomrule
+\end{tabular}
+\end{center}
+The last number is a leaf-record estimate, not total metadata. A binary Merkle tree adds internal records, and retention, proof transmission, metadata indexes, replication and run records add further costs. The 31.25 MB corresponds to approximately $3.125\times10^{-6}$ percent of raw volume, but the full system cannot be assigned this ratio. An asset snapshot ID is not necessarily a digest, and a digest cannot reconstruct deleted bytes.
+
+\fig{merkle}{A compact derivation DAG references immutable asset snapshots and storage-unit commitments. A decoder and coordinate-to-shard index reconstruct selected values only while the required assets remain available.}{merkle}
+
+\section{Numerical determinism}
+IEEE 754 summation is not associative. With round-to-nearest ties-to-even float32 after every addition, the vector $(2^{24},1,-2^{24})$ yields
+\[
+\operatorname{fl}(\operatorname{fl}(2^{24}+1)-2^{24})=0,
+\qquad \operatorname{fl}(\operatorname{fl}(2^{24}-2^{24})+1)=1.
+\]
+The real sum is 1. Identical source bytes and code alone are insufficient under changing partition order.
+
+Propose two tiers. Scientific reproducibility requires immutable retained inputs, canonical semantic AST, mapping/schema revisions, workflow run and operation DAG, declared numerical tolerance, error evidence and relevant physical/semantic invariants. Strict bitwise reproducibility additionally pins or proves equivalent all relevant arithmetic, precision, exceptional-value handling, compiler/library and runtime, deterministic random streams, canonical encoding and result digest. Workflow Run RO-Crate is a run metadata interchange profile \citep{rocrate}; ReproBLAS and ExBLAS are candidate reproducible arithmetic primitives \citep{reproblas,exblas}. Reproducible summation alone does not guarantee identical transcendental operations, fused GPU kernels or stochastic distribution transforms.
+
+A test enumerates all six permutations of the vector and both binary groupings. A scientific fixture may permit declared absolute error 1; a strict exact-reference fixture must produce the same bytes for 1. The supplied distributed 100,000-cell experiment is not a replicated benchmark without its full inputs and schedules.
+
+\contract{ExternalAssetRef pins authorized asset, snapshot, schema, support and retention policy. ReproducibilityContract pins tier, canonical encoding, run, numerical profile, environment and applicable error/randomness evidence. Require bounded proof complexity and fail on missing assets or unsupported exactness. See J01--J05/M03 and T32.}

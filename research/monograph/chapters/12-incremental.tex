@@ -1,0 +1,31 @@
+\chapter{Signed changes and incremental analytical equivalence}
+\label{ch:incremental}
+\section{R12: change algebra}
+A Z-set is a finitely supported map from records to integer multiplicities. For a state $X$ and signed change $\delta X$, the new state is $X'=X+\delta X$. A replacement consists of a retraction of the old record and insertion of the new one, atomically. Negative multiplicity in a change is not negative physical population; validate final record multiplicities. Bind source, event ID, prior and resulting snapshot, semantic revision, sequence/frontier and complete record identity.
+
+Following DBSP \citep{dbsp2023}, for a stream with declared initial state, let delay be $z^{-1}$, integration $I(s)[t]=\sum_{i\le t}s[i]$, and differentiation $D(s)=s-z^{-1}s$. They are inverse given the boundary conditions. The incrementalization of a pointwise lifted query $Q$ is
+\[
+Q^\Delta=D\circ\uparrow Q\circ I,\quad
+(Q_1\circ Q_2)^\Delta=Q_1^\Delta\circ Q_2^\Delta.
+\]
+The equality follows by cancellation of $I\circ D$ in compatible stream contexts. It is a semantic construction, not a universal small-state complexity guarantee.
+
+\section{Operator classification}
+Memoryless linear maps (selection, bag projection, fixed scalar scaling, fixed crosswalk) distribute over changes; maintained aggregates still require per-group state. A lag-linear GWP* transformation needs retained history. Joins and changing crosswalks are bilinear and require indexed states and delta cross terms. Mean and ratio are nonlinear outputs maintained via additive numerator/denominator states. Distinct tracks multiplicity zero-crossings. Min/max, median and quantile require sufficient ordered state or recomputation on deletions. FiBA supports amortized logarithmic updates in distance from a window edge for associative window aggregation \citep{fiba}; it is not a universal exact quantile data structure. Global constrained optimization, variogram fitting and PDE assimilation need scoped recomputation unless a verified incremental algorithm exists.
+
+For a revised crosswalk and source,
+\begin{equation}
+\Delta y=W\Delta x+\Delta W x+\Delta W\Delta x.
+\label{eq:delta}
+\end{equation}
+This follows by expanding $(W+\Delta W)(x+\Delta x)-Wx$.
+\begin{example}
+$x=100$, $W=(.6,.4)^\top$; revised $x'=120$, $W'=(.5,.5)^\top$. The three contributions to the change are $(12,8)$, $(-10,10)$ and $(-2,2)$. The net change is $(0,20)$, producing $(60,60)$. Dropping the cross term yields $(62,58)$: total conservation alone does not prove incremental correctness.
+\end{example}
+
+\fig{revisions}{A revision changes the current view through signed deltas while retained old snapshots support as-of queries. Batch equivalence is evaluated at the same committed revision.}{revisions}
+
+\section{Asynchrony, retractions and retention}
+Differential Dataflow uses partially ordered timestamps for concurrent sources \citep{differential}. Pin a consistent snapshot cut and frontier rather than assuming a single global wall-clock ordering. Buffer, refuse or replay out-of-order changes according to declared policy. Validate retries, event ID conflicts, unknown predecessors, invalid retractions and schema changes. A watermark is not proof that no later correction can arrive. Old corrections may require a verified checkpoint and replay or explicit refusal.
+
+The acceptance criterion is parity with batch computation on the same retained revision, including support, values, value states, uncertainty, evidence and reproducibility tier. Exact algebra does not imply bitwise equivalence under floating-point changes. Streaming engines remain adapters, not dependencies of the library. See K04/K05 and T33.

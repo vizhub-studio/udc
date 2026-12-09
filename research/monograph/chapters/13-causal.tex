@@ -1,0 +1,43 @@
+\chapter{Counterfactual worldlines and causal identification}
+\label{ch:causal}
+\section{R13: potential outcomes}
+For a binary intervention $X$, define $Y_x$ as the potential event outcome under intervention $x$. A common threshold event is $Y_x=\mathbb{I}[Z_x>u]$ on a specified support, with latent variability $U$. Climate attribution can compare factual and counterfactual ensembles, but matching the event and experimental design is a prerequisite to a causal interpretation \citep{tian2000,hannart2016}.
+
+Define probability of necessity (PN), sufficiency (PS) and necessity-and-sufficiency (PNS):
+\begin{align}
+PN&=P(Y_0=0\mid X=1,Y=1),\\
+PS&=P(Y_1=1\mid X=0,Y=0),\\
+PNS&=P(Y_1=1,Y_0=0).
+\end{align}
+Under consistency $Y=Y_X$, partitioning the event $\{Y_1=1,Y_0=0\}$ by actual intervention yields
+\[
+PNS=P(X=1,Y=1)PN+P(X=0,Y=0)PS,
+\]
+where zero-probability conditioning events require explicit handling.
+
+\section{Identification and sharp bounds}
+Suppose exogeneity and consistency justify interventional marginal probabilities $p_1=P(Y_1=1)$ and $p_0=P(Y_0=1)$ and identify the needed conditional distributions. Let $q=P(Y_1=1,Y_0=1)$. The four joint probabilities are $q$, $p_1-q$, $p_0-q$, and $1-p_1-p_0+q$. Nonnegativity gives
+\[
+\max(0,p_1+p_0-1)\le q\le\min(p_1,p_0).
+\]
+Consequently with $L=\max(0,p_1-p_0)$, $U=\min(p_1,1-p_0)$,
+\[
+PNS\in[L,U],\qquad PN\in[L/p_1,U/p_1],\qquad
+PS\in[L/(1-p_0),U/(1-p_0)]
+\]
+for defined conditioning and positive denominators. Endpoints are attainable by joint Bernoulli tables satisfying the marginals; the intervals are identification bounds, not confidence intervals.
+
+Monotonicity $P(Y_1=0,Y_0=1)=0$ implies $p_1\ge p_0$ and $q=p_0$, giving
+\[
+PNS=p_1-p_0,\quad PN=1-\frac{p_0}{p_1},\quad
+PS=\frac{p_1-p_0}{1-p_0}.
+\]
+The fraction of attributable risk equals PN only under the appropriate identification assumptions. Without them it is a descriptive risk statistic. External manipulation in a simulator does not by itself justify every observational or model causal assumption.
+
+\begin{example}
+$p_1=.08$, $p_0=.02$: risk ratio 4, FAR .75. With monotonicity, $PN=.75$, $PNS=.06$, $PS=.06/.98$. Without monotonicity but retaining exogeneity, $PN\in[.75,1]$, $PNS\in[.06,.08]$, $PS\in[.06/.98,.08/.98]$. Extremal joint masses in order $(1,0),(1,1),(0,1),(0,0)$ are $(.06,.02,0,.92)$ and $(.08,0,.02,.90)$.
+\end{example}
+\fig{causal}{Marginal event probabilities do not determine the overlap of potential outcomes. Monotonicity identifies a particular overlap; without it the compatible joint distributions yield bounds.}{causal}
+
+\section{Storylines and explicit contrasts}
+A storyline conditions both worlds on a physically specified state $C=c$, such as circulation, and evaluates a conditional impact without inventing a probability for that state \citep{shepherd2018}. Conditioning can alter identifiability. Separate descriptive comparisons, unconditional probabilistic attribution and storyline-conditioned analysis. Pin event threshold, support, experiment, model selection, forcing, pairing or justified marginal design, conditioning, estimator and assumptions. Sampling uncertainty in estimated marginals is separate from identification width. Refuse incompatible thresholds, unsupported causal assumptions, invalid probabilities, contradicted monotonicity or undefined denominators. See K03/M04 and T34.

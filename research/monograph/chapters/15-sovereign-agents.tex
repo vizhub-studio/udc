@@ -1,0 +1,30 @@
+\chapter{Sovereign execution and scientific agents}
+\label{ch:sovereignty}
+\section{Data sovereignty and evidence}
+Institutions may be unwilling or unable to centralize clinical, utility, commercial or restricted statistical data. Gaia-X and data-space concepts provide precedents for governed exchange \citep{gaiax}. A portable UDC planner can exchange schemas, authorized plans and aggregate evidence, while custodians retain credentials, local data, compute, disclosure policy and privacy accounting. For example, a public heatwave field may be transferred to an approved health enclave; authorized local aggregation produces permitted counts and uncertainty. Neither federation nor a semantic proof grants legal access.
+
+A custodian must validate subject, purpose, residency, permitted operations, resource bounds, fresh authorization and disclosure. Mechanism-specific privacy ledger operations must be atomic with respect to release; retries and errors must not permit repeated unauthorized disclosure. Repeated probes, diagnostic counts, cached metadata and evidence references may themselves reveal restricted information. Redact inaccessible lineage and explicitly qualify reproducibility.
+
+\section{R16: verification profiles}
+A signed provider claim establishes issuer and integrity under a trust policy, not computational correctness. ODRL expresses usage policy and OpenID4VP DCQL describes credential requests \citep{odrl,openid4vp}; no universal deterministic compilation from legal/usage policies to credential queries is assumed.
+
+Hardware attestation (e.g., SEV-SNP or TDX) can establish a measured workload and platform trust context \citep{sev,tdx}. Bind nonce, trusted computing base, workload measurement, approved input commitments, exact query AST and result digest at application level. A quote alone cannot show that the approved plan operated on the intended data, nor rule out every side channel. Zero-knowledge query proofs such as ZKSQL and related methods verify a specified relation over committed inputs \citep{zksql}; supported operators, encoding, proof statement, verifier key and soundness assumptions matter. A proof of a computation with privately chosen randomness does not establish honest DP sampling; a protocol must prevent cherry-picking and protect noise secrecy. For mutually distrustful custodians, maliciously secure MPC such as Senate provides a precedent for collaborative SQL \citep{senate}; corruption threshold, leakage and output policy remain explicit.
+
+\fig{sovereign}{Composable evidence profiles: the host binds authorization, selected verification methods and a fresh disclosure decision before returning a redacted result manifest.}{sovereign}
+
+\section{One proof manifest}
+A proposed SemanticProofManifest records intent, plan, result and source commitments; semantic/operation revisions; assumptions; obligations; support, migration, uncertainty, causal and privacy evidence; reproducibility contract; verification policy and results; warnings and optional signature. Canonical encoding, scope, algorithm, issuer, nonce and expiry bind evidence to its context. Verification independently checks the required evidence and host authorization at execution and release; an emitted manifest is not proof by itself.
+
+\section{R17: agentic scientific correctness}
+An agent can execute syntactically valid code and still produce scientifically wrong results. ScienceAgentBench and DiscoveryBench distinguish execution and scientific task outcomes \citep{scienceagent,discoverybench}. AWARE and ESM-Bench provide recent research leads for Earth-science metadata and physics-aware evaluations \citep{aware,esmbench}; their preprint status and scope must remain explicit. No supplied model-specific percentages are treated as verified UDC results.
+
+Proposed agent operations discover compatible measurements, check commensurability, request explicit ambiguity decisions, propose mappings with evidence but without approval, and inspect validated manifests. Evaluation must reward justified refusal rather than mere completion. Four pillars are:
+\begin{enumerate}
+\item Correct refusal and ambiguity calibration over answerable, invalid and underspecified questions. True refusal rate is correct refusals divided by invalid intents; refusal precision divides by all refusals. Track ambiguity precision and recall with denominator counts and undefined cases.
+\item Metamorphic testing \citep{metamorphic}: under stated assumptions, support refinement, unit/CRS transformation, perspective change, replay and reproducible reductions preserve the corresponding invariant. A metamorphic relation is conditional, not universal.
+\item Process and proof auditing: independently check fanout, covariance, causal identification, privacy utility, revision pins, authorization and evidence validity, rather than judging plausible prose.
+\item Contamination resistance: held-out source vintages and code commits, seeded procedural cubes with randomized identifiers, weights and hierarchies, versioned hidden oracle and no implicit metadata instruction approval.
+\end{enumerate}
+A synthetic seed fixture has t0 stocks 100,80,15 on A,B,D and t1 stocks 101,82,15; the oracle accepts t0 total 195 and t1 198, refuses summing stocks across dates, accepts rate $2/110$ with compatible support, requests a perspective for disputed administrative totals and rejects double count 210. Generate new fixtures with a specified PRNG, seed and revision. Evaluate valid execution, scientific success, refusal, ambiguity and manifest validity separately.
+
+\contract{UDC supplies typed obligations, refusal and scoped evidence contracts; credentials, privacy ledger, verifiers, cryptographic protocols and AI execution remain external. No compliance or performance claims are established. See L02--L06/M06--M07 and T37--T38.}

@@ -1,0 +1,34 @@
+\chapter{Conformance, roadmap and research limits}
+\label{ch:roadmap}
+\section{Adversarial conformance}
+A test suite should encode both successful operations and their invalid analogues. Each fixture pins source, semantic revisions, support, expected values, states, uncertainty, diagnostics and evidence. Prefer deterministic synthetic examples over live API calls; licensed public extracts can be pinned for adapter tests. A provider must return equivalent grain, keys, coverage, ordered results, states and evidence, not only a numerically similar scalar.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Case & Valid operation & Rejection condition\\\midrule
+Carbon stocktake & Explicit managed-land reconciliation & Incompatible accounting boundaries\\
+Methane policy & Lagged GWP* transform & Missing lag or static substitution\\
+Flood exposure & Conservative transfer, covariance, privacy evidence & Unjustified areal weighting or clipped-count accuracy\\
+Live forecast & Sensor/QC lineage and correction & Observing regime silently ignored\\
+ERA5T/ERA5 & Signed replay, retained as-of state & Missing historical bytes\\
+CMIP seam & Explicit distinct worldlines & Implicit scenario splice\\
+Attribution & Identified contrast or bounds & Pooling distinct worlds\\
+Routing & Trajectory-aware field sampling & Static rasterization without identity\\
+Territorial GDP & Exclusive pinned perspective & Multi-parent double count\\
+Historical climate & Time-valid attestations & Modern boundary assumed\\\bottomrule
+\end{tabularx}
+\end{center}
+The canonical matrix in Appendix~\ref{app:tests} retains all T01--T38. T29--T38 add exact formal fixtures for R08--R17. For integration tests, mock attestation only tests bindings; profile-specific verification requires a real verifier. External data, scientific benchmark reproduction and provider performance require separate tests.
+
+\section{Dependency-aware roadmap}
+Workstreams A--E establish semantic identity, values, algebra, mapping, temporal and safe planning foundations. F--H cover interchange profiles, spatial arrays and agentic access. I--L extend support algebra, virtual execution, epistemic revisions and sovereign federation. M adds algebraically enriched migration, structured uncertainty, numerical reproducibility, causal bounds, privacy utility, verification profiles and agent evaluation. The roadmap is not a strict waterfall: prerequisites are per scope. The 68 candidates and 154 directed dependencies are proposals, not scheduled delivery or implemented functionality.
+
+\fig{roadmap}{The workstreams are thematic groupings, not strict phase barriers. The stable, scope-level prerequisite table is authoritative.}{roadmap}
+
+Appendix~\ref{app:roadmap} records the canonical rows and exact prerequisites. The research register in Appendix~\ref{app:research} preserves unresolved questions and suggested experiments.
+
+\section{Irreducible limits}
+The architecture cannot establish truth from metadata alone, eliminate scientific model error, identify an unidentifiable causal effect, reconstruct deleted observations, convert a political dispute into a unique factual partition, or derive valid uncertainty from an unspecified estimator. It cannot replace review of assumptions, data governance or measurement methodology. Formal guarantees are conditional on compatible definitions, evidence and execution contracts. Even exact mass conservation can conceal a wrong allocation. A reproducible erroneous result remains erroneous.
+
+The proposed contribution is a semantic correctness layer: make permissible transformations inspectable, evidence-bearing and falsifiable while leaving scientific judgment and specialized physical computation in the appropriate domains. The portable UDC core should remain small and conservative. The long-term planetary twin is a virtual fabric of independent physical and socioeconomic observations, not a monolithic database or an omniscient model. 
