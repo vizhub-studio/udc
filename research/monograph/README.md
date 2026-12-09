@@ -12,7 +12,16 @@ make
 make clean
 ```
 
-For Debian/Ubuntu a typical package set is `make inkscape latexmk texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended`. No network access is required after installation. The Makefile exports the editable, self-contained SVGs to vector PDF using Inkscape and then invokes latexmk. TeX shell escape is not required. Open the SVG files directly in a browser or vector editor; all figures are original schematic diagrams, not maps or empirical plots. Generated PDFs and auxiliary files are ignored.
+For Debian/Ubuntu a typical package set is `make inkscape latexmk lmodern texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended`. No network access is required after installation.
+
+Alternatively, build in the pinned container image (no host toolchain required):
+
+```sh
+cd research/monograph
+docker build -t udc-latex .
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+  -v "$PWD":/work -w /work udc-latex sh -c 'make clean && make check'
+``` The Makefile exports the editable, self-contained SVGs to vector PDF using Inkscape and then invokes latexmk. TeX shell escape is not required. Open the SVG files directly in a browser or vector editor; all figures are original schematic diagrams, not maps or empirical plots. Generated PDFs and auxiliary files are ignored.
 
 ## Reading and editing
 
@@ -27,4 +36,4 @@ The canonical [research index](../../docs/research/README.md), [planning index](
 
 ## Build validation
 
-Run `make check` for a clean compilation with latexmk and a check for unresolved references/citations. No generated binary is committed. Review page layout and SVG rendering after compilation before distribution.
+Run `make check` for a clean compilation with latexmk and a check for unresolved references/citations. The compiled artifact is committed as `udc-monograph.pdf`; refresh it with `make publish` after content changes. Review page layout and SVG rendering after compilation before distribution.

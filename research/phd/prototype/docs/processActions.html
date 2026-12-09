@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+  <title>processActions.js</title>
+  <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, target-densitydpi=160dpi, initial-scale=1.0; maximum-scale=1.0; user-scalable=0;">
+  <link rel="stylesheet" media="all" href="docco.css" />
+</head>
+<body>
+  <div id="container">
+    <div id="background"></div>
+    
+      <ul id="jump_to">
+        <li>
+          <a class="large" href="javascript:void(0);">Jump To &hellip;</a>
+          <a class="small" href="javascript:void(0);">+</a>
+          <div id="jump_wrapper">
+          <div id="jump_page">
+            
+              
+              <a class="source" href="computeLayout.html">
+                computeLayout.js
+              </a>
+            
+              
+              <a class="source" href="configDiff.html">
+                configDiff.js
+              </a>
+            
+              
+              <a class="source" href="dashboardMirror.html">
+                dashboardMirror.js
+              </a>
+            
+              
+              <a class="source" href="dashboardScaffold.html">
+                dashboardScaffold.js
+              </a>
+            
+              
+              <a class="source" href="data.html">
+                data.js
+              </a>
+            
+              
+              <a class="source" href="dummyVis.html">
+                dummyVis.js
+              </a>
+            
+              
+              <a class="source" href="layout.html">
+                layout.js
+              </a>
+            
+              
+              <a class="source" href="links.html">
+                links.js
+              </a>
+            
+              
+              <a class="source" href="main.html">
+                main.js
+              </a>
+            
+              
+              <a class="source" href="map.html">
+                map.js
+              </a>
+            
+              
+              <a class="source" href="processActions.html">
+                processActions.js
+              </a>
+            
+              
+              <a class="source" href="query.html">
+                query.js
+              </a>
+            
+              
+              <a class="source" href="timeline.html">
+                timeline.js
+              </a>
+            
+              
+              <a class="source" href="udc.html">
+                udc.js
+              </a>
+            
+              
+              <a class="source" href="wire.html">
+                wire.js
+              </a>
+            
+          </div>
+        </li>
+      </ul>
+    
+    <ul class="sections">
+        
+          <li id="title">
+              <div class="annotation">
+                  <h1>processActions.js</h1>
+              </div>
+          </li>
+        
+        
+        
+        <li id="section-1">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-1">&#182;</a>
+              </div>
+              <p>This module helps processes configuration change actions.</p>
+<p>Curran Kelleher 3/30/2014</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>define([<span class="hljs-string">'dashboardMirror'</span>], <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-params">(DashboardMirror)</span> {</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-2">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-2">&#182;</a>
+              </div>
+              <p>Creates a stateful function for processing actions.
+Usage: <code>var processActions = ProcessActions(); processActions(actions);</code></p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>  <span class="hljs-keyword">return</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">ProcessActions</span><span class="hljs-params">()</span>{</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-3">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-3">&#182;</a>
+              </div>
+              <p>Components that have been created by input actions
+but have not yet had their <code>module</code> property set.</p>
+<ul>
+<li>Keys are aliases</li>
+<li>Values are options objects</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">var</span> createdAliases = {},</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-4">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-4">&#182;</a>
+              </div>
+              <p>The stateful mirror of the dashboard model</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>        mirror = DashboardMirror();</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-5">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-5">&#182;</a>
+              </div>
+              <p><code>processActions(actions)</code> takes as input an array of
+configuration change actions and yields as output a
+<code>change</code> object with the following properties:</p>
+<ul>
+<li><code>deletedComponents</code> an array of deleted aliases</li>
+<li><code>createdComponents</code> an array of objects with properties:<ul>
+<li><code>alias</code> the alias of the created component</li>
+<li><code>module</code> the module property of the created component</li>
+</ul>
+</li>
+<li><code>updatedComponents</code> an array of objects with properties:<ul>
+<li><code>alias</code> the alias of the updated component</li>
+<li><code>options</code> an options object containing the 
+properties that have changed and their new values</li>
+</ul>
+</li>
+<li>Any <code>create</code> input action (and subsequent <code>set</code> actions) 
+will not propagate to the output <code>change</code> object 
+until the <code>module</code> property has been set on the component.</li>
+<li>Any <code>set</code> input action that changes the <code>module</code> property
+is transformed into a <code>change</code> object that:<ol>
+<li>deletes the existing component</li>
+<li>creates a new component with the same alias as</li>
+<li>sets the <code>module</code> property to the new module value</li>
+<li>sets the properties from the existing component</li>
+</ol>
+</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">return</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">processActions</span><span class="hljs-params">(actions)</span>{</span>
+      <span class="hljs-keyword">var</span> change = { createdComponents: [], updatedComponents: [], deletedComponents: [] },
+          methods = {
+            <span class="hljs-string">'create'</span>: <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-params">(alias)</span> {</span> createdAliases[alias] = {}; },
+            <span class="hljs-string">'delete'</span>: <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-params">(alias)</span> {</span> change.deletedComponents.push(alias); },
+            <span class="hljs-string">'set'</span>: <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-params">(alias, property, value)</span> {</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-6">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-6">&#182;</a>
+              </div>
+              <p>Error when a property is set on a component that doesn’t exist.
+A component “exists” when</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>              <span class="hljs-keyword">var</span> componentExists = (</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-7">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-7">&#182;</a>
+              </div>
+              <p>it has been set up completely, or</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>                mirror.get(alias) ||</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-8">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-8">&#182;</a>
+              </div>
+              <p>its creation is pending, awaiting the module property, or</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>                createdAliases[alias] ||</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-9">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-9">&#182;</a>
+              </div>
+              <p>it was created in the current action sequence.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>                _.findWhere(change.createdComponents, { alias: alias })
+              );
+              <span class="hljs-keyword">if</span>(!componentExists){
+                <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-built_in">Error</span>([ <span class="hljs-string">"Attempted to set property '"</span>, property,<span class="hljs-string">" = "</span>, value,
+                  <span class="hljs-string">"' on a component with alias '"</span>, alias, <span class="hljs-string">"' that hasn't been created yet."</span>
+                ].join(<span class="hljs-string">''</span>));
+              }
+              <span class="hljs-keyword">if</span>(property == <span class="hljs-string">'module'</span>) {</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-10">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-10">&#182;</a>
+              </div>
+              <p>If the module is being set on a newly created component,</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>                <span class="hljs-keyword">if</span>(createdAliases[alias]) {</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-11">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-11">&#182;</a>
+              </div>
+              <p>transfer properties set before the module property</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>                  getUpdatedComponent(alias).options = createdAliases[alias];
+                  <span class="hljs-keyword">delete</span> createdAliases[alias];</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-12">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-12">&#182;</a>
+              </div>
+              <p>If the module property changes from one value to another,</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>                } <span class="hljs-keyword">else</span> {</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-13">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-13">&#182;</a>
+              </div>
+              <p>delete the existing component, then</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>                  change.deletedComponents.push(alias);</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-14">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-14">&#182;</a>
+              </div>
+              <p>set values from existing component.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>                  getUpdatedComponent(alias).options = mirror.get(alias);
+                }</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-15">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-15">&#182;</a>
+              </div>
+              <p>create or recreate the component</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>                change.createdComponents.push({ alias: alias, module: value });
+              } <span class="hljs-keyword">else</span> {</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-16">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-16">&#182;</a>
+              </div>
+              <p>Queue property changes that are set before the module</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>                <span class="hljs-keyword">if</span>(createdAliases[alias]){
+                  createdAliases[alias][property] = value;
+                } <span class="hljs-keyword">else</span> {
+                  getUpdatedComponent(alias).options[property] = value;
+                }
+              }
+            }
+          };
+      <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">getUpdatedComponent</span><span class="hljs-params">(alias)</span>{</span>
+        <span class="hljs-keyword">var</span> updatedComponent = _.findWhere(change.updatedComponents, { alias: alias });
+        <span class="hljs-keyword">if</span>(!updatedComponent) {
+          updatedComponent = { alias: alias, options: {} };
+          change.updatedComponents.push(updatedComponent);
+        }
+        <span class="hljs-keyword">return</span> updatedComponent;
+      }
+      actions.forEach(<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-params">(a)</span> {</span> methods[a.method](a.alias, a.property, a.value); });
+      mirror.update(change);
+      <span class="hljs-keyword">return</span> change;
+    }
+  }
+});</pre></div></div>
+            
+        </li>
+        
+    </ul>
+  </div>
+</body>
+</html>
