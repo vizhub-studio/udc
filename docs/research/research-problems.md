@@ -11,7 +11,6 @@ Status: open questions; these are research hypotheses, not claims of solved prob
 | R05 | Context-dependent currency, price-basis and purchasing-power conversions | Represent conversion factors as revision-pinned datasets with time and geography support; reject circular or missing factors |
 | R06 | Source conflict and preference governance | Compare competing facets with explicit user policies; preserve alternatives and explain choices without opaque ranking |
 | R07 | Machine-readable analytical proof obligations | Construct independently checkable plan guarantees; test whether agents can distinguish valid operations, assumptions and refusals |
-
 | R08 | Support algebra across spatial and temporal domains | Characterize additive measures, integrals and support-specific reductions. |
 | R09 | Numerical guarantees from categorical migration | Separate path consistency from multiplicity and measure preservation. |
 | R10 | Scalable stochastic crosswalk covariance | Compare sparse/structured covariance to exact small fixtures. |

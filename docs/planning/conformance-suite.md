@@ -24,7 +24,6 @@ Each new capability requires positive, refusal, ambiguity and provenance asserti
 | T16 | Microdata | Authorized aggregates or controlled statistical service | Expose unrestricted individual data |
 | T17 | Conflicting providers (Data Commons facets) | Expose alternatives or explicit policy | Silently pick/deduplicate |
 | T18 | Ordinal survey response | Ordered categories; supported median/mode | Sum category codes |
-
 | T19 | Global carbon stocktake | Versioned managed-land reconciliation with raw facets | Implicit accounting equivalence |
 | T20 | Methane warming policy | Pinned stateful formula and lag history | Static metric substitution or missing lag |
 | T21 | Live flood exposure | Conservation, covariance and privacy warning | Naive allocation or unqualified bias |

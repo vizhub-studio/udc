@@ -70,7 +70,6 @@ The diagram is thematic, not a strict phase barrier: individual dependencies bel
 | H02 | P2 | Agent-facing query explanation | H01, E04 | Expose guarantees, ambiguities, choices and refusals. |
 | H03 | P2 | Evidence-backed mapping proposals | H01, C02 | Proposals cannot auto-approve; evidence and revision review. |
 | H04 | P2 | Reproducible query manifests | H02, D05 | Pin source, policy, revision and execution evidence; protect unauthorized metadata. |
-
 | I01 | P2 | Spatial concepts and support ontology | A01, A02, A06 | Represent selected spatial concepts and support roles; refuse incompatible frames. |
 | I02 | P2 | Extensive/intensive support algebra | I01, B01, D04 | Conserve compatible totals; weighted intensive reductions; reject overlap and false additivity. |
 | I03 | P2 | Spatial reference frames, meshes and DGGS | I01, G01, G03 | Pin CRS/vertical/frame and grid edition; distinguish H3 logical and geometric nesting. |
