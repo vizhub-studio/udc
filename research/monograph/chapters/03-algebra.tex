@@ -1,0 +1,27 @@
+\chapter{Aggregation, quantities and safe cross-grain integration}
+\label{ch:algebra}
+\section{Summarizability}
+The OLAP literature distinguishes disjointness, completeness and compatibility of measure and aggregation operator \citep{lenz1997,pedersen1999,hurtado2005}. A hierarchy can be ragged, non-strict or historically revised without being inherently invalid, but a numeric reduction must establish that each contributing fact is counted the intended number of times. Summing both parent and child entries violates this condition.
+
+\begin{definition}[Additive reduction]
+For compatible facts with disjoint supports, a reduction is additive when the aggregate value equals the sum of the component values, in the specified quantity, unit, population universe and accounting scope.
+\end{definition}
+
+Stocks are generally additive across disjoint spatial populations and non-additive across observation instants. Flows measured over disjoint intervals may be added. An annual coordinate is not necessarily the observation interval. A rate is a function of numerator and denominator, not generally an average of observed rates:
+\[
+r=\frac{\sum_i n_i}{\sum_i d_i}, \qquad \sum_i d_i>0.
+\]
+For one event per 100 and one per 10, the correct pooled rate is $2/110 \simeq 1.818\%$, whereas an unweighted mean gives $5.5\%$. Pooling requires matching universe and support.
+
+\section{Sufficient state and operator algebra}
+An aggregate can be represented by state $S$, associative merge $\oplus$ and finalizer $h$. A sum has state the sum; a mean has $(s,n)$, merged component-wise and finalized by $s/n$; a weighted mean has $(\sum_i w_i x_i,\sum_i w_i)$. A ratio of sums retains two compatible totals. A median cannot in general be recovered from subgroup medians and their counts. Quantile sketches are approximate unless an exact state and algorithm are specified. Missingness, empty groups, signed changes and zero-denominator policies are part of the contract. The current accumulators motivate but do not implement every such state.
+
+\section{Grain and fanout}
+Suppose a fact relation $F$ has key $G$ and a dimension relation $D$ has at most one matching record per join key. A many-to-one enrichment preserves fact multiplicity; if $D$ contains duplicate or overlapping memberships, the join may multiply facts. For a country GDP value 100 and two aliases, naïve join and sum returns 200. A verified functional dependency, appropriate deduplication by fact identity, or a justified allocation bridge prevents this error. Broadcasting a total into age groups must mark it non-additive at the expanded grain.
+
+\fig{fanout}{An exact one-to-many label join can still duplicate a fact. Valid alternatives require unique enrichment, aggregation before joining or a justified allocation bridge.}{fanout}
+
+\section{Units and contextual quantities}
+Physical dimension, quantity kind, unit and scale are separate. QUDT and UCUM supply candidate quantity/unit vocabularies \citep{qudt,ucum}. Affine conversion $y=ax+b$ is not a scalar multiplication; weighted means transform coherently if weights and offsets are compatible, but summing affine values can be meaningless. Currency, constant-price GDP and PPP depend on factors indexed by place, period, base and method. Conversion factors are observations in their own right and should be pinned as source datasets, with uncertainty and circular-dependency checks.
+
+\contract{An axis-specific algebra records compatible operation, units, sufficient state, reference/weight measure, completeness and multiplicity proof, missingness and denominator policy. A request that exceeds that algebra is refused or returned as explicitly non-comparable.}

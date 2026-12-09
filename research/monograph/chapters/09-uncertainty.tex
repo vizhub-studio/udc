@@ -1,0 +1,51 @@
+\chapter{Covariance-aware spatial and statistical integration}
+\label{ch:uncertainty}
+\section{Fixed allocation and total variance}
+Let $x\in\R^N$ be a random vector of compatible extensive quantities and $W\in\R^{M\times N}$ a deterministic crosswalk. Then $y=Wx$. For a complete conservative crosswalk with nonnegative entries and $\one_M^\top W=\one_N^\top$,
+\begin{align}
+\E[y]&=W\E[x],\\
+\Cov(y)&=W\Sigma_x W^\top,\\
+\Var(\one_M^\top y)&=\one_N^\top\Sigma_x\one_N.
+\end{align}
+The last equality holds because $\one_M^\top y=\one_N^\top x$. Positive or negative off-diagonal terms cannot be dropped when subsequently aggregating. Covariance matrices must be symmetric positive semidefinite within declared numerical tolerance and indexed by compatible coordinate order and units.
+
+\begin{example}
+With $x=(100,200)^\top$, $W=\left(\begin{smallmatrix}.6&.25\\.4&.75\end{smallmatrix}\right)$ and $\Sigma_x=\left(\begin{smallmatrix}100&30\\30&400\end{smallmatrix}\right)$, the target is $(110,190)^\top$ and
+\[
+\Sigma_y=\begin{pmatrix}70&115.5\\115.5&259\end{pmatrix}.
+\]
+The aggregate variance is $560$, not $329$ (the sum of the diagonal).
+\end{example}
+
+\section{R10: stochastic allocation}
+If $W$ is random, total covariance gives the general identity
+\begin{equation}
+\Cov(Wx)=\E_W[W\Cov(x\mid W)W^\top]
++\Cov_W(W\E[x\mid W]).
+\label{eq:totalcov}
+\end{equation}
+Under independence of $W$ and $x$, write $W=W_0+E$, where $W_0=\E W$, the perturbations have zero mean, and distinct columns $E_{\cdot j}$ are uncorrelated with covariance $\Omega_j$. Expansion yields
+\[
+\Cov(Wx)=W_0\Sigma_xW_0^\top+
+\sum_{j=1}^N(\Sigma_{x,jj}+m_j^2)\Omega_j,
+\qquad m=\E[x].
+\]
+The terms involving distinct columns vanish by the cross-column assumption; terms linear in $E$ vanish by zero mean. Normalization almost surely implies $\one^\top E=0$ and $\Omega_j\one=0$. Total variance conservation holds even under dependence between $W$ and $x$ when the allocation is conservative almost surely, but the simplified covariance expression does not.
+
+\begin{example}[Enumerated stochastic crosswalk]
+Let $x$ be 95 or 105 equiprobably, and independently let $p$ be .4 or .6 equiprobably. Define $y=(px,(1-p)x)$. The four equiprobable outcomes are $(38,57),(57,38),(42,63),(63,42)$. Their mean is $(50,50)$, and population covariance (divide by four) is
+\[
+\begin{pmatrix}106.5&-94\\-94&106.5\end{pmatrix}.
+\]
+The total variance is $106.5+106.5-188=25$. A diagonal-only calculation gives 213 and is wrong. For fixed $p=.5$, all covariance entries equal 6.25. Allocation uncertainty can therefore induce negative transfer covariance even when source uncertainty is positive.
+\end{example}
+\fig{covariance}{The enumerated two-target stochastic allocation fixture. Each draw preserves the source total, while competing allocations produce negative target covariance.}{covariance}
+
+\section{Scaling uncertainty representations}
+For $N=10^7$ source units, $M=10^6$ targets and $4\times10^7$ nonzeros in $W$, float64 dense source covariance storage is $8N^2=800$ decimal TB, and dense target storage is 8 TB. A 100-member float32 ensemble for source and target costs $4(N+M)100=4.4$ decimal GB, excluding weights, indices and workspace. Sparse matrix--factor multiplication requires approximately $2\,\mathrm{nnz}(W)100=8\times10^9$ floating-point operations. These are modeled costs of different representations, not a measured speedup or assertion of real-time throughput.
+
+For centered ensemble anomalies $A_x$, an ordinary sample covariance is $A_xA_x^\top/(m-1)$. A fixed $W$ maps factors to $WA_x$. Jointly random allocations require paired draws $(W^{(k)},x^{(k)})$ or an explicit conditional model. Survey replicate weights require design-specific scaling, not an automatic ensemble formula.
+
+SPDE--GMRF methods and Vecchia approximations motivate sparse precision representations \citep{lindgren2011,vecchia2021}. Basis models support change of support in survey data \citep{bradley2016}. If $Q$ is a valid precision operator, target covariance is $WQ^{-1}W^\top$. Solves and randomized probes can approximate marginal variances without a dense inverse \citep{bekas2007}. For $p$ probes and a sparse triangular factor $U$, include $O(p(\mathrm{nnz}(U)+\mathrm{nnz}(W)))$ solve/multiplication cost, setup and factorization; fill-in is model- and ordering-dependent. Diagonal probes cannot justify arbitrary cross-target contrasts.
+
+\contract{Pin uncertainty representation, model revision, ordering, units, support, dependence and approximation tolerance; expose unsupported requested outputs. Preserve covariance for downstream reductions. External providers own numerical algorithms; UDC validates capability, bounds and evidence. The supplied four-tract simulation lacks complete inputs and is not a reproducible acceptance gate. See R03/R10, D06/I07/M02 and T21/T31.}

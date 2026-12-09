@@ -1,0 +1,35 @@
+\chapter{Spatiotemporal support and measurement algebra}
+\label{ch:support}
+\section{Spatial concepts and reference frames}
+Following core spatial concepts and attribute--geometry relationships \citep{kuhn2012,pebesma}, represent location/reference frame, field, object, event and network as useful, nonexclusive concepts. Locations include CRS, datum, grid/mesh and vertical reference. Fields are functions or categorical assignments over a domain; objects retain identity across changing extent; events have support, lifecycle and duration; networks connect role-indexed entities. The list is a selected subset, not a claim of an exhaustive ontology.
+
+An Eulerian field samples fixed coordinates; a Lagrangian trajectory describes a moving entity. A vessel route $\gamma(t)$ through wave-height field $f(s,t)$ yields a sampled value $f(\gamma(t),t)$, with spatial/temporal interpolation and reference systems pinned. A duration-weighted route average is
+\[
+\bar f_\gamma=\frac{\int_{t_0}^{t_1} f(\gamma(t),t)\,dt}{t_1-t_0}.
+\]
+Point samples are not automatically interval averages. A moving ship is not multiple ships because it crosses a zone more than once. OGC Moving Features and OMS offer candidate profiles \citep{moving,oms}; physical interpolation belongs in adapters.
+
+\section{R08: measure-theoretic formulation}
+Let $(D,\mathcal B)$ be a measurable domain and $\nu$ a declared positive reference measure, such as geodesic area, volume, time or exposure. An extensive quantity $\mu$ is additive over compatible disjoint supports. For sigma-finite positive measures (or suitable signed-measure conditions), absolute continuity $\mu\ll\nu$ permits the Radon--Nikodym representation:
+\begin{align}
+\mu(S_1\sqcup S_2)&=\mu(S_1)+\mu(S_2),\\
+f&=\frac{d\mu}{d\nu}, & \mu(S)&=\int_S f\,d\nu,\\
+\bar f_\nu(S)&=\frac{\int_S f\,d\nu}{\nu(S)}, & 0&<\nu(S)<\infty.
+\end{align}
+The reference measure is a scientific choice; not all intensive quantities are densities of a conserved physical quantity. An instantaneous stock is extensive over disjoint populations, not over repeated times. A point mass is not absolutely continuous relative to ordinary area. Land-use class and identity are not numeric integrals.
+
+Attribute--geometry relationships distinguish a constant attribute (homogeneous throughout a geometry, point-support semantics), an aggregate block statistic and whole-object identity. The label of a whole object can be copied as an attribute to a subgeometry without conferring its identity. CF cell methods and measures encode axis-specific statistics and weights \citep{cf}; they do not establish homogeneity.
+
+\fig{support}{Homogeneous subdivision conserves extensive totals while preserving constant intensive field values; the assumption of homogeneity is separate from additivity.}{support}
+
+\section{Change of support}
+For source supports $S_i$ and target supports $T_j$, define a nonnegative allocation matrix $W$ and $\widehat{\mu}(T_j)=\sum_i W_{ji}\mu(S_i)$. For a complete target partition, $\one^\top W=\one^\top$. Uniform areal allocation assumes homogeneous density on the source; dasymetric weighting uses ancillary masks; pycnophylactic interpolation imposes smoothing while conserving mass. Partial coverage requires explicit residuals. Overlapping outputs cannot be aggregated as a partition.
+
+An intensive projection integrates the modeled field against a justified reference measure and divides by compatible exposure. Block kriging predicts a block mean given a covariance/variogram model and stationarity assumptions; it may smooth extremes and is not automatically a conservative count allocation. Record method, input support, reference measure, coverage, model, uncertainty and error tolerances.
+
+\begin{example}
+A total 100 over four homogeneous equal subcells allocates 25 to each. A homogeneous temperature of $20\,^{\circ}\mathrm C$ remains 20 in each. With subareas 1 and 3 and means 10 and 30, the area-weighted mean is $(1\cdot10+3\cdot30)/4=25$, not 20.
+\end{example}
+
+\section{DGGS and boundaries}
+HEALPix offers equal-area tessellation; H3 offers hierarchical indexing but not exact geometric nesting of all children within parents \citep{h3}. A logical parent edge is not a certified physical partition. Administrative areas rarely align with grid cells. Explicit intersection or approved allocation and CRS/vertical reference metadata remain required. R08 leaves mixed-dimensional support, model selection and approximation bounds open.

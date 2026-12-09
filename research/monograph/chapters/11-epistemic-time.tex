@@ -1,0 +1,21 @@
+\chapter{Epistemic coordinates: live, historical and hypothetical worlds}
+\label{ch:epistemic}
+\section{Four distinct coordinates}
+A single timestamp cannot distinguish a physical observation from a forecast, a later correction or a counterfactual scenario. Define a proposed coordinate
+\[
+c=(\boldsymbol{s},t_v,t_i,t_r,\omega,\boldsymbol{a}),
+\]
+where $\boldsymbol{s}$ is spatial/support identity, $t_v$ valid or phenomenon time, $t_i$ initialization time (when applicable), $t_r$ vintage/transaction context, $\omega$ worldline identity and $\boldsymbol{a}$ other dimensions. Retrieval time, release date and transaction validity need not coincide. Forecast lead time derives from initialization and valid time under a declared calendar. A nonforecast observation has no invented initialization. Gregorian, fiscal and climate calendars are not interchangeable.
+
+\fig{epistemic}{Four distinct epistemic coordinates prevent accidental alignment of a forecast, a finalized reanalysis and counterfactual scenario simply because their valid times coincide.}{epistemic}
+
+\section{Reanalysis and observing systems}
+Provisional ERA5T and finalized ERA5 are different vintages; official documentation describes a release lag and possible replacement of provisional files \citep{era5}. A query as of a decision date requires the actual retained snapshot and its validity, not a fabricated historical view of current bytes. ALFRED provides an analogous statistical real-time period model \citep{alfred}. Corrections update current views and preserve prior manifests when policy and storage permit.
+
+Direct-observation forecasting research illustrates dependence on sensor composition and quality control \citep{aidop}. In a typed observation facet, record feature of interest, process, sensor/platform, calibration, quality flags, coverage, observation regime and revision. ISO 19156 OMS and SensorThings are candidate profiles \citep{oms,sensorthings}. An instrument outage can change a modeled distribution; this does not automatically invalidate every output. Require evidence of the affected regime and an explicit comparison or warning. A provider correction can retract a faulty reading; a mere missing reading is not permission to synthesize a negative fact.
+
+\section{Scenario identity and historical geography}
+A worldline is more than a scenario type: identify experiment, model version, forcing, realization/member, harmonization epoch and any pairing design. CMIP7 ScenarioMIP introduces distinct pathways relative to CMIP6 \citep{cmip7}. Do not splice similarly named scenarios or claim a universal fixed warming difference. Compare explicitly with pinned model/forcing and uncertainty. Factual observations, forecasts, reanalyses, scenarios and counterfactual ensembles can occupy the same valid-time coordinate while differing in epistemic identity.
+
+Historical gazetteer attestations identify names, places, time, evidence and stance \citep{whg}. Modern country codes and boundary polygons are not automatically valid centuries earlier. Geographic aliases and mappings must be authority- and revision-pinned; ambiguity remains explicit.
+\contract{Worldline, vintage, initialization and support are independent context fields. Retention, observation regime and revision evidence determine whether a query is reproducible. See K01--K03/K06--K07, T22--T28.}

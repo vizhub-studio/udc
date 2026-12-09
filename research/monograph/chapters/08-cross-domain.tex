@@ -1,0 +1,26 @@
+\chapter{Cross-domain transformations and accounting boundaries}
+\label{ch:accounting}
+\section{Accounting reconciliation}
+The same physical phenomenon can be counted differently by two institutions. National greenhouse gas inventories include emissions and removals under a managed-land convention, while global bookkeeping models typically distinguish direct land-use changes from indirect environmental effects. In the study of 2000--2020 by \citet{grassi2023}, adding an estimated managed-forest sink of $-6.4$ GtCO$_2$/yr to the bookkeeping totals reduced the global discrepancy from 6.7 to 0.3 GtCO$_2$/yr. This is a published, study-specific reconciliation, not a universal correction factor. Natural disturbances, harvested wood products, masks, pools and sign conventions differ across reporting systems.
+
+Let $B_{r,t}$ be the raw bookkeeping estimate, $N_{r,t}$ the national inventory, and $A_{r,t}^{(m)}$ an adjustment under declared method $m$. The proposed transformation is
+\[
+B'_{r,t}=B_{r,t}+A_{r,t}^{(m)},\qquad
+D_{r,t}=N_{r,t}-B'_{r,t}.
+\]
+Require compatible quantity, time and region, pinned managed-land mask, accounting boundary, units, adjustment inputs and joint uncertainty. Preserve $B,N,A,B'$ separately with derivation references. If the adjustment is uncertain or unavailable, a descriptive contrast of incompatible definitions may still be valid, but the direct difference is not an identified mitigation gap. The adjustment is itself a scientific estimate, not a proof that either provider was wrong.
+
+\section{Stateful contextual conversion}
+A static unit conversion is inadequate for quantities defined by a temporal response. GWP100 expresses a relative integrated forcing metric; GWP* is a different warming-equivalent metric, not an interchangeable official reporting rule. For the formulation discussed by \citet{lynch2020}, let $E(t)$ be methane emissions, $H=100$ yr, $\Delta t=20$ yr, $r=.75$, $s=.25$, and $g$ the pinned GWP100 factor:
+\[
+E_{\mathrm{CO_2we}}(t)=
+g\left[r\frac{H}{\Delta t}(E(t)-E(t-\Delta t))+sE(t)\right].
+\]
+A constant trajectory has only the sustained term. With declining emissions the difference term can be negative. The result is not an assertion of negative physical CO$_2$ emissions. Atmospheric perturbation lifetime and exponential half-life differ by a factor $\ln 2$; no exact decay fractions follow from rounding the lifetime.
+
+Example: $g=28$ solely for a synthetic fixture, $E(t)=10$ and $E(t-20)=8$ in compatible mass/time units. The result is $28[.75(100/20)2+.25(10)]=280$. Missing lagged inputs, conflicting units or an unpinned metric version invalidate the operation. Real calculations require the source-specific factor and formulation.
+
+\section{Contextual economic transformations}
+An exchange-rate conversion takes a rate $q_{r,t}$ with direction and currency pair, so $V'_{r,t}=q_{r,t}V_{r,t}$. A constant-price conversion requires a deflator and base period, such as $V^{(b)}_t=V_t P_b/P_t$ for a compatible index. A PPP comparison has distinct price and population scope. Disaster damages may include direct economic loss, modeled indirect costs and a normative value-of-statistical-life assumption. Do not equate these quantities or silently select a valuation convention. The factor datasets, methodology, effective time, geographic scope and uncertainty travel with every derived value.
+
+\contract{Contextual transformations are typed, revision-pinned cube-to-cube operators. Their dependency DAG must be acyclic; their required history, inputs, conditions and output measure definitions are explicit. The engine refuses missing or ambiguous factors. See R05, I05--I06 and T19--T20.}

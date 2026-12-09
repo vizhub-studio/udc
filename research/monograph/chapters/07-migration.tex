@@ -1,0 +1,33 @@
+\chapter{Categorical migration and numerical guarantees}
+\label{ch:migration}
+\section{R09: structural migration}
+Represent a schema as a finitely presented category $\mathcal S$: objects are entities, arrows express dependencies and rollups, and path equations constrain compositions. Instances are functors $I:\mathcal S\to\mathbf{Set}$. A schema functor $F:\mathcal S\to\mathcal T$ induces precomposition $\Delta_F$ and, under the relevant conditions, left and right Kan extensions $\Sigma_F,\Pi_F$:
+\[
+\Sigma_F\dashv\Delta_F\dashv\Pi_F .
+\]
+These generalize migration through union/quotient and limit-like constructions \citep{spivak2012,schultz2017}. Structural consistency must be checked: if tract-to-county-to-state and tract-to-state arrows are declared equal, they must agree for a pinned edition. Unit/counit isomorphisms can establish particular round trips, not universal invertibility or preservation of arbitrary constraints.
+
+For a bottom level $b$ and target $c$, summarizability research motivates verifying equality of direct reachability with the union of composed paths through selected categories $i$ \citep{hurtado2005}:
+\[
+R_{bc}=\bigcup_{i\in S}R_{bi};R_{ic}.
+\]
+Set equality erases multiplicity. Two paths that agree on the same parent can still duplicate a fact in bag execution.
+
+\section{Algebraic enrichment}
+Provenance semirings annotate tuples with $K$-values: projection and union add annotations; join multiplies them \citep{green2007}. Examples include natural multiplicities and provenance polynomials $\mathbb N[X]$. An appropriate ring can represent signed changes. Numerical preservation requires an actual declared aggregation algebra; Set-valued migration alone does not prove numerical conservation.
+
+\begin{proposition}[Total functional pushforward]
+For finite $A,B$, a total function $g:A\to B$ and values in a commutative additive monoid, the pushforward $(g_*\mu)(b)=\sum_{a:g(a)=b}\mu(a)$ conserves the total.
+\end{proposition}
+\begin{proof}
+The fibers $g^{-1}(b)$ partition $A$. Associativity and commutativity allow reordering a finite sum:
+\[
+\sum_b(g_*\mu)(b)=\sum_b\sum_{a:g(a)=b}\mu(a)=\sum_a\mu(a).
+\]
+\end{proof}
+A span $A\xleftarrow{p}E\xrightarrow{q}B$ with nonnegative edge weights induces $W_{ba}=\sum_{e:p(e)=a,q(e)=b}w(e)$. Conservation for every real source vector holds if and only if each column sums to one. Indeed $\one^\top W x=\one^\top x$ for every $x$ exactly when $\one^\top W=\one^\top$.
+
+\fig{migration}{Commuting paths establish structural consistency; compatible aggregation algebra and multiplicity or weighted-partition evidence establish conditional numerical conservation.}{migration}
+
+\section{Failure cases and research boundary}
+A fact 100 joining through two aliases may yield 200 despite commuting paths. A normalized span $(.3,.7)$ conserves 100; $(.7,.7)$ does not. A correct sum is neither proof of the underlying allocation's accuracy nor proof of unbiasedness. IEEE floating-point arithmetic is not associative. Quantiles require suitable state rather than a generic semiring summation. A bounded enriched migration language and its representative-independence conditions remain research work (I08, M01).

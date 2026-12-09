@@ -1,0 +1,26 @@
+\chapter{The problem of universal analytical integration}
+\label{ch:introduction}
+
+\section{A historical vision}
+The original Universal Data Cube envisioned a web of richly annotated, interlinked data cubes supporting visualization, data integration and analytical queries. The doctoral work on \emph{Visualizing the Universal Data Cube} described data structures and algorithms for integrating multidimensional data and driving interactive visualization \citep{kelleher2014}. The modern UDC revisits this idea as a small, storage-independent TypeScript library. Its purpose is not to centralize every dataset, but to make distinct datasets intelligible in a shared analytical space.
+
+For instance, a population table with country codes and a GDP table with country names can be aligned only after their geographic identifiers, years, units and measurement definitions have been reconciled. A join alone establishes neither the same population universe nor the same time support. The mathematical operation of matching keys is different from the scientific judgment that the aligned quantities may be compared.
+
+\section{The semantic chasm}
+A large fraction of analytical errors are syntactically valid computations: summing populations across dates, averaging already-computed rates without denominators, joining multiple aliases and accidentally duplicating a national total, combining real and nominal GDP, or treating census boundary changes as exact equivalences. Each error arises because a physical representation obscures a semantic prerequisite. Neither SQL, array arithmetic nor a visualization library can infer that prerequisite from numbers alone.
+
+The organizing invariant is therefore:
+\begin{quote}
+Never silently manufacture comparability.
+\end{quote}
+When the information necessary to justify a computation is absent, a system should expose an explicit assumption, ambiguity or refusal rather than silently choosing a meaning. A proof of identity is not a proof of comparable methods. A proof of algebraic conservation is not a proof of unbiased estimation. A proof of authorized execution is not a proof of physical truth.
+
+\section{Implemented baseline and proposed extensions}
+UDC 3.7.0 is a dependency-free ESM TypeScript library with reviewed concordances, canonical dimensions and members, observation-level coordinate identity, measure provenance, constant qualifiers, calendar and exact numeric coordinates, revision-pinned hierarchies, sparse joins, aggregation accumulators, calculated measures and a declarative bounded planner. Geographic associations refer to geometry, rather than embedding a geospatial engine. Dataset coverage is distinct from numeric aggregation.
+
+The metadata-first v1 planner requires unambiguous sources at compatible canonical grain. It refuses unsupported cross-grain integration, implicit source union, inferred conversion and incomplete provider subsets. Published bounds include 10,000 source rows, 100,000 acquired rows and 1,000,000 acquired measure values. Results are terminal rather than implicitly reusable aggregate cubes. These restrictions are safeguards, not performance claims. Subsequent chapters describe research proposals that must not be confused with the present API.
+
+\fig{integration}{Independent tables are interpreted through source schemas and reviewed canonical identities before a validated analytical operation combines their observations.}{integration}
+
+\section{Research questions and method}
+R01--R07 address generalized summarizability, mapping composition, uncertainty, equivalence of measurement definitions, contextual conversions, competing source facets and machine-readable proof obligations. R08--R17 extend the investigation to arbitrary spatiotemporal support, categorical migration, structured covariance, reproducibility, signed updates, causal identification, privacy bias, geopolitical perspectives, sovereign verification and scientific agents. Appendix~\ref{app:research} records the stable questions. The research method is to specify assumptions, derive conditional invariants, construct minimal counterexamples, and convert them into acceptance and refusal fixtures. External profiles must subsequently be tested against a bounded reference implementation; no empirical system performance is inferred from a mathematical model.
