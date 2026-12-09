@@ -42,3 +42,7 @@ See [research problems](research-problems.md), [semantic architecture](../planni
 ## Planetary generalization
 
 [Spatial support algebra](spatial-support-algebra.md) distinguishes extensive and intensive reductions per axis and operation. [Categorical migration](categorical-data-migration.md) adds path consistency without claiming numerical conservation from structural equivalence. [Cross-domain fusion](cross-domain-fusion.md) extends covariance, contextual conversions and privacy metadata. [Epistemic coordinates](epistemic-time.md) separate time, forecasts, vintages and worldlines.
+
+## Formal foundations across supports and migration
+
+The earlier statistical contracts extend axis-wise, not by assigning a single global additive flag to a measure. [R08 support algebra](spatial-support-algebra.md) distinguishes extensive measures, densities relative to a declared reference measure, categorical constants and whole-object identity. [R09 categorical migration](categorical-data-migration.md) separates structural validity from numerical conservation and multiplicity. Ratios require compatible numerator/denominator support; nonlinear summaries require sufficient state or recomputation. [Cross-domain fusion](cross-domain-fusion.md) adds covariance and mechanism-specific bias evidence. Numerical, statistical, causal and privacy uncertainty are different quantities and must not share an unlabeled error field.
