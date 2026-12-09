@@ -8,7 +8,7 @@ build/figures/%.pdf: figures/%.svg
 	@mkdir -p build/figures
 	inkscape "$<" --export-type=pdf --export-filename="$@"
 build/main.pdf: $(TEX) references.bib $(FIG)
-	@mkdir -p build
+	@mkdir -p build/chapters build/appendices
 	latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=build main.tex
 check: all
 	@if grep -Ei 'undefined (references|citations)|Citation .* undefined|Reference .* undefined' build/main.log; then exit 1; fi
