@@ -1,6 +1,6 @@
 # Dependency-aware engineering roadmap
 
-Status: all 61 candidates proposed, not implemented by this documentation change. Baseline: 3.7.0. P0 = foundations, P1 = high-value extensions, P2 = later breadth/scale. Priority is not a promise of delivery order: prerequisites always govern.
+Status: all 68 candidates proposed, not implemented by this documentation change. Baseline: 3.7.0. P0 = foundations, P1 = high-value extensions, P2 = later breadth/scale. Priority is not a promise of delivery order: prerequisites always govern.
 
 ## Workstreams
 
@@ -29,6 +29,10 @@ flowchart TD
     J --> L["L · Sovereign federation and agents"]
     K --> L
     H --> L
+    I --> M["M · Formal guarantees and verification"]
+    J --> M
+    K --> M
+    L --> M
 ```
 
 The diagram is thematic, not a strict phase barrier: individual dependencies below are authoritative; dotted edges are optional breadth. For example, D01 precedes C03, and metadata-only profiles can precede full cross-grain planning.
@@ -97,6 +101,14 @@ The diagram is thematic, not a strict phase barrier: individual dependencies bel
 | L05 | P2 | Agent commensurability and ambiguity APIs | H01, H02, I02, K02 | Return obligations and explicit choices; no implicit mapping approval. |
 | L06 | P2 | Planetary proof manifests and agentic conformance | H04, L04, L05 | Bounded reproducible manifests and refusal benchmark; protect private metadata. |
 
+| M01 | P2 | Algebraically enriched migration | I02, I08 | Totality, multiplicity, weighted spans and compatible algebra; T30 conservation and refusal. |
+| M02 | P2 | Structured uncertainty execution | I07, J01 | Covariance/ensemble/precision capability, dependence and approximation; T31 parity and resource bounds. |
+| M03 | P2 | Numerical reproducibility profiles | J05 | Scientific error bound or deterministic contract; T32 partition/permutation and retention. |
+| M04 | P2 | Causal identification and bounds | K03 | Estimands, assumptions, partial bounds, conditioning and zero denominator; T34. |
+| M05 | P2 | Release-aware privacy utility | L01 | Mechanism-specific bounds and compatible NMF estimator evidence; T35. |
+| M06 | P2 | External verification profiles | L04 | Profile bindings, threat model and fresh disclosure; T37; no embedded engines. |
+| M07 | P2 | Scientific agent evaluation | L06, I02, K05, K07 | Procedural fixtures, refusal calibration, metamorphic checks and manifest audit; T38. |
+
 ## Prioritization rationale
 
 Foundation (P0): measure signatures, missingness, grain, aggregation and mapping relations improve correctness and breadth with moderate to high effort. Hierarchy summarizability is high-risk and follows algebra/topology. P1 adds bitemporal revisions, unit analysis, provenance, selected exchange profiles and proof-producing cross-grain planning; cross-grain execution has high correctness risk and must wait for its prerequisites. Uncertainty, spatial allocation and CF/arrays are high-effort P2 work. I–L add 26 P2 planetary candidates without displacing P0 work. Virtualized execution and incremental contracts are now explicitly scoped; further materialization/cost optimization and streaming scale remain follow-up research. Automatic ontology matching is assistive only. Phase edges are thematic, not barriers; individual prerequisites govern.
@@ -110,3 +122,38 @@ Track implementation state here or in linked follow-up plans using stable IDs. A
 ## Planetary horizon gates
 
 I: support algebra, structural migration, contextual reconciliation and covariance; J: bounded external execution and verifiable retained lineage; K: forecast/worldline semantics and replay; L: sovereign disclosure and agent manifests. Each scope requires the standard positive/refusal/ambiguity/provenance tests and relevant [planetary gates](planetary-conformance.md). Profiles are not commitments to external engine implementation or production benchmarks. The research's 1 PB/day metadata calculation is a modeled leaf budget, not a throughput or total-overhead claim.
+
+## Formal-foundations workstream M
+
+Seven P2 candidates refine, not replace, A–L. Existing rows remain verbatim; supplementary gates:
+
+| Existing scopes | Additional gate |
+| --- | --- |
+| I01/I02/I04 | R08 reference measures, support/trajectory and refinement assumptions; T29 |
+| I08 | R09 structural checks remain distinct from M01 numerical proof; T30 |
+| I07 | R10 random W joint covariance and total variance; M02 scales representations; T31 |
+| J05 | R11 retention and total overhead; M03 numerical profiles; T32 |
+| K04/K05 | R12 simultaneous deltas, sufficient state, consistent frontier, replay; T33 |
+| K02/K03 | R13 design, M04 causal identification; T34 |
+| L01/L03 | R14 release-specific bias and custodian ledger; M05; T35 |
+| K07 | R15 common atomic basis and exclusive partitions; coordinate with I02/I08 (not hard dependencies for metadata-only K07); T36 |
+| L02–L04 | R16 trust boundaries, evidence, M06 optional profiles; T37 |
+| L05/L06 | R17 refusal/manifest interfaces, M07 benchmark; T38 |
+
+~~~mermaid
+flowchart TD
+    I02[I02 Support algebra] --> M01[M01 Numerical migration]
+    I08[I08 Categorical migration] --> M01
+    I07[I07 Stochastic covariance] --> M02[M02 Structured uncertainty]
+    J01[J01 External assets] --> M02
+    J05[J05 Merkle provenance] --> M03[M03 Numerical reproducibility]
+    K03[K03 Counterfactual contrasts] --> M04[M04 Causal identification]
+    L01[L01 Privacy metadata] --> M05[M05 Privacy utility]
+    L04[L04 Signed evidence] --> M06[M06 Verification profiles]
+    L06[L06 Proof manifests] --> M07[M07 Agent evaluation]
+    I02 --> M07
+    K05[K05 Incremental equivalence] --> M07
+    K07[K07 Perspectives] --> M07
+~~~
+
+M07 begins with available basic fixtures and extends M01–M06 coverage as those land; optional coverage is not a hard dependency. Prioritize A–H foundations over breadth. All 68 candidates remain proposed; a docs merge is not implementation authorization.

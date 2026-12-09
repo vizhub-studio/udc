@@ -45,3 +45,16 @@ See [primary references](references.md), [current semantic web interoperability]
 | Gaia-X-aligned enclave | Host trust, local compute and policy evidence |
 
 These are design candidates, not standards compliance or implemented support. See [references](references.md), [planetary architecture](../planning/planetary-architecture.md) and [virtual execution](../planning/virtualized-execution.md).
+
+## Formal guarantees and external evidence profiles (proposed)
+
+| Profile | Preserve / verify | Not implied |
+| --- | --- | --- |
+| CF 1.13, UGRID, spatial AGR | Cell methods/measures, topology, axis support and revision | Homogeneous allocation or interchangeable categories |
+| Workflow Run RO-Crate | Profile version, run inputs/outputs, code and execution metadata | Retention or bitwise identity |
+| DBSP / Differential Dataflow | Signed changes, revision, progress frontier and replay | Unbounded state or arbitrary constant-time retraction |
+| Natural Earth, Overture, UN M49 | Edition, perspective, claim/control/statistical distinctions | A unique political truth or exact crosswalk |
+| W3C ODRL and VC, OpenID4VP DCQL | Pinned policy vocabulary and credential requirements | Automatic policy-to-query compilation or legal authorization |
+| SEV-SNP/TDX, ZKSQL, verifiable DP, MPC | Provider version, threat model, committed plan/assets/result, verifier evidence | Correct scientific assumptions, valid release, or universal performance |
+
+External execution, credential processing and proof verification are host-owned; UDC consumes scoped evidence without credentials or new runtime dependencies. See [references](references.md), [sovereign federation](../planning/sovereign-federation.md) and [virtual execution](../planning/virtualized-execution.md). Exact profile versions, unsupported mappings and conformance requirements are pinned before implementation.

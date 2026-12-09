@@ -130,3 +130,7 @@ See [foundations](../research/statistical-semantics.md), [planner](semantic-quer
 ## Planetary extensions
 
 The [planetary architecture](planetary-architecture.md) extends the proposed measurement specification with explicit spatial support, reference frames, operation-specific extensivity, forecast origin, worldline identity, observing-system and privacy metadata. It does not replace the current model. Keep sovereign trust, execution and asset retention outside the kernel.
+
+## Planetary formal extensions
+
+The existing MeasureSpecification, coordinates, revisions and evidence remain the sole ontology foundation. [Formal planetary contracts](planetary-architecture.md) extend axis-specific support and algebra, migration proof, uncertainty representation, incremental operators and worldline comparison; privacy, perspective and reproducibility are typed orthogonal contexts; verification policy governs external evidence. Schema mapping and signed manifests do not imply numerical or causal validity. Preserve strict v1 and dependency-free core. See [planner](semantic-query-planner.md).

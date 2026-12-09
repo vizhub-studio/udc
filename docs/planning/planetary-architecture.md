@@ -67,3 +67,121 @@ Check support and role compatibility, coverage and multiplicity, conservation fo
 Interoperability profiles: CF/UGRID, DGGS, Moving Features, OMS/SensorThings, CMIP7 controlled vocabularies, WHG/Overture; virtualized assets via Polytope, Zarr/Icechunk and Iceberg; DBSP/Differential Dataflow change adapters; Gaia-X-aligned host federation. See [standards](../research/interoperability-standards.md) and [roadmap](roadmap.md).
 
 The existing A–H foundation is a prerequisite, not a phase barrier; individual I–L dependencies govern. [Virtual execution](virtualized-execution.md), [incremental execution](incremental-execution.md), [sovereign federation](sovereign-federation.md) and [planetary conformance](planetary-conformance.md) specify boundaries and gates.
+
+## Formal semantic kernel contracts (R08–R17)
+
+Extend the existing MeasureSpecification and PlanetaryMeasureExtension, not a competing ontology. Domain meaning, execution capability and evidence are distinct.
+
+~~~mermaid
+flowchart TD
+    A["Human or scientific agent intent"] --> C["Revision-pinned semantic catalog"]
+    C --> K["Portable semantic kernel: support, algebra, migration, uncertainty, worldlines, privacy"]
+    K --> O{"Proof obligations satisfied?"}
+    O -->|No| F["Refuse or resolve explicit ambiguity"]
+    O -->|Yes| S["Validated semantic plan and assumptions"]
+    S --> E["Host-authorized physical execution"]
+    E --> V["Validate result and scoped evidence"]
+    V -->|Insufficient| F
+    V -->|Valid| M["Result and SemanticProofManifest"]
+~~~
+
+Illustrative TypeScript vocabulary; referenced IDs and evidence reuse proposed semantic architecture types, not implemented public interfaces.
+
+~~~ts
+type MeasureClass = "extensive" | "intensive" | "ratio" | "categorical" | "identity" | "nonAggregatable";
+
+interface SupportSpecification {
+  frame: SemanticId;
+  referenceSystem: SemanticId;
+  revision: RevisionId;
+  geometryOrInterval: EvidenceRef;
+  referenceMeasure?: SemanticId;
+  cellMethod?: SemanticId;
+  coverage: "complete" | "partial" | "unknown";
+  validity?: EvidenceRef;
+}
+interface AggregationAlgebra {
+  axis: SemanticId;
+  measureClass: MeasureClass;
+  operation: SemanticId;
+  sufficientState?: SemanticId;
+  weightMeasure?: SemanticId;
+  conservation?: "required" | "notApplicable";
+  assumptionRefs: EvidenceRef[];
+}
+interface MigrationProof {
+  mapping: RevisionId;
+  pathEvidence: EvidenceRef[];
+  keyAndMultiplicityEvidence: EvidenceRef[];
+  allocationEvidence?: EvidenceRef;
+  numericalGuarantees: SemanticGuarantee[];
+}
+interface UncertaintyRepresentation {
+  kind: "denseCovariance" | "ensemble" | "replicateWeights" |
+    "lowRank" | "precisionOperator" | "diagonalEstimate";
+  model: RevisionId;
+  coordinates: EvidenceRef;
+  units: SemanticId;
+  dependence: EvidenceRef;
+  payload: EvidenceRef;
+  approximation?: EvidenceRef;
+}
+interface ReproducibilityContract {
+  tier: "scientific" | "bitwise";
+  canonicalEncoding: RevisionId;
+  workflowRun: EvidenceRef;
+  numericalProfile: RevisionId;
+  environment: EvidenceRef;
+  errorBound?: EvidenceRef;
+  stochasticProfile?: EvidenceRef;
+}
+interface IncrementalOperatorContract {
+  operation: RevisionId;
+  algebra: "linear" | "lagLinear" | "bilinear" | "algebraic" |
+    "statefulNonlinear" | "recompute";
+  stateRequirements: EvidenceRef;
+  revisionAndFrontierPolicy: RevisionId;
+  replayPolicy: RevisionId;
+}
+interface WorldlineComparisonContract {
+  factual: SemanticId;
+  counterfactual: SemanticId;
+  mode: "descriptive" | "unconditionalProbabilistic" | "storylineConditioned";
+  eventAndThreshold: EvidenceRef;
+  pairingOrDesign: EvidenceRef;
+  estimator: RevisionId;
+  exogeneity: "justified" | "unknown" | "notApplicable";
+  monotonicity: "justified" | "unknown" | "contradicted" | "notApplicable";
+  conditioning?: EvidenceRef;
+  samplingUncertainty?: EvidenceRef;
+}
+interface PrivacyPostProcessingContract {
+  release: RevisionId;
+  mechanism: SemanticId;
+  privacyAccounting: EvidenceRef;
+  sensitivity: EvidenceRef;
+  projectionClass: SemanticId;
+  invariants: EvidenceRef;
+  covariance?: EvidenceRef;
+  biasEvidence?: EvidenceRef;
+}
+interface GeopoliticalPerspective {
+  id: SemanticId;
+  revision: RevisionId;
+  boundaryEdition: RevisionId;
+  validity: EvidenceRef;
+  atomicPartition: EvidenceRef;
+  rollup: EvidenceRef;
+}
+interface VerificationPolicy {
+  revision: RevisionId;
+  requiredProfiles: SemanticId[];
+  trustAndThreatModel: EvidenceRef;
+  bindingAndFreshness: EvidenceRef;
+  disclosurePolicy: RevisionId;
+}
+~~~
+
+Support, axis reduction and uncertainty extend existing measure specifications/facets and operation signatures, not a single global quantity flag. Require reference measure and cell methods where applicable, coverage/residual, normalized weights, denominator policy, causal identification and numerical tolerance. Scientific profile requires error evidence; strict tier pins all relevant operations and canonical bytes. Uncertainty representation cannot promise unavailable covariance. Evidence references are bounded, revisioned and authorization-filtered.
+
+Kernel validates obligations or refuses; host implements specialized numerical, array, spatial, streaming, cryptographic and storage operations. Extend the single manifest in [sovereign federation](sovereign-federation.md). See [planner](semantic-query-planner.md), [research](../research/research-problems.md), [roadmap](roadmap.md) and [conformance](planetary-conformance.md).

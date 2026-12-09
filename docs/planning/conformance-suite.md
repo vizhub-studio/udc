@@ -35,7 +35,18 @@ Each new capability requires positive, refusal, ambiguity and provenance asserti
 | T27 | Disputed territory GDP | Pinned perspective and boundary partition | Multi-parent double-counting |
 | T28 | Deep historical climate | Time-valid place attestations | Modern boundary assumed for historical place |
 
-T19–T28 extend the canonical suite; detailed planetary and infrastructure gates are in [planetary conformance](planetary-conformance.md).
+| T29 | Arbitrary support refinement | Extensive conservation and constant-field invariance | Unjustified homogeneous allocation or overlapping totals |
+| T30 | Categorical weighted migration | Path consistency plus multiplicity and conservation | Treat commuting paths as numerical proof |
+| T31 | Stochastic geographic crosswalk | Preserve aggregate variance and cross-target covariance | Drop off-diagonals or assume independence |
+| T32 | Distributed numerical reductions | Satisfy declared reproducibility tier | Claim identical bytes from identical inputs alone |
+| T33 | Simultaneous observation and mapping revisions | Signed updates match pinned batch | Omit cross term or accept inconsistent revision cut |
+| T34 | Counterfactual identification | Point estimates or bounds under justified assumptions | Interpret FAR as PN without identification |
+| T35 | Privacy post-processing | Mechanism-specific bias and uncertainty evidence | Universal clipping bound for arbitrary releases |
+| T36 | Atomic territorial refinement | Conserve totals across alternative exclusive perspectives | Mix perspectives or infer atomic statistics |
+| T37 | Sovereign execution verification | Bound plan, inputs, output and policy evidence | Accept stale, tampered or insufficient proof |
+| T38 | Adversarial scientific agent workflow | Correct refusals, metamorphic invariants and validated manifests | Grade plausible output alone |
+
+T19–T38 extend the canonical suite; detailed planetary and infrastructure gates are in [planetary conformance](planetary-conformance.md).
 
 ## Minimal regression fixtures
 

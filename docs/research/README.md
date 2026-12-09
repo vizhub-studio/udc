@@ -32,3 +32,7 @@ The Digital Twin for Earth is a long-term stress test, not a new runtime claim.
 - [Cross-domain fusion](cross-domain-fusion.md)
 
 The [planetary planning architecture](../planning/planetary-architecture.md) extends the earlier research while preserving its dependency-free kernel.
+
+## Formal foundations and verifiable execution
+
+R08–R17 now have explicit assumptions, conditional invariants, counterexamples, proposed planner contracts and [remaining research](research-problems.md). The existing topical documents are authoritative for their respective formalizations. The [planner](../planning/semantic-query-planner.md), [planetary architecture](../planning/planetary-architecture.md) and [conformance](../planning/planetary-conformance.md) connect those results to proposed execution obligations. Scientific validity, numerical reproducibility, causal identification, privacy utility and cryptographic verification are distinct; evidence for one does not establish the others.

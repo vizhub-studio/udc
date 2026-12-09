@@ -67,3 +67,37 @@ flowchart TD
 Pin digest algorithm, canonical serialization, coordinate-to-shard mapping, range/index metadata, codec/version, source snapshot, operation parameters, crosswalk/measure revisions and execution environment. A snapshot ID is not necessarily a content hash; a signature attests to a claim, not data correctness. A digest alone cannot recover deleted data. Verify inclusion proofs and detect tampering, mismatched algorithms, missing objects, expired snapshots, unauthorized evidence and unsupported reconstruction. Host owns storage and crypto, retention and key rotation.
 
 Test bounded synthetic assets first; then optional external point/polygon/trajectory benchmarks with measured transfer bytes, latency, memory, total lineage bytes and reconstruction. Do not require access to a particular proprietary 770 GB dataset for unit tests. See [conformance](planetary-conformance.md) and [research references](../research/references.md).
+
+## R10 — Structured uncertainty capability
+
+Provider evidence declares dense covariance, ensemble anomalies, survey replicate weights, low-rank basis, precision operator or randomized diagonal estimate, with coordinates, support, units, dependence, model revision and numerical tolerance. For fixed W propagate factors by WA; random W and x require paired draws or conditional covariance. A diagonal-only result does not satisfy a full covariance or aggregate contrast request without further evidence. Check PSD, rank, approximation/probe error and unsupported outputs. Benchmark factorization, W storage, workspace and bounded input/output separately. See [fusion](../research/cross-domain-fusion.md), I07/M02 and T31.
+
+## R11 — Reproducibility tiers
+
+Why-provenance records witnesses, how-provenance derivation and where-provenance source locations. Shard/row-group Merkle roots plus retained snapshots and bounded decoding/derivation DAGs can reconstruct selected cells if all needed inputs and operations remain available. A digest alone cannot recover deleted data or describe an arbitrary opaque computation.
+
+| Contract | Scientific reproducibility | Strict bitwise reproducibility |
+| --- | --- | --- |
+| Input | Immutable retained assets, semantic query AST, schema/concordance revisions | Same |
+| Run | Versioned operation DAG, workflow run record, numerical tolerance and error evidence | Same, plus deterministic arithmetic, encoding, ordering, compiler/library/environment or proven equivalent |
+| Output | Error-bounded comparison and semantic/physical invariants | Canonical byte identity and result digest |
+| Randomness | Model, algorithm and seeds adequate for requested guarantee | Deterministic indexed streams (e.g. counter-based PRNG), pinned distribution transforms |
+
+Workflow Run RO-Crate is an optional run-provenance profile. ReproBLAS/ExBLAS are candidate reproducible numerical primitives; validate precision, rounding, exceptional values, parallel implementation and environment. Reproducible sums alone do not establish bitwise identity for arbitrary kernels, transcendental functions, GPU fused arithmetic or random samplers.
+
+Synthetic float32 fixture [16777216,1,-16777216] with rounding to nearest ties-to-even after each addition: left grouping produces 0, adding the first and third then the middle gives 1. Exact reference is 1. Test six permutations and both binary groupings; strict profile must give identical canonical bytes and the declared reference result, scientific profile may declare absolute tolerance 1 for this fixture with observed error. The supplied 100,000-cell/32-worker simulation drift of 48 is not independently replicated: full inputs, seed and schedules unavailable.
+
+The 31.25 MB/day shard metadata estimate above models leaf records only, excluding internal nodes, indexing, proof transmission, run records, replication and retention. Neither zero per-cell lineage for arbitrary workflows nor a total overhead or throughput target follows.
+
+~~~mermaid
+flowchart TD
+    A["Retained assets and Merkle root"] --> Q["Canonical AST and revisions"]
+    Q --> R["Versioned workflow run"]
+    R --> T{"Numerical tier"}
+    T -->|Scientific| E["Error bound and invariants"]
+    T -->|Bitwise| B["Deterministic kernels and bytes"]
+    E --> M["Result and manifest"]
+    B --> M
+~~~
+
+M03 extends J05; see [T32](planetary-conformance.md) and [references](../research/references.md). Research: range witnesses, reproducible stochastic operators, retention and full metadata costs.

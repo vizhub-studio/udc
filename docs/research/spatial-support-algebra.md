@@ -41,3 +41,46 @@ Eulerian fields are indexed at fixed coordinates; Lagrangian entities move with 
 Example: wave height along a vessel track can use duration-weighted samples; fuel burn integrates a compatible rate over the trajectory's time intervals. Missing coverage must be explicit. A route crossing a boundary twice is not two vessels.
 
 See [cross-domain fusion](cross-domain-fusion.md), [categorical migration](categorical-data-migration.md) and [architecture](../planning/planetary-architecture.md).
+
+## R08 — Measure-theoretic change of support
+
+For a measurable domain (D, B), let nu be a declared positive reference measure (geodesic area, volume, elapsed time, person-time, or another justified basis). An extensive quantity mu is finitely additive on compatible disjoint measurable supports; for signed fluxes use a signed measure. When mu is sigma-finite and absolutely continuous with respect to a sigma-finite nu (or the corresponding finite/signed-measure conditions), a Radon–Nikodym density exists:
+
+$$
+\mu(S_1\sqcup S_2)=\mu(S_1)+\mu(S_2),\quad
+f=\frac{d\mu}{d\nu},\quad \mu(S)=\int_S f\,d\nu.
+$$
+
+A field average with a physically meaningful positive denominator is
+
+$$
+\bar f_\nu(S)=\frac{\int_S f\,d\nu}{\nu(S)},\qquad 0<\nu(S)<\infty.
+$$
+
+A temperature field can be integrated relative to area for an area-weighted mean; its integral is not necessarily a conserved physical energy. The representation is conditional, not a universal ontology for all intensives. Point values, categorical attributes, extrema and object identities need different operators. Absolute continuity fails, for example, for point masses relative to Lebesgue area. A numeric extensive quantity is not necessarily proportional to geometric area.
+
+Attribute–geometry relationship (AGR) distinguishes constant (point-support semantics, assumed homogeneous throughout its geometry), aggregate (block total or statistic), and identity (whole-object attribute that does not automatically transfer as an identity to subsets). A label can remain a constant attribute on a subgeometry without the subgeometry becoming the original object. A categorical land-cover class may remain constant under refinement but cannot be averaged numerically. CF 1.13 cell methods and cell measures provide axis-specific metadata, not a guarantee of homogeneity. See [references](references.md).
+
+For a conservative extensive transfer between disjoint source and target supports, write
+
+$$
+\hat\mu(T_j)=\sum_i W_{ji}\mu(S_i),\quad W_{ji}\ge0,\quad \sum_j W_{ji}=1.
+$$
+
+Column normalization proves conservation for full coverage, not correctness of within-support allocation. When target coverage is partial, account for an explicit residual; overlapping target supports require a distinct non-additive product or a partition. Areal overlap assumes homogeneous density on each source; dasymetric weights use pinned ancillary observations; pycnophylactic interpolation adds smoothing constraints. Intensive projection integrates the modeled field against target nu and divides by target nu(T); incomplete observed coverage must not silently use the full denominator. Block kriging is a model-based predictor with covariance/variogram, stationarity and support assumptions, not an automatic conservation algorithm. Report prediction error and smoothing of extrema.
+
+Time uses the same support semantics: an instantaneous population stock can sum across disjoint populations but not across time; births add over disjoint half-open intervals; a rate is integrated against its declared exposure/time basis. A point stock is not an intensive spatial quantity. Distinguish duration, time coordinate, and integration measure. Meshes, DGGS, trajectories and moving supports require pinned frames, geometry and sampling; no implicit CRS or dimensional conversion.
+
+~~~mermaid
+flowchart TD
+    S["Source support and measure"] --> A{"Axis-specific algebra"}
+    A -->|Extensive| W["Conservative allocation and residuals"]
+    A -->|Intensive| M["Integrate against reference measure"]
+    A -->|Category or identity| C["Explicit compatible operation"]
+    M --> D["Divide by compatible positive exposure"]
+    W --> R["Target support and evidence"]
+    D --> R
+    C --> R
+~~~
+
+Synthetic gate: four equal subcells of a homogeneous total 100 receive 25 each; constant temperature 20 C stays 20 C and recombines to 20 C. Unequal subcell areas 1 and 3 with means 10 and 30 give 25, not 20. Refuse missing weights, overlapping totals, zero denominator and unknown within-cell allocation. Repartitioning is invariant only under the declared transfer model and compatible complete partition. See I01/I02/I04 and T29 in the [roadmap](../planning/roadmap.md) and [conformance](../planning/planetary-conformance.md). Remaining questions: mixed-dimensional support, bounded approximation error and model selection.
