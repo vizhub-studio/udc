@@ -13,8 +13,14 @@ import { resolveObservationTime } from "./observation-time";
 import { assertBound, assertId, UDC_LIMITS, UdcError } from "./limits";
 
 const NUMERIC = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
-function numeric(input: unknown, scale: number): number | null {
+function numeric(
+  input: unknown,
+  scale: number,
+  missingValueTokens: readonly string[] = [],
+): number | null {
   if (input === "" || input === null || input === undefined) return null;
+  if (typeof input === "string" && missingValueTokens.includes(input.trim()))
+    return null;
   if (typeof input !== "string" || !NUMERIC.test(input.trim()))
     throw new UdcError("INVALID", "Invalid numeric value");
   const value = Number(input.trim()) * scale;
@@ -68,11 +74,11 @@ export function createCube(
         throw new UdcError("DUPLICATE", "Duplicate source coordinate");
       seen.add(cellKey);
       const entries: [string, MeasureValue][] = [];
-      for (const { field, measure, scale, observationTime } of tuple.fields) {
+      for (const { field, measure, scale, observationTime, missingValueTokens } of tuple.fields) {
         entries.push([
           measure.id,
           {
-            value: numeric(row[field], scale),
+            value: numeric(row[field], scale, missingValueTokens),
             provenance: {
               snapshot,
               sourceRow: index + 1,
