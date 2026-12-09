@@ -402,3 +402,7 @@ Values are finite JavaScript numbers, with safe-integer checks and underflow rej
 Use `filters` with canonical member IDs for exact selection or `numericRanges: [{ dimensionId: "age", start: 0, end: 10, includeEnd: false }]` for numeric ranges (inclusive by default). Explicit dimension ordering and coverage-member ordering are numeric, not lexicographic. Sources with different numeric units or representations cannot join. A numeric axis can only be removed after selecting a single coordinate; direct reductions of multiple distinct numeric coordinates fail. Source pushdown is disabled for numeric sources in this release.
 
 Intervals, unit conversion, automatic binning, numeric constant qualifiers, and quantitative rollups are intentionally deferred.
+
+### Research direction: formal foundations
+
+The proposed planetary UDC extends semantic interoperability toward conditional, independently checkable scientific computations. See [R08–R17](docs/research/research-problems.md), [formal kernel contracts](docs/planning/planetary-architecture.md), [proof-producing planner](docs/planning/semantic-query-planner.md) and [roadmap](docs/planning/roadmap.md). The 68 engineering candidates and 38 conformance scenarios are future work, not implemented capabilities. Current API and dependency-free core remain unchanged.

@@ -85,3 +85,22 @@ See [architecture](semantic-architecture.md) and [conformance suite](conformance
 ## Planetary proof obligations
 
 Extend the guarantee contract with support/coverage, conservation, covariance, accounting-boundary transformation, trajectory interpolation, worldline and vintage compatibility, and external capability evidence. Structural path consistency is necessary but not sufficient for analytical correctness. Explicit approximation requires a declared tolerance and method. See [planetary architecture](planetary-architecture.md), [virtualized execution](virtualized-execution.md), [incremental execution](incremental-execution.md) and [sovereign federation](sovereign-federation.md). Host policy and disclosure must be rechecked at execution and release; no semantic guarantee grants authorization.
+
+## Formal proof obligations and diagnostics (R08–R17)
+
+Extend SemanticPlanNode with typed obligations, not self-asserted booleans. A guarantee binds operation, scope, input/output and semantic revisions, assumptions, evidence class, validation method and tolerance. Distinguish conditional mathematical guarantee, checked structural invariant, model assumption, empirical estimate, provider attestation and unresolved claim.
+
+| Obligation | Evidence and refusal |
+| --- | --- |
+| SUPPORT_ALGEBRA | Compatible support, axis class, coverage, weights/denominator; refuse overlap/missing basis |
+| MIGRATION_CONSERVATION | Keys, paths, multiplicity, normalized allocation/residual; structural evidence insufficient |
+| UNCERTAINTY_PROPAGATION | Joint model, coordinate ordering, representation, PSD/error; refuse unsupported dependence |
+| REPRODUCIBILITY | Retained snapshot, canonical AST/encoding, run record, tier/error or deterministic profile |
+| INCREMENTAL_EQUIVALENCE | Atomic revision, multiplicities, frontier, state and batch oracle; reject gaps |
+| CAUSAL_IDENTIFICATION | Design, matched threshold, conditioning, exogeneity, monotonicity, distinct sampling uncertainty |
+| PRIVACY_UTILITY | Release, projection, invariants, estimator/bias applicability; refuse unsupported accuracy |
+| PERSPECTIVE_PARTITION | Edition, exclusive total partition and statistical allocation; reject mixed perspectives |
+| SOVEREIGN_VERIFICATION | Required trust profiles, plan/assets/result commitments, current policy and disclosure |
+| AGENT_PROCESS | Explicit decisions, validated manifest, no implicit mapping approval |
+
+Proposed diagnostics: SUPPORT_WEIGHT_REQUIRED, MIGRATION_FANOUT_UNPROVEN, UNCERTAINTY_DEPENDENCE_UNKNOWN, REPRODUCIBILITY_SNAPSHOT_MISSING, INCREMENTAL_REVISION_GAP, CAUSAL_ASSUMPTION_UNJUSTIFIED, PRIVACY_BIAS_UNKNOWN, PERSPECTIVE_CONFLICT, VERIFICATION_EVIDENCE_INVALID. Report remedies; only downgrade a requested guarantee to descriptive contrast or approximation with explicit intent. Distinguish statistical uncertainty, identification bounds, approximation, numerical error and privacy bias. Recheck provider capabilities, authorization and bindings at execution/release; protect unauthorized metadata. See [formal contracts](planetary-architecture.md), [manifest](sovereign-federation.md).
