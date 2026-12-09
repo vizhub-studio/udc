@@ -5,12 +5,12 @@ Research baseline: December 8, 2026. Links below are primary specifications, aut
 ## History and academic foundations
 
 - Curran Kelleher, [Visualizing the Universal Data Cube](https://curran.github.io/phd/dissertation/dissertation.pdf), doctoral dissertation, September 2014; [historical implementation](https://github.com/curran/udc/tree/gh-pages).
-- H.-J. Lenz and A. Shoshani, [Summarizability in OLAP and Statistical Data Bases](https://doi.org/10.1109/SSDM.1997.621175), SSDBM, 1997.
+- H.-J. Lenz and A. Shoshani, [Summarizability in OLAP and Statistical Data Bases](https://doi.org/10.1109/SSDM.1997.621175), SSDBM, pp. 132–143, 1997; see the [author's publication list](https://sdm.lbl.gov/~arie/download.papers.html).
 - T. B. Pedersen and C. S. Jensen, [Multidimensional Data Modeling for Complex Data](https://archive.sigmod.org/publications/discs/2000.1/out/p_multidimensionatc.htm), ICDE, 1999.
 - T. Niemi et al., [Detecting summarizability in OLAP](https://www.sciencedirect.com/science/article/pii/S0169023X13001274), Data & Knowledge Engineering.
 - L. Etcheverry and A. A. Vaisman, [QB4OLAP: A New Vocabulary for OLAP Cubes on the Semantic Web](https://ceur-ws.org/Vol-905/EtcheverryAndVaisman_COLD2012.pdf), COLD, 2012; [vocabulary repository](https://github.com/lorenae/qb4olap).
 - B. Kämpgen and A. Harth, [Transforming Statistical Linked Data for Use in OLAP](https://citeseerx.ist.psu.edu/document?doi=f30b0d8336016cb3c768bb024b7c5f8e0ce722d7&repid=rep1&type=pdf), historical OLAP4LD research lead. See also the [OpenCube project record](https://cordis.europa.eu/project/id/611667), European Commission.
-- The exact bibliographic record for the separate Global Cube paper remains to be verified; do not treat the historical overview as an exhaustive survey.
+- B. Kämpgen, S. Stadtmüller and A. Harth, [Querying the Global Cube: Integration of Multidimensional Datasets from the Web](https://link.springer.com/chapter/10.1007/978-3-319-13704-9_20), EKAW, LNCS 8876, pp. 250–265, 2014; publisher abstract and bibliographic record verified.
 
 ## Statistical systems
 
@@ -34,10 +34,10 @@ Research baseline: December 8, 2026. Links below are primary specifications, aut
 ## Vocabularies and scientific systems
 
 - W3C [RDF Data Cube](https://www.w3.org/TR/vocab-data-cube/) (2014 Recommendation), [SKOS](https://www.w3.org/TR/skos-reference/), [PROV-O](https://www.w3.org/TR/prov-o/), [OWL-Time](https://www.w3.org/TR/owl-time/), [DCAT 3](https://www.w3.org/TR/vocab-dcat-3/) (2024 Recommendation), [CSVW metadata](https://www.w3.org/TR/tabular-metadata/), [SHACL](https://www.w3.org/TR/shacl/).
-- [Cube Schema](https://cube.link/) (Zazuko); [QUDT catalog](https://www.qudt.org/catalog/qudt-catalog.html); [UCUM](https://ucum.org/ucum).
+- [Cube Schema](https://cube.link/) (Zazuko, June 2026 document); [QUDT catalog](https://www.qudt.org/catalog/qudt-catalog.html); [UCUM 2.2](https://ucum.org/ucum) (2024).
 - [xarray data structures](https://docs.xarray.dev/en/latest/user-guide/data-structures.html); [CF conventions 1.13](https://cfconventions.org/Data/cf-conventions/cf-conventions-1.13/cf-conventions.html); [xarray Zarr encoding](https://docs.xarray.dev/en/latest/internals/zarr-encoding-spec.html); [Zarr specifications](https://zarr-specs.readthedocs.io/).
 - OGC [GeoSPARQL](https://www.ogc.org/standards/geosparql/), [DGGS](https://www.ogc.org/standards/dggs/); [rasdaman coverage services guide](https://doc.rasdaman.org/stable/05_geo-services-guide.html).
 
 ## Evidence limits
 
-Primary documentation and bibliographic search results were consulted for the survey. Some vocabulary links are carried forward from the existing [semantic web references](../semantic-web-interoperability.md); not every linked page or DOI was independently opened in full. No proprietary engine internals or runtime conformance were tested. Treat the matrix as documented architecture; revisit evidence when implementing a profile.
+Primary documentation and bibliographic search results were consulted for the survey. The W3C vocabulary references, Cube Schema and UCUM were additionally checked against their specification pages. The Global Cube citation was verified against Springer. The Lenz/Shoshani DOI was corroborated by bibliographic records, although the DOI resolver could not be opened directly. Not every linked page or DOI was independently opened in full. No proprietary engine internals or runtime conformance were tested. Treat the matrix as documented architecture; revisit evidence when implementing a profile.
