@@ -42,3 +42,7 @@ Core operations reject over-budget row/column counts rather than silently trunca
 Callers must explicitly approve mapping semantics and version pins; do not use unreviewed identifiers as exact matches. The package does not make network requests on its own. When fetching user-controlled URLs, validate domains, CORS, credentials and response size in the host.
 
 Use this package for bounded datasets and reproducible visualizations. Large analytical jobs can use a server or database without changing the semantic model.
+
+## Research and proposed extensions
+
+The [dependency-aware roadmap](planning/roadmap.md) tracks proposed cross-grain joins (E01–E04), numeric/measure aggregation (B01–B04), unit semantics (D04), mapping governance (C01–C03), and optional providers (F01–F05). These remain subject to the limits above until corresponding implementation and tests land. Host authorization and physical storage remain outside core.

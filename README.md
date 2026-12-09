@@ -367,6 +367,11 @@ The [population/GDP example](https://github.com/vizhub-studio/udc/blob/main/exam
 
 ## Documentation
 
+UDC's research direction is a portable semantic correctness layer for statistical interoperability: **never silently manufacture comparability**. The following research and planning documents are proposals, not descriptions of additional implemented features.
+
+- [Research synthesis and technical landscape](docs/research/README.md)
+- [Proposed semantic architecture, conformance suite and engineering roadmap](docs/planning/README.md)
+
 - [Semantic Web interoperability](docs/semantic-web-interoperability.md) — conceptual crosswalk with RDF Data Cube, Cube Schema and OWL-Time
 - [Quick start](https://github.com/vizhub-studio/udc/blob/main/docs/quickstart.md) — create and canonicalize cubes
 - [Query walkthrough](https://github.com/vizhub-studio/udc/blob/main/docs/query-walkthrough.md) · [Query language reference](https://github.com/vizhub-studio/udc/blob/main/docs/query-language.md)

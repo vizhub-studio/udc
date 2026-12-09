@@ -289,3 +289,7 @@ the result. Cross-grain joins and implicit source selection remain unsupported.
 Providers may push exact dimension filters and measure projection but must
 not aggregate away detail before drill-down. The executor revalidates the
 serialized plan against the supplied catalog and hierarchy revision.
+
+## Future planner research
+
+The [proposed semantic query planner](planning/semantic-query-planner.md) explores evidence-bearing guarantees and safe cross-grain alignment. Its v2 sketch is not supported syntax; all current v1 validation and refusals remain in force.
