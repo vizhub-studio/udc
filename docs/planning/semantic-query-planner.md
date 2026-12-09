@@ -17,18 +17,18 @@ flowchart TD
 
 ## Proof obligations
 
-| Operation | Preconditions / evidence |
-| --- | --- |
-| Canonical join | Compatible dimension identity, roles and mapping revisions; valid keys |
-| Union | Equivalent measure signatures or approved normalization; explicit overlap/conflict policy |
-| Many-to-one enrichment | Verified uniqueness or declared and validated functional dependency |
-| Many-to-many integration | Explicit bridge, coverage and aggregation-preserving plan |
-| Roll-up | Valid hierarchy revision, disjointness/coverage or approved allocation, measure algebra |
-| Temporal resampling | Support intervals, calendar and declared resampling method |
-| Unit conversion | Compatible quantity dimension, conversion context and pinned factors |
-| Geographic allocation | Approved crosswalk and compatible additive measure basis |
-| Ratio | Compatible numerator/denominator support and grain; zero-denominator policy |
-| Source selection | Explicit policy or choice; no hidden preference |
+| Operation                | Preconditions / evidence                                                                  |
+| ------------------------ | ----------------------------------------------------------------------------------------- |
+| Canonical join           | Compatible dimension identity, roles and mapping revisions; valid keys                    |
+| Union                    | Equivalent measure signatures or approved normalization; explicit overlap/conflict policy |
+| Many-to-one enrichment   | Verified uniqueness or declared and validated functional dependency                       |
+| Many-to-many integration | Explicit bridge, coverage and aggregation-preserving plan                                 |
+| Roll-up                  | Valid hierarchy revision, disjointness/coverage or approved allocation, measure algebra   |
+| Temporal resampling      | Support intervals, calendar and declared resampling method                                |
+| Unit conversion          | Compatible quantity dimension, conversion context and pinned factors                      |
+| Geographic allocation    | Approved crosswalk and compatible additive measure basis                                  |
+| Ratio                    | Compatible numerator/denominator support and grain; zero-denominator policy               |
+| Source selection         | Explicit policy or choice; no hidden preference                                           |
 
 Cross-grain strategies include aggregating before join, safe many-to-one enrichment and explicit bridge allocation. Controlled broadcasting must mark repeated values as non-additive at the expanded grain or prove a subsequent safe reduction. Never replicate a country total into age bands and sum it.
 
@@ -90,17 +90,17 @@ Extend the guarantee contract with support/coverage, conservation, covariance, a
 
 Extend SemanticPlanNode with typed obligations, not self-asserted booleans. A guarantee binds operation, scope, input/output and semantic revisions, assumptions, evidence class, validation method and tolerance. Distinguish conditional mathematical guarantee, checked structural invariant, model assumption, empirical estimate, provider attestation and unresolved claim.
 
-| Obligation | Evidence and refusal |
-| --- | --- |
-| SUPPORT_ALGEBRA | Compatible support, axis class, coverage, weights/denominator; refuse overlap/missing basis |
-| MIGRATION_CONSERVATION | Keys, paths, multiplicity, normalized allocation/residual; structural evidence insufficient |
-| UNCERTAINTY_PROPAGATION | Joint model, coordinate ordering, representation, PSD/error; refuse unsupported dependence |
-| REPRODUCIBILITY | Retained snapshot, canonical AST/encoding, run record, tier/error or deterministic profile |
-| INCREMENTAL_EQUIVALENCE | Atomic revision, multiplicities, frontier, state and batch oracle; reject gaps |
-| CAUSAL_IDENTIFICATION | Design, matched threshold, conditioning, exogeneity, monotonicity, distinct sampling uncertainty |
-| PRIVACY_UTILITY | Release, projection, invariants, estimator/bias applicability; refuse unsupported accuracy |
-| PERSPECTIVE_PARTITION | Edition, exclusive total partition and statistical allocation; reject mixed perspectives |
-| SOVEREIGN_VERIFICATION | Required trust profiles, plan/assets/result commitments, current policy and disclosure |
-| AGENT_PROCESS | Explicit decisions, validated manifest, no implicit mapping approval |
+| Obligation              | Evidence and refusal                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------------------ |
+| SUPPORT_ALGEBRA         | Compatible support, axis class, coverage, weights/denominator; refuse overlap/missing basis      |
+| MIGRATION_CONSERVATION  | Keys, paths, multiplicity, normalized allocation/residual; structural evidence insufficient      |
+| UNCERTAINTY_PROPAGATION | Joint model, coordinate ordering, representation, PSD/error; refuse unsupported dependence       |
+| REPRODUCIBILITY         | Retained snapshot, canonical AST/encoding, run record, tier/error or deterministic profile       |
+| INCREMENTAL_EQUIVALENCE | Atomic revision, multiplicities, frontier, state and batch oracle; reject gaps                   |
+| CAUSAL_IDENTIFICATION   | Design, matched threshold, conditioning, exogeneity, monotonicity, distinct sampling uncertainty |
+| PRIVACY_UTILITY         | Release, projection, invariants, estimator/bias applicability; refuse unsupported accuracy       |
+| PERSPECTIVE_PARTITION   | Edition, exclusive total partition and statistical allocation; reject mixed perspectives         |
+| SOVEREIGN_VERIFICATION  | Required trust profiles, plan/assets/result commitments, current policy and disclosure           |
+| AGENT_PROCESS           | Explicit decisions, validated manifest, no implicit mapping approval                             |
 
 Proposed diagnostics: SUPPORT_WEIGHT_REQUIRED, MIGRATION_FANOUT_UNPROVEN, UNCERTAINTY_DEPENDENCE_UNKNOWN, REPRODUCIBILITY_SNAPSHOT_MISSING, INCREMENTAL_REVISION_GAP, CAUSAL_ASSUMPTION_UNJUSTIFIED, PRIVACY_BIAS_UNKNOWN, PERSPECTIVE_CONFLICT, VERIFICATION_EVIDENCE_INVALID. Report remedies; only downgrade a requested guarantee to descriptive contrast or approximation with explicit intent. Distinguish statistical uncertainty, identification bounds, approximation, numerical error and privacy bias. Recheck provider capabilities, authorization and bindings at execution/release; protect unauthorized metadata. See [formal contracts](planetary-architecture.md), [manifest](sovereign-federation.md).

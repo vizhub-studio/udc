@@ -2,12 +2,12 @@
 
 Status: research and proposed semantics. The implemented Gregorian UTC model and v1 query language remain unchanged.
 
-| Coordinate | Meaning | Example |
-| --- | --- | --- |
-| validTime | Phenomenon instant or support interval | Observed wind at a timestamp |
-| initTime | Forecast/simulation initialization, when applicable | Forecast issued from a particular model cycle |
-| vintageTime | Transaction/release validity for information available as of a decision | ERA5T versus finalized ERA5 |
-| worldlineId | Epistemic scenario/realization identity, not a time axis | Factual, counterfactual, SSP, experiment |
+| Coordinate  | Meaning                                                                 | Example                                       |
+| ----------- | ----------------------------------------------------------------------- | --------------------------------------------- |
+| validTime   | Phenomenon instant or support interval                                  | Observed wind at a timestamp                  |
+| initTime    | Forecast/simulation initialization, when applicable                     | Forecast issued from a particular model cycle |
+| vintageTime | Transaction/release validity for information available as of a decision | ERA5T versus finalized ERA5                   |
+| worldlineId | Epistemic scenario/realization identity, not a time axis                | Factual, counterfactual, SSP, experiment      |
 
 Lead time is a derived interval from initialization to valid time under a declared calendar. Some simulations are not forecasts; represent absent initialization explicitly. Retrieval time, issue time and transaction time can differ. Calendar identity (including 360-day climate calendars) and half-open support must be preserved. Worldline type (observation, reanalysis, forecast, counterfactual, scenario) is not sufficient identity: pin experiment, forcing, model/version, member, harmonization epoch, realization and pairing metadata where relevant.
 
@@ -45,7 +45,7 @@ PNS in [L,U]; PN in [L/p1,U/p1] and PS in [L/(1-p0),U/(1-p0)] for positive denom
 
 Fixture: p1=.08, p0=.02 gives RR=4, FAR=.75, monotone PNS=.06, PN=.75, PS=.06/.98. Without monotonicity PNS=[.06,.08], PN=[.75,1], PS=[.06/.98,.08/.98]. Extremal joint tables (Y1,Y0)=(1,0),(1,1),(0,1),(0,0) are (.06,.02,0,.92) and (.08,0,.02,.90). These are identification limits, not empirical model results.
 
-~~~mermaid
+```mermaid
 flowchart TD
     W["Two pinned worldlines"] --> C["Matched event and conditioning"]
     C --> E{"Causal assumptions justified?"}
@@ -55,7 +55,7 @@ flowchart TD
     M -->|No or unknown| B["Identification bounds"]
     P --> U["Separate sampling uncertainty"]
     B --> U
-~~~
+```
 
 compareWorldlines should support descriptive, unconditional probabilistic and storyline-conditioned comparisons. Storylines condition on a specified circulation/physical state C=c and report conditional changes without inventing a probability for that state; selection/conditioning may alter identifiability. See Tian–Pearl, Hannart et al. and Shepherd et al. in [references](references.md), K02/K03/M04 and T34.
 

@@ -41,14 +41,14 @@ $$
 
 Composition applies Q2 first. This is a semantic identity, not an automatic complexity bound.
 
-| Class | Update strategy | Qualification |
-| --- | --- | --- |
-| Memoryless linear | Selection, bag projection/union/difference, scalar scaling, fixed W, additive sum/count | Work depends on delta and fanout; aggregate state scales with groups |
-| Stateful lag-linear | Fixed-coefficient GWP* with pinned lag and support | Retain history; old corrections need replay or refusal |
-| Bilinear | Join/product, revisable W | Indexed old states, delta cross term, actual fanout/output bound |
-| Algebraic nonlinear | Mean, ratio of sums | Maintain additive sufficient state; quotient nonlinear, zero policy required |
-| Stateful nonlinear/non-invertible | DISTINCT, min/max, argmax, median/quantile | Multiplicities, ordered state, ties, deletion and window policy |
-| Globally coupled | Constrained optimization, variogram estimation, assimilation/PDE | Scoped recomputation unless verified incremental algorithm |
+| Class                             | Update strategy                                                                         | Qualification                                                                |
+| --------------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Memoryless linear                 | Selection, bag projection/union/difference, scalar scaling, fixed W, additive sum/count | Work depends on delta and fanout; aggregate state scales with groups         |
+| Stateful lag-linear               | Fixed-coefficient GWP* with pinned lag and support                                      | Retain history; old corrections need replay or refusal                       |
+| Bilinear                          | Join/product, revisable W                                                               | Indexed old states, delta cross term, actual fanout/output bound             |
+| Algebraic nonlinear               | Mean, ratio of sums                                                                     | Maintain additive sufficient state; quotient nonlinear, zero policy required |
+| Stateful nonlinear/non-invertible | DISTINCT, min/max, argmax, median/quantile                                              | Multiplicities, ordered state, ties, deletion and window policy              |
+| Globally coupled                  | Constrained optimization, variogram estimation, assimilation/PDE                        | Scoped recomputation unless verified incremental algorithm                   |
 
 For y=Wx, simultaneous revision gives
 

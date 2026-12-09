@@ -10,13 +10,13 @@ Destination Earth (DestinE) was launched in 2022. ECMWF implements its twins and
 
 EO platforms including Earth Engine, Planetary Computer, Open Data Cube (including regional deployments), Euro Data Cube, openEO and rasdaman specialize in raster processing, discovery, cloud access and distributed computation. STAC is an asset/catalog interchange mechanism. Model initiatives including ECMWF AIFS, AI-DOP, NVIDIA Earth-2, NeuralGCM, WeatherNext and Aurora produce competing physical realizations. ECMWF confirms operational deterministic AIFS from February 25, 2025, ensemble from July 1, 2025, and v2 changes in May 2026. Its November 3, 2026 AI-DOP report demonstrates real-time direct-observation research; it does not establish formal operational adoption. Vendor speed/skill claims and precise model grid comparisons are not independently benchmarked here.
 
-| Paradigm | Physical fields | Telemetry/revisions | Human statistics | Scenario/provenance | Semantic proof |
-| --- | --- | --- | --- | --- | --- |
-| DestinE/Polytope | Native field extraction | Forecast/simulation workflows | External impact datasets | Model/run catalogs | Structural extraction; not a general cross-domain proof contract |
-| EO platforms | Native raster/asset workflows | Provider-specific updates | Vector overlays and external tables | Catalog/process metadata | Operation-specific checks; no general claim about all platforms |
-| AI Earth models | Forecast fields and latent models | Observing systems vary | External | Checkpoints, runs, ensembles | Scientific validation distinct from integration proofs |
-| Data Commons/SDMX | Mainly statistical observations | Releases and facets | Native concepts/codelists | Source/agency revisions | Structural and facet semantics |
-| UDC proposed | Delegated fields and trajectories | Signed changes and pinned vintages | Canonical identities and allocation | Explicit worldlines and evidence | Proposed fail-closed proofs |
+| Paradigm          | Physical fields                   | Telemetry/revisions                | Human statistics                    | Scenario/provenance              | Semantic proof                                                   |
+| ----------------- | --------------------------------- | ---------------------------------- | ----------------------------------- | -------------------------------- | ---------------------------------------------------------------- |
+| DestinE/Polytope  | Native field extraction           | Forecast/simulation workflows      | External impact datasets            | Model/run catalogs               | Structural extraction; not a general cross-domain proof contract |
+| EO platforms      | Native raster/asset workflows     | Provider-specific updates          | Vector overlays and external tables | Catalog/process metadata         | Operation-specific checks; no general claim about all platforms  |
+| AI Earth models   | Forecast fields and latent models | Observing systems vary             | External                            | Checkpoints, runs, ensembles     | Scientific validation distinct from integration proofs           |
+| Data Commons/SDMX | Mainly statistical observations   | Releases and facets                | Native concepts/codelists           | Source/agency revisions          | Structural and facet semantics                                   |
+| UDC proposed      | Delegated fields and trajectories | Signed changes and pinned vintages | Canonical identities and allocation | Explicit worldlines and evidence | Proposed fail-closed proofs                                      |
 
 This matrix is interpretive, not an exhaustive feature audit. The gap to investigate is whether the integration layer can certify statistical and physical meaning across engines, not whether other projects have no safeguards.
 

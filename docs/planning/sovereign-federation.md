@@ -65,18 +65,18 @@ PrivacyPostProcessingContract pins release, mechanism, accounting, sensitivity, 
 
 ## R16 — Composable sovereign verification profiles
 
-| Profile | Evidence binding | Limits |
-| --- | --- | --- |
-| Signed provider | Issuer, scope, plan/assets/result digests, freshness | Trust issuer; signature is not computation proof |
-| Policy/credentials | ODRL, credential requirements (e.g. OpenID4VP DCQL), subject, purpose, policy revision, decision, expiry | No generic deterministic ODRL-to-DCQL compilation or legal guarantee |
-| Attested execution | SEV-SNP/TDX measurement, endorsements, TCB, nonce, application commitments to query/input/output, verifier | Trust vendor roots, workload and threat model; quote alone does not prove correct execution |
-| Zero-knowledge query proof | Committed table, supported circuit, exact query/result, proof, verifying key and soundness | ZKSQL/vSQL prove specified statements, not all scientific semantics |
-| Verifiable DP | Committed mechanism, authenticated unbiased sampling protocol, release/budget evidence | Proof of calculation with private chosen randomness alone cannot rule out cherry-picking |
-| Maliciously secure MPC | Participants, corruption threshold, protocol, authenticated transcript, consent and approved output | Senate illustrates collaborative SQL; leakage and output inference still matter |
+| Profile                    | Evidence binding                                                                                           | Limits                                                                                      |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Signed provider            | Issuer, scope, plan/assets/result digests, freshness                                                       | Trust issuer; signature is not computation proof                                            |
+| Policy/credentials         | ODRL, credential requirements (e.g. OpenID4VP DCQL), subject, purpose, policy revision, decision, expiry   | No generic deterministic ODRL-to-DCQL compilation or legal guarantee                        |
+| Attested execution         | SEV-SNP/TDX measurement, endorsements, TCB, nonce, application commitments to query/input/output, verifier | Trust vendor roots, workload and threat model; quote alone does not prove correct execution |
+| Zero-knowledge query proof | Committed table, supported circuit, exact query/result, proof, verifying key and soundness                 | ZKSQL/vSQL prove specified statements, not all scientific semantics                         |
+| Verifiable DP              | Committed mechanism, authenticated unbiased sampling protocol, release/budget evidence                     | Proof of calculation with private chosen randomness alone cannot rule out cherry-picking    |
+| Maliciously secure MPC     | Participants, corruption threshold, protocol, authenticated transcript, consent and approved output        | Senate illustrates collaborative SQL; leakage and output inference still matter             |
 
 VerificationPolicy selects composable profiles by operation, risk and threat model; these are not a universal hierarchy. Signed provider evidence may suffice for approved low-risk work; attested workload for confidential bulk computation; ZK for public verifiability; MPC for mutually distrustful custodians. Require supported operators, trust anchors, canonical commitment binding, freshness, authorization and revocation/disclosure checks. No claim of certification, throughput or speedups. Core does not implement credentials, enclaves, cryptographic circuits or MPC.
 
-~~~mermaid
+```mermaid
 flowchart TD
     Q["Pinned plan"] --> P["Custodian policy and credential decision"]
     P --> S["Signed evidence"]
@@ -90,7 +90,7 @@ flowchart TD
     V --> D{"Fresh disclosure decision"}
     D -->|Permit| R["Permitted result and redacted manifest"]
     D -->|Deny| F["Refusal"]
-~~~
+```
 
 Bind plan, input commitment, result digest, operation versions, scope, canonical serialization, verifier policy and nonce/expiry. Fail on substitution, replay, revoked authorization, stale TCB or unsupported statement. Cryptographic evidence is distinct from scientific assumptions. See L02–L04/M06, T37 and [references](../research/references.md).
 
@@ -98,11 +98,11 @@ Bind plan, input commitment, result digest, operation versions, scope, canonical
 
 ScienceAgentBench distinguishes valid execution from task success; DiscoveryBench evaluates discovery workflows. AWARE and ESM-Bench preprints inspire UDC-specific tests; they do not establish reliability of UDC agents. The supplied configuration-specific scores were not matched independently to original tables; exclude them as factual claims/gates.
 
-| Pillar | Evaluation |
-| --- | --- |
-| Refusal and ambiguity | Typed decisions on valid, invalid and underspecified intents; penalize fabricated values and unjustified refusal |
-| Metamorphic invariance | Justified support refinement, compatible units/CRS, perspective conservation, signed replay and numerical profiles |
-| Process auditing | Independently verify fanout, covariance, causal assumptions, privacy utility, revisions and proof obligations; successful execution alone insufficient |
-| Contamination resistance | Held-out vintage/commit splits, fresh procedural fixtures with randomized identifiers, hierarchies and weights; pin generator and hidden oracle |
+| Pillar                   | Evaluation                                                                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Refusal and ambiguity    | Typed decisions on valid, invalid and underspecified intents; penalize fabricated values and unjustified refusal                                       |
+| Metamorphic invariance   | Justified support refinement, compatible units/CRS, perspective conservation, signed replay and numerical profiles                                     |
+| Process auditing         | Independently verify fanout, covariance, causal assumptions, privacy utility, revisions and proof obligations; successful execution alone insufficient |
+| Contamination resistance | Held-out vintage/commit splits, fresh procedural fixtures with randomized identifiers, hierarchies and weights; pin generator and hidden oracle        |
 
 True refusal rate = correctly refused invalid intents / all invalid intents. Refusal precision = justified refusals / all refusals. Ambiguity precision = correct choice requests / all choice requests; report ambiguity recall and coverage, denominator counts and undefined cases. Grade valid alternatives. Evaluate stock summation, unweighted rates, incompatible carbon accounting, scenario splice, mixed perspectives, DP off-spine bias, prompt injection in metadata and unsupported reproducibility. Store redacted evidence without secrets. Deterministic oracle/process checks supplement output and language-model judgments. See L05/L06/M07 and T38 in [conformance](planetary-conformance.md). Research: calibration across domains, procedural realism and verifier coverage.

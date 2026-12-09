@@ -247,8 +247,7 @@ Use full statements (p:, ps:, pq:, prov:wasDerivedFrom, statement rank)
 or entity JSON when evaluating candidates. A full population statement may
 carry a point-in-time qualifier (P585), references, and competing values.
 
-Live inspection of Q30/P1082 returned two different normal-rank values for
-1820. One cited a US census publication and the other had no reference in
+Live inspection of Q30/P1082 returned two different normal-rank values for 1820. One cited a US census publication and the other had no reference in
 the returned statement. This illustrates why rank and year alone cannot
 determine a canonical observation. The live
 exploration did not capture entity revision IDs; these are illustrative

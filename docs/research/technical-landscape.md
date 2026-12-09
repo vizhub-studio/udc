@@ -12,21 +12,21 @@ The metadata-first planner requires unambiguous providers and equal canonical gr
 
 N = central/native; P = partial or extension; A = via ecosystem/adapter; — = outside primary scope. These are architectural readings, not conformance or performance certifications.
 
-| System | Cross-source identity | Measure semantics | Versioned mappings | Hierarchy/OLAP | Source/vintage | Virtual query | Arrays |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| UDC 3.7 | N | N, bounded | N | N, bounded | N, provenance | N, bounded | — |
-| Data Commons | N | N | P | P | N, facets | N, platform | — |
-| SDMX | P | N | N | N, structure | N | A | — |
-| RDF Data Cube | P | P | A | P | A | A | — |
-| QB4OLAP / OLAP4LD | P | P | P | N | P | N, SPARQL | — |
-| Cube | Local model | N | — | N | P | N, databases | — |
-| MetricFlow | Entity graph | N | — | P | P | N, SQL | — |
-| LookML | Local model | N | — | N | P | N, SQL | — |
-| Apache Ossie | Model IDs | N | — | N | Evolving | Exchange focus | — |
-| xarray + CF | Coordinate labels | Physical quantities | — | P, reductions | P | A | N |
-| OGC Coverages / rasdaman | Spatial references | Field semantics | — | P, reductions | P | N | N |
-| Gapminder DDF | Concepts/entities | N | P | P | P | DDFQL | — |
-| Data USA/Tesseract | Cube-local | N | P | N | P | API | — |
+| System                   | Cross-source identity | Measure semantics   | Versioned mappings | Hierarchy/OLAP | Source/vintage | Virtual query  | Arrays |
+| ------------------------ | --------------------- | ------------------- | ------------------ | -------------- | -------------- | -------------- | ------ |
+| UDC 3.7                  | N                     | N, bounded          | N                  | N, bounded     | N, provenance  | N, bounded     | —      |
+| Data Commons             | N                     | N                   | P                  | P              | N, facets      | N, platform    | —      |
+| SDMX                     | P                     | N                   | N                  | N, structure   | N              | A              | —      |
+| RDF Data Cube            | P                     | P                   | A                  | P              | A              | A              | —      |
+| QB4OLAP / OLAP4LD        | P                     | P                   | P                  | N              | P              | N, SPARQL      | —      |
+| Cube                     | Local model           | N                   | —                  | N              | P              | N, databases   | —      |
+| MetricFlow               | Entity graph          | N                   | —                  | P              | P              | N, SQL         | —      |
+| LookML                   | Local model           | N                   | —                  | N              | P              | N, SQL         | —      |
+| Apache Ossie             | Model IDs             | N                   | —                  | N              | Evolving       | Exchange focus | —      |
+| xarray + CF              | Coordinate labels     | Physical quantities | —                  | P, reductions  | P              | A              | N      |
+| OGC Coverages / rasdaman | Spatial references    | Field semantics     | —                  | P, reductions  | P              | N              | N      |
+| Gapminder DDF            | Concepts/entities     | N                   | P                  | P              | P              | DDFQL          | —      |
+| Data USA/Tesseract       | Cube-local            | N                   | P                  | N              | P              | API            | —      |
 
 ## Statistical systems
 
