@@ -1,6 +1,6 @@
 # Dependency-aware engineering roadmap
 
-Status: all 35 candidates proposed, not implemented by this documentation change. Baseline: 3.7.0. P0 = foundations, P1 = high-value extensions, P2 = later breadth/scale. Priority is not a promise of delivery order: prerequisites always govern.
+Status: all 61 candidates proposed, not implemented by this documentation change. Baseline: 3.7.0. P0 = foundations, P1 = high-value extensions, P2 = later breadth/scale. Priority is not a promise of delivery order: prerequisites always govern.
 
 ## Workstreams
 
@@ -19,6 +19,16 @@ flowchart TD
     E --> H["H · Agentic access"]
     F -.-> H
     G -.-> H
+    B --> I["I · Planetary support"]
+    G --> I
+    F --> J["J · Virtual execution"]
+    I --> J
+    D --> K["K · Epistemic coordinates and streams"]
+    E --> K
+    I --> K
+    J --> L["L · Sovereign federation and agents"]
+    K --> L
+    H --> L
 ```
 
 The diagram is thematic, not a strict phase barrier: individual dependencies below are authoritative; dotted edges are optional breadth. For example, D01 precedes C03, and metadata-only profiles can precede full cross-grain planning.
@@ -61,12 +71,43 @@ The diagram is thematic, not a strict phase barrier: individual dependencies bel
 | H03 | P2 | Evidence-backed mapping proposals | H01, C02 | Proposals cannot auto-approve; evidence and revision review. |
 | H04 | P2 | Reproducible query manifests | H02, D05 | Pin source, policy, revision and execution evidence; protect unauthorized metadata. |
 
+| I01 | P2 | Spatial concepts and support ontology | A01, A02, A06 | Represent selected spatial concepts and support roles; refuse incompatible frames. |
+| I02 | P2 | Extensive/intensive support algebra | I01, B01, D04 | Conserve compatible totals; weighted intensive reductions; reject overlap and false additivity. |
+| I03 | P2 | Spatial reference frames, meshes and DGGS | I01, G01, G03 | Pin CRS/vertical/frame and grid edition; distinguish H3 logical and geometric nesting. |
+| I04 | P2 | Lagrangian trajectories and field sampling | I03, D03 | Preserve trajectory identity, support and interpolation; reject missing alignment. |
+| I05 | P2 | Stateful contextual transformation operators | D03, D04, D05 | Pin factors, formulas and lag history; refuse missing context or cycles. |
+| I06 | P2 | Semantic accounting-boundary reconciliation | I05, E03 | Preserve raw facets, adjustment evidence and explicit incompatibility diagnostics. |
+| I07 | P2 | Spatial covariance and stochastic crosswalks | I02, C03, D06 | Conserve totals and covariance under fixed W; require stochastic model or refuse. |
+| I08 | P2 | Functorial migration and path-consistency proofs | A04, B04, E04 | Bounded structural checks; reject inconsistent paths and do not infer numerical conservation. |
+| J01 | P2 | External dataset references and capabilities | F05, G03 | Pinned authorized assets, complete subset contract, explicit exactness and output limits. |
+| J02 | P2 | Polytope/GribJump extraction profile | J01, I04 | Point/polygon/trajectory parity; reject unsupported shape or incomplete extraction. |
+| J03 | P2 | Zarr v3, VirtualiZarr and Icechunk profile | J01 | Pin codec, references and snapshot retention; reject stale or missing objects. |
+| J04 | P2 | Iceberg and geospatial lakehouse profile | J01, G01 | Pin schema, CRS and snapshot; validate bounded subset semantics. |
+| J05 | P2 | Shard-level Merkle provenance | J01, D05 | Verify digests and reconstruct selected cells; report actual total lineage overhead. |
+| K01 | P2 | Forecast initialization and lead time | D01, D02 | Distinct initialization/valid/transaction coordinates and calendar-aware lead time. |
+| K02 | P2 | Worldline and scenario identity | A02, K01 | Pin model, run, member and forcing; refuse implicit scenario union. |
+| K03 | P2 | Explicit counterfactual contrasts | K02, I05, D06 | Declare paired worlds, estimator, conditioning and uncertainty; refuse unpaired comparison. |
+| K04 | P2 | Signed Z-set change contracts and replay | D02, E04 | Validate atomic replacements, retractions, idempotency, revision order and replay. |
+| K05 | P2 | Incremental operator equivalence | K04, B01 | Prove parity with batch; nonlinear state or explicit recomputation; bounded resources. |
+| K06 | P2 | OMS/SensorThings observing-system lineage | K04, A03, D05 | Pin sensor/process/QC and coverage; surface degradation; validate correction evidence. |
+| K07 | P2 | Historical gazetteers and geopolitical perspectives | G01, B03, C02, D02 | Time-valid attestations and perspective-indexed partitions; reject double-counting. |
+| L01 | P2 | Differential-privacy mechanism and bias metadata | A03, D06 | Preserve release/invariants and uncertainty; distinguish modeled bias from empirical TDA. |
+| L02 | P2 | Federated enclave capability and trust contracts | E04, J01 | Enforce host-local authorization and bounded authorized execution; deny raw export. |
+| L03 | P2 | Privacy-budget and disclosure policy interfaces | L01, L02 | Custodian ledger, atomic release policy, revocation and retry tests; fail closed. |
+| L04 | P2 | Signed federated aggregate evidence | L02, L03, J05 | Verify issuer, scope, digest, expiry; reject tampering or unauthorized evidence. |
+| L05 | P2 | Agent commensurability and ambiguity APIs | H01, H02, I02, K02 | Return obligations and explicit choices; no implicit mapping approval. |
+| L06 | P2 | Planetary proof manifests and agentic conformance | H04, L04, L05 | Bounded reproducible manifests and refusal benchmark; protect private metadata. |
+
 ## Prioritization rationale
 
-Foundation (P0): measure signatures, missingness, grain, aggregation and mapping relations improve correctness and breadth with moderate to high effort. Hierarchy summarizability is high-risk and follows algebra/topology. P1 adds bitemporal revisions, unit analysis, provenance, selected exchange profiles and proof-producing cross-grain planning; cross-grain execution has high correctness risk and must wait for its prerequisites. Uncertainty, spatial allocation and CF/arrays are high-effort P2 work. Materialization/cost optimization and streaming remain P2/P3 follow-up research, not among the 35 scopes; automatic ontology matching is assistive only.
+Foundation (P0): measure signatures, missingness, grain, aggregation and mapping relations improve correctness and breadth with moderate to high effort. Hierarchy summarizability is high-risk and follows algebra/topology. P1 adds bitemporal revisions, unit analysis, provenance, selected exchange profiles and proof-producing cross-grain planning; cross-grain execution has high correctness risk and must wait for its prerequisites. Uncertainty, spatial allocation and CF/arrays are high-effort P2 work. I–L add 26 P2 planetary candidates without displacing P0 work. Virtualized execution and incremental contracts are now explicitly scoped; further materialization/cost optimization and streaming scale remain follow-up research. Automatic ontology matching is assistive only. Phase edges are thematic, not barriers; individual prerequisites govern.
 
 ## Execution rules
 
 Select dependency-ready scopes for independent PRs; if a prerequisite is not landed, explicitly stack or defer. Reconcile actual code, tests and open PRs before selecting the next wave. Every scope includes positive, refusal, ambiguity and provenance fixtures from the [conformance suite](conformance-suite.md), plus compatibility and resource-budget checks where relevant. Keep v1 strict; new serialized versions require migration contracts. Do not introduce core network, database, authorization, catalog search, RDF reasoning, geospatial or array storage dependencies. Adapters remain optional and host-owned where appropriate.
 
 Track implementation state here or in linked follow-up plans using stable IDs. A merged planning PR does not mark runtime work complete. [Research problems](../research/research-problems.md) may block implementation until evidence exists.
+
+## Planetary horizon gates
+
+I: support algebra, structural migration, contextual reconciliation and covariance; J: bounded external execution and verifiable retained lineage; K: forecast/worldline semantics and replay; L: sovereign disclosure and agent manifests. Each scope requires the standard positive/refusal/ambiguity/provenance tests and relevant [planetary gates](planetary-conformance.md). Profiles are not commitments to external engine implementation or production benchmarks. The research's 1 PB/day metadata calculation is a modeled leaf budget, not a throughput or total-overhead claim.

@@ -12,4 +12,15 @@ Status: open questions; these are research hypotheses, not claims of solved prob
 | R06 | Source conflict and preference governance | Compare competing facets with explicit user policies; preserve alternatives and explain choices without opaque ranking |
 | R07 | Machine-readable analytical proof obligations | Construct independently checkable plan guarantees; test whether agents can distinguish valid operations, assumptions and refusals |
 
+| R08 | Support algebra across spatial and temporal domains | Characterize additive measures, integrals and support-specific reductions. |
+| R09 | Numerical guarantees from categorical migration | Separate path consistency from multiplicity and measure preservation. |
+| R10 | Scalable stochastic crosswalk covariance | Compare sparse/structured covariance to exact small fixtures. |
+| R11 | Sufficient distributed provenance granularity | Reconstruct cells from retained assets and measure total overhead. |
+| R12 | Exact incremental operators and retractions | Compare batch and signed updates under revision changes. |
+| R13 | Formal factual/counterfactual comparison | Specify pairing, estimator, assumptions and non-identifiability. |
+| R14 | Privacy post-processing bias | Derive release-specific warnings or bounds with reproducible fixtures. |
+| R15 | Coexisting geopolitical perspectives | Prove partition correctness without adjudicating sovereignty. |
+| R16 | Verifiable sovereign execution guarantees | Test signed evidence, trust, revocation and disclosure boundaries. |
+| R17 | Agentic scientific semantic correctness | Benchmark valid intent, ambiguity, refusal and reproducible proofs. |
+
 Research should establish falsifiable invariants and explicit failure cases before widening the runtime. Publish experiments and negative results where useful. [Conformance design](../planning/conformance-suite.md) and [engineering roadmap](../planning/roadmap.md) distinguish research from delivery.

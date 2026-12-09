@@ -41,3 +41,48 @@ Research baseline: December 8, 2026. Links below are primary specifications, aut
 ## Evidence limits
 
 Primary documentation and bibliographic search results were consulted for the survey. The W3C vocabulary references, Cube Schema and UCUM were additionally checked against their specification pages. The Global Cube citation was verified against Springer. The Lenz/Shoshani DOI was corroborated by bibliographic records, although the DOI resolver could not be opened directly. Not every linked page or DOI was independently opened in full. No proprietary engine internals or runtime conformance were tested. Treat the matrix as documented architecture; revisit evidence when implementing a profile.
+
+## Planetary research references (December 2026)
+
+Primary-source records/specification descriptions checked against retrieved publisher, author or project results. Full text and all historical release metadata were not independently audited. Pin exact versions before implementation.
+
+### Earth twins and observation
+
+- ECMWF, [DestinE overview](https://destine.ecmwf.int/about/), [phase three](https://destine.ecmwf.int/news/phase-three-of-destination-earth-confirmed/), [supercomputing estimates](https://destine.ecmwf.int/supercomputers/), [engine](https://destine.ecmwf.int/digital-twin-engine/) and [2026 simulations](https://destine.ecmwf.int/news/new-destine-climate-digital-twin-simulations-available/).
+- NASA ESTO, [Earth System Digital Twins](https://esto.nasa.gov/earth-system-digital-twin/).
+- ECMWF, [AIFS operational announcement](https://www.ecmwf.int/en/about/media-centre/news/2025/ecmwfs-ai-forecasts-become-operational), [ensemble announcement](https://www.ecmwf.int/en/about/media-centre/news/2025/ecmwfs-ensemble-ai-forecasts-become-operational), [version history](https://confluence.ecmwf.int/spaces/UDOC/pages/599165907/AIFS%2BVersion%2BHistory), [AI-DOP real-time research, November 3, 2026](https://www.ecmwf.int/en/about/media-centre/aifs-blog/2026/observations-forecasts-bringing-ai-dop-real-time).
+- ECMWF, [ERA5T release cadence](https://www.ecmwf.int/en/about/media-centre/news/2026/era5t-reanalysis-data) and [ERA5/ERA5T documentation](https://confluence.ecmwf.int/pages/viewpage.action?pageId=488287070).
+- van Vuuren et al., [The Scenario Model Intercomparison Project for CMIP7](https://gmd.copernicus.org/articles/19/2627/2026/), GMD 19 (2026); [WCRP CMIP7](https://www.wcrp-cmip.org/cmip-phases/cmip7/).
+- Additional landscape leads, not independently validated here: NOAA observing twin, NASA EIS, EO platforms (Earth Engine, Planetary Computer, Open Data Cube, Euro Data Cube, openEO, STAC), Earth-2, NeuralGCM, WeatherNext, Aurora. Avoid precise capability, deployment or speed comparisons until primary project evidence is pinned.
+
+### Mathematical and spatial foundations
+
+- Werner Kuhn, [Core concepts of spatial information for transdisciplinary research](https://doi.org/10.1080/13658816.2012.722637), IJGIS 26 (2012).
+- Hurtado, Mendelzon and collaborators, [Capturing summarizability with integrity constraints in OLAP](https://doi.org/10.1145/1093382.1093388), ACM TODS (2005).
+- David I. Spivak, [Functorial data migration](https://arxiv.org/abs/1009.1166), preprint; [published article](https://www.sciencedirect.com/science/article/pii/S0890540112001010), Information and Computation (2012).
+- OGC [DGGS](https://www.ogc.org/standards/dggs/), [Moving Features](https://www.ogc.org/standards/movingfeatures/), [OMS / ISO 19156:2023](https://www.ogc.org/standards/om/), [SensorThings 2.0 announcement](https://www.ogc.org/announcement/sensorthings-api-version-2-0-standard/).
+- H3, [hierarchical containment](https://h3geo.org/docs/library/containment/). CF 1.13 link above; UGRID, HEALPix, xdggs, MobilityDB and Scheider's support-semantics research are additional profile leads requiring version-specific validation.
+
+### Virtual assets and incremental execution
+
+- ECMWF, [Polytope/GribJump](https://destine.ecmwf.int/news/polytope-navigating-destination-earth-digital-twins-data-deluge/) and [2026 extraction discussion](https://www.ecmwf.int/en/about/media-centre/focus/2026/polytope-making-access-weather-and-climate-data).
+- [Zarr v3 sharding codec](https://zarr-specs.readthedocs.io/en/latest/v3/codecs/sharding-indexed/index.html), [VirtualiZarr (including Kerchunk references)](https://virtualizarr.readthedocs.io/en/stable/), [Icechunk specification](https://icechunk.io/en/stable/spec/), [Apache Iceberg table specification](https://iceberg.apache.org/spec/) (v3 geospatial types).
+- Budiu et al., [DBSP: Automatic Incremental View Maintenance for Rich Query Languages](https://doi.org/10.14778/3587136.3587137), PVLDB (2023); [Feldera introduction](https://docs.feldera.com/sql/intro/).
+- McSherry et al., [Differential dataflow](https://www.microsoft.com/en-us/research/publication/differential-dataflow/), CIDR (2013). Materialize is a candidate adapter; no tested integration.
+
+### Accounting, privacy and geography
+
+- Grassi et al., [Harmonising the land-use flux estimates of global models and national inventories for 2000–2020](https://essd.copernicus.org/articles/15/1093/2023/), ESSD 15 (2023), doi:10.5194/essd-15-1093-2023. Published abstract confirms residual gap 0.3 GtCO2/yr after -6.4 adjustment.
+- Lynch, Cain, Pierrehumbert and Allen, [Demonstrating GWP*](https://doi.org/10.1088/1748-9326/ab6d7e), ERL (2020). Exact formula/version must be pinned and independently checked before implementation.
+- US Census Bureau, [2020 Census Disclosure Avoidance System TopDown Algorithm](https://www.census.gov/library/working-papers/2022/adrm/CED-WP-2022-002.html) (2022).
+- [World Historical Gazetteer attestations](https://docs.whgazetteer.org/content/v4/data-model/attestations.html), [Overture divisions](https://docs.overturemaps.org/guides/divisions/) and [hierarchies](https://docs.overturemaps.org/schema/reference/divisions/types/hierarchy/).
+
+### Trust and agentic science
+
+- Gaia-X, [architecture 3.1 trust framework](https://docs.gaia-x.eu/technical-committee/architecture-document/latest/trust_framework_architecture/) and [Danube context](https://docs.gaia-x.eu/technical-committee/architecture-document/25.11/gaia-x_context/).
+- Kuznetsov et al., [From FAIR to AWARE: Data Readiness for Agentic AI in the Earth Sciences](https://arxiv.org/abs/2611.25209), November 2026 preprint (abstract/metadata checked).
+- [ESM-Bench: A Benchmark for Evaluating Whether AI Agents Understand Earth System Model Physics and Code](https://arxiv.org/abs/2611.28477), November 2026 preprint (bibliographic record checked).
+
+### Evidence limitations and corrections
+
+Source-specific performance and recent emissions/budget figures in the supplied research are not independently reproduced; omit them as factual gates. The covariance and clipping Monte Carlo illustrations lack complete fixture parameters and are explicitly non-reproducible as supplied. Unit arithmetic is recomputed in [virtual execution](../planning/virtualized-execution.md); synthetic fixtures distinguish model assumptions from real Census behavior. Operational AI-DOP deployment, exact GERS reset claims and specific model comparison figures are not established by retrieved primary evidence. No claims of Gaia-X compliance, tested planetary execution, or universal absence of competitor safeguards.

@@ -49,3 +49,7 @@ xarray uses labeled N-dimensional arrays; CF specifies physical quantities, unit
 Gapminder DDF uses concepts, entities, datapoints and DDFQL. Data USA/Tesseract exposes cubes with dimensions, levels and measures. OWID is primarily a curated indicator and publication pipeline with metadata and semantic search. World Bank source metadata and UN SDG structures illustrate the importance of disaggregation and provider-specific definitions. FRED/ALFRED distinguishes observation dates from real-time vintage periods. These systems supply fixtures and adapter candidates, not a reason to import every provider into core.
 
 See [bibliography](references.md) and [semantic foundations](statistical-semantics.md).
+
+## Planetary systems
+
+The [planetary landscape](planetary-digital-twin.md) adds a separate comparison of Earth digital twins, EO platforms, AI forecasting, statistical systems and proposed UDC. Do not interpret either matrix as an exhaustive runtime audit.
