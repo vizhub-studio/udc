@@ -24,6 +24,18 @@ Each new capability requires positive, refusal, ambiguity and provenance asserti
 | T16 | Microdata | Authorized aggregates or controlled statistical service | Expose unrestricted individual data |
 | T17 | Conflicting providers (Data Commons facets) | Expose alternatives or explicit policy | Silently pick/deduplicate |
 | T18 | Ordinal survey response | Ordered categories; supported median/mode | Sum category codes |
+| T19 | Global carbon stocktake | Versioned managed-land reconciliation with raw facets | Implicit accounting equivalence |
+| T20 | Methane warming policy | Pinned stateful formula and lag history | Static metric substitution or missing lag |
+| T21 | Live flood exposure | Conservation, covariance and privacy warning | Naive allocation or unqualified bias |
+| T22 | Direct-observation AI forecast | Sensor lineage and explicit QC retraction | Silent observing-regime equivalence |
+| T23 | ERA5T to ERA5 revision | Retained as-of vintage and signed replay | Overwrite prior snapshot silently |
+| T24 | CMIP6 to CMIP7 seam | Distinct worldlines and forcing metadata | Implicit scenario splice |
+| T25 | Extreme event attribution | Explicit paired counterfactual contrast | Pool distinct worlds |
+| T26 | Maritime storm routing | Trajectory/field sampling with identity | Implicit static rasterization |
+| T27 | Disputed territory GDP | Pinned perspective and boundary partition | Multi-parent double-counting |
+| T28 | Deep historical climate | Time-valid place attestations | Modern boundary assumed for historical place |
+
+T19–T28 extend the canonical suite; detailed planetary and infrastructure gates are in [planetary conformance](planetary-conformance.md).
 
 ## Minimal regression fixtures
 

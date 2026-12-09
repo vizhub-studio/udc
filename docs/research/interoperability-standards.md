@@ -28,3 +28,20 @@ Additional profiles may cover Data Commons statistical variables and facets, DDF
 Start with a metadata-only experiment; then bounded observation exchange; then import/export round-trip tests. Pin artifact revisions and external vocabulary versions. Require explicit IRI/identifier resolution supplied by the host. Validate structure and compare semantic signatures, keys, value states, evidence and numerical results. Reject unsupported transformations or report losses before approval. Keep optional packages independent from the zero-runtime-dependency kernel.
 
 See [primary references](references.md), [current semantic web interoperability](../semantic-web-interoperability.md) and [roadmap](../planning/roadmap.md).
+
+## Proposed planetary profiles
+
+| Profile | Semantics and boundary |
+| --- | --- |
+| CF/UGRID and DGGS | Support, mesh, cell measures, CRS; logical index is not geometric partition |
+| OGC Moving Features | Trajectory identity, support and sampling |
+| OMS/SensorThings | Observation process, sensor and sampling facets; pin supported version |
+| CMIP7 controlled vocabularies | Experiment, model, member and forcing identity |
+| WHG and Overture | Dated attestations, revisioned aliases and perspective |
+| Polytope/GribJump | Feature extraction with declared exactness and completeness |
+| Zarr/Icechunk/VirtualiZarr/Kerchunk | Virtual chunk references, snapshot and retention |
+| Iceberg/GeoParquet | Typed vector assets, CRS and table revision |
+| DBSP/Differential Dataflow | Signed change and replay contract, external state |
+| Gaia-X-aligned enclave | Host trust, local compute and policy evidence |
+
+These are design candidates, not standards compliance or implemented support. See [references](references.md), [planetary architecture](../planning/planetary-architecture.md) and [virtual execution](../planning/virtualized-execution.md).

@@ -126,3 +126,7 @@ Uncertainty binds estimates to confidence intervals, variance, covariance or rep
 Result cells reference immutable source snapshots, mapping/hierarchy revisions, operation versions, weights, operands, aggregation states and warnings. Use a bounded DAG with deterministic identifiers and controlled provenance access. Preserve the terminal-result rule and current v1 behavior; future serialized contracts require explicit versioning and migration fixtures.
 
 See [foundations](../research/statistical-semantics.md), [planner](semantic-query-planner.md), [conformance](conformance-suite.md), and [roadmap](roadmap.md).
+
+## Planetary extensions
+
+The [planetary architecture](planetary-architecture.md) extends the proposed measurement specification with explicit spatial support, reference frames, operation-specific extensivity, forecast origin, worldline identity, observing-system and privacy metadata. It does not replace the current model. Keep sovereign trust, execution and asset retention outside the kernel.

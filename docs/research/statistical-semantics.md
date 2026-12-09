@@ -38,3 +38,7 @@ Geographic identity differs from geometry, CRS and boundary edition. A weighted 
 Every derived cell should reference immutable inputs, semantic revisions, operations, weights, aggregation state and applicable assumptions. A derivation DAG need not embed raw source data. An unpinned method, undisclosed source choice or inaccessible evidence must not be presented as proof.
 
 See [research problems](research-problems.md), [semantic architecture](../planning/semantic-architecture.md) and [conformance cases](../planning/conformance-suite.md).
+
+## Planetary generalization
+
+[Spatial support algebra](spatial-support-algebra.md) distinguishes extensive and intensive reductions per axis and operation. [Categorical migration](categorical-data-migration.md) adds path consistency without claiming numerical conservation from structural equivalence. [Cross-domain fusion](cross-domain-fusion.md) extends covariance, contextual conversions and privacy metadata. [Epistemic coordinates](epistemic-time.md) separate time, forecasts, vintages and worldlines.

@@ -20,3 +20,15 @@ The opportunity is a portable semantic correctness layer, not another database o
 For current behavior, consult [concepts](../concepts.md), [OLAP](../olap.md), [query v1](../query-language.md), [temporal observation semantics](../temporal-observation-semantics.md), and [limits](../limitations.md).
 
 The comparison is based on documented architectures, not exhaustive runtime evaluations. Neither novelty, patentability, nor performance superiority is claimed.
+
+## Planetary research extension
+
+The Digital Twin for Earth is a long-term stress test, not a new runtime claim.
+
+- [Planetary landscape](planetary-digital-twin.md)
+- [Spatial support algebra](spatial-support-algebra.md)
+- [Categorical data migration](categorical-data-migration.md)
+- [Epistemic coordinates](epistemic-time.md)
+- [Cross-domain fusion](cross-domain-fusion.md)
+
+The [planetary planning architecture](../planning/planetary-architecture.md) extends the earlier research while preserving its dependency-free kernel.

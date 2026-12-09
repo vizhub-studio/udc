@@ -81,3 +81,7 @@ Separate intent, validated semantic plan and physical plan. Push down only opera
 Suggested host-facing capability APIs (not implemented): searchConcepts, describeMeasure, describeDimension, findCompatibleMeasures, explainCoverage, proposeMapping, validateQueryIntent, plan, explain, execute. Agents may propose mappings with evidence/confidence, never approve them implicitly. Explanations must expose assumptions, alternatives, version pins and refusals; reproducible manifests identify inputs and policy without leaking credentials or unauthorized metadata.
 
 See [architecture](semantic-architecture.md) and [conformance suite](conformance-suite.md).
+
+## Planetary proof obligations
+
+Extend the guarantee contract with support/coverage, conservation, covariance, accounting-boundary transformation, trajectory interpolation, worldline and vintage compatibility, and external capability evidence. Structural path consistency is necessary but not sufficient for analytical correctness. Explicit approximation requires a declared tolerance and method. See [planetary architecture](planetary-architecture.md), [virtualized execution](virtualized-execution.md), [incremental execution](incremental-execution.md) and [sovereign federation](sovereign-federation.md). Host policy and disclosure must be rechecked at execution and release; no semantic guarantee grants authorization.
