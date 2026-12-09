@@ -136,6 +136,8 @@ export interface MeasureFieldMapping {
   field: string;
   measure: MeasureDefinition;
   scale: number;
+  /** Exact source tokens (after trimming) explicitly representing unavailable values. */
+  missingValueTokens?: readonly string[];
   observationTime?: ObservationTimeMapping;
 }
 export interface SemanticSchema {

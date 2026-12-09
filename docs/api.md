@@ -122,3 +122,7 @@ The implementation deliberately rejects unknown or non-equivalent identifiers, d
 Failures throw a typed `UdcError` carrying a `UdcErrorCode` (`INVALID`, `LIMIT`, `DUPLICATE`, `UNRESOLVED`, `CONFLICT`, `INCOMPATIBLE`). `UDC_LIMITS` exposes the resource ceilings; inputs over budget fail rather than truncate. Low-level `assertId` and `assertBound` raise the same errors.
 
 See also [geographic datasets](geographic-datasets.md) and the [query walkthrough](query-walkthrough.md).
+
+### Source measure missing-value tokens
+
+A physical `MeasureFieldMapping` may declare `missingValueTokens: ["..."]`. Exact, case-sensitive matches after trimming source text become a present null measure value with normal source provenance. The policy is per field, including qualified fields; it is not a global vocabulary. Empty cells retain their existing behavior. Tokens must be nonempty, trimmed, unique, nonnumeric strings (at most 32 tokens, each at most 128 characters). Undeclared malformed values still fail. The schema author must change the schema revision when this policy changes. Null is not zero or an absent coordinate; existing aggregation rules apply.
