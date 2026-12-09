@@ -1,0 +1,23 @@
+\chapter{A proof-producing semantic planner}
+\label{ch:planner}
+\section{Separation of responsibilities}
+The semantic planner receives declarative analytical intent and a catalog of authorized source capabilities. A host manages acquisition, review, identity, licensing, credential and disclosure policy. The kernel resolves semantic identities and revisions, constructs candidate transformations and checks their obligations. External adapters implement physical operations; a client presents results, alternatives and refusals. Specialized solvers, storage, visualization, network access and cryptography are not dependencies of the core.
+
+\fig{architecture}{Proposed responsibility boundaries: intent and catalog precede semantic planning, which either refuses or emits a validated plan. External execution and evidence verification remain separate.}{architecture}
+
+\section{From intent to evidence}
+Given intent $Q$, catalog $C$ and explicit decisions $P$, a planner returns either a plan $\mathcal P$ with proof obligations discharged or a diagnostic $D$:
+\[
+\operatorname{plan}(Q,C,P)\in\{\mathcal P,D\}.
+\]
+A diagnostic carries a stable code, scope, conflicting identities, evidence and candidate remedies. A semantic plan is independent of its physical execution. A provider may implement a different physical algorithm only if its capability contract preserves the required semantics, grain, support, completeness and provenance. Revalidate the returned evidence, authorization and revisions.
+
+A guarantee is an evidence-bearing statement scoped to a particular operation and inputs. Its prerequisites distinguish a theorem from an assumed stochastic model, a checked invariant, an empirical estimate, a provider attestation or an unresolved claim. Mathematical validity conditional on a model does not establish that the model is appropriate.
+
+\section{Proof obligations}
+Canonical joins require compatible dimensions, reviewed mappings and keys. Union requires equivalent measurement signatures and explicit overlap/conflict policies. Cross-grain integration requires safe pre-aggregation, verified many-to-one enrichment or a declared weighted bridge. Temporal resampling requires support, calendar and an explicit method. Ratios require compatible denominators and zero policy. Source selection requires a stated preference or an ambiguity resolution. Geographic reallocation requires support, additive measure basis and approved weights.
+
+The proposed planetary extension adds uncertainty representation, accounting reconciliation, worldline alignment, perspective partitioning, privacy utility, reproducibility and external evidence. These are not all implemented in the current v1 API. A result with a manifest is not automatically a verified result. Refusal is an explicit output rather than an exceptional failure: a descriptive comparison may be permitted while a causal or comparable numerical claim is refused.
+
+\section{Related semantic layers}
+Cube, MetricFlow and Looker address governed measures, relationships, join paths and fanout at the database semantic layer \citep{cube,metricflow,looker}. OLAP4LD and Global Cube research explored multidimensional linked data across sources \citep{globalcube}. UDC's proposed portable semantic contract is complementary: it can validate a bounded plan before SQL, arrays or other execution engines run. This is an architectural comparison, not an exhaustive product audit or a claim of unique novelty.

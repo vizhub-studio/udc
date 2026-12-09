@@ -1,0 +1,25 @@
+\chapter{A semantic ontology of observations}
+\label{ch:ontology}
+\section{Concept, specification and facet}
+Let a measurement concept denote what is being studied: population, emissions or income. A measurement specification defines the population universe, estimator, statistic, physical quantity kind, unit, method, qualifiers and support. A facet identifies a source, release, model realization or scenario. These layers are independent. A population stock observed on January 1 and a stock observed on July 1 can share a concept without sharing observation support. A facet may qualify comparability, not merely identify a provider.
+
+We write a proposed observation as
+\[
+o=(m,\boldsymbol{c},s,v,q,r,\pi),
+\]
+where $m$ is the measurement specification, $\boldsymbol{c}$ is a canonical coordinate, $s$ is spatiotemporal support, $v$ is the typed value, $q$ its qualifications (including uncertainty and quality), $r$ a source and revision context, and $\pi$ a derivation reference. A coordinate is a finite assignment of dimensions and roles to canonical members. For bilateral trade, origin and destination have distinct roles even if they share a country vocabulary.
+
+\fig{ontology}{A measurement concept is distinct from its specification and source facets. Coordinate, support, value state and revision form the context of the observation.}{ontology}
+
+\section{Identity, vocabularies and concordances}
+A vocabulary contains source codes; a dimension defines a semantic axis; a member represents canonical identity in that axis. Source codes include their vocabulary and revision. A concordance supplies reviewed mappings with declared relation, evidence and effective interval. Exact identity, close match, narrower/broader, overlap and weighted allocation are different relations. An approximate geographic match must not become exact through transitive closure.
+
+In a proposed typed model, an edge is $(a,b,k,w,e,t)$: source and target references, relation kind, optional weight, review evidence and temporal validity. Identity resolution accepts only approved equivalences under the selected revision. Nonidentity mappings are transformation candidates and require operation-specific justification. Distinct source spellings may represent the same canonical numeric coordinate, but units and interval interpretations remain meaningful.
+
+\section{Values, grain and provenance}
+Distinguish absence of a coordinate from an observation with a missing or suppressed value, a structural zero, an estimated value and a not-applicable result. A provisional estimate can be present with quality flags. Null is not zero. Suppression must not be reversed through unsafe derived aggregates.
+
+A grain $G$ is a set of coordinate roles that, within a specified measurement/facet context, determines a fact. A functional dependency $G\to a$ asserts that two facts agreeing on $G$ agree on attribute $a$. Validation is scoped to an actual relation and revision; observing no collisions in a sample does not prove a universal dependency. Derived cells should retain source snapshots, original coordinates and rows, mapping and hierarchy revisions, operation versions, sufficient states and assumptions, subject to authorization.
+
+\section{Interoperability}
+SDMX supplies data structure definitions, concepts, codelists, constraints and agency revisions \citep{sdmx}. Data Commons separates statistical variables from observation facets \citep{datacommons}. RDF Data Cube models dimensions, measures, attributes, slices and integrity constraints \citep{rdfcube}; Cube Schema and QB4OLAP add shape and analytical vocabulary precedents \citep{cubeschema,qb4olap}. SKOS distinguishes mapping relations, PROV-O expresses lineage, OWL-Time supplies temporal concepts, and CSVW and JSON-stat support exchange \citep{skos,provo,owltime,csvw,jsonstat}. None is automatically a complete executable semantic proof system. Bounded, loss-aware adapters must explicitly distinguish preserved semantics, unsupported constructs and host responsibilities. Wikidata is a discovery source whose statements, qualifiers and references require review; it is not automatic canonical authority.

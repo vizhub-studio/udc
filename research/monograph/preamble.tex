@@ -1,0 +1,28 @@
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{graphicx,booktabs,longtable,array,tabularx}
+\usepackage{xcolor}
+\usepackage[round,authoryear]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,pdftitle={The Universal Data Cube},pdfauthor={UDC research project}}
+\graphicspath{{build/figures/}}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.15em}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\newtheorem{proposition}{Proposition}[chapter]
+\newtheorem{definition}{Definition}[chapter]
+\newtheorem{example}{Example}[chapter]
+\newcommand{\UDC}{\textsc{UDC}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\fig}[3]{\begin{figure}[htbp]\centering\includegraphics[width=.98\linewidth]{#1.pdf}\caption{#2}\label{fig:#3}\end{figure}}
+\newcommand{\contract}[1]{\paragraph{Proposed contract.}#1}
+\newcommand{\limit}[1]{\paragraph{Limits.}#1}
