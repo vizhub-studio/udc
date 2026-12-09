@@ -1,6 +1,7 @@
 import {
   assertBound,
   assertId,
+  assertMemberId,
   assertUnit,
   UDC_LIMITS,
   UdcError,
@@ -39,8 +40,13 @@ function ids(
   limit: number,
   label: string,
   unique = true,
+  memberIds = false,
 ): string[] {
-  const result = arr(value, limit, label).map(id);
+  const result = arr(value, limit, label).map((value) => {
+    if (!memberIds) return id(value);
+    assertMemberId(value);
+    return value;
+  });
   if (unique && new Set(result).size !== result.length)
     throw new UdcError("DUPLICATE", "Duplicate " + label);
   return result;
@@ -151,7 +157,7 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
       if (seen.has(dim))
         throw new UdcError("DUPLICATE", "Duplicate dimension filter");
       seen.add(dim);
-      ids(f.memberIds, UDC_LIMITS.rows, "members", false);
+      ids(f.memberIds, UDC_LIMITS.rows, "members", false, true);
     }
   }
   if (q.reductionOrder !== undefined)
@@ -242,7 +248,7 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
     );
     id(drilldown.hierarchyKey);
     id(drilldown.revision);
-    id(drilldown.parentMemberId);
+    assertMemberId(drilldown.parentMemberId);
   }
   if (q.rollups !== undefined) {
     const seen = new Set<string>();
@@ -257,7 +263,7 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
         throw new UdcError("DUPLICATE", "Duplicate rollup hierarchy");
       seen.add(key);
       id(rollup.revision);
-      if (!ids(rollup.targetMembers, UDC_LIMITS.rows, "rollup targets").length)
+      if (!ids(rollup.targetMembers, UDC_LIMITS.rows, "rollup targets", true, true).length)
         invalid("empty rollup targets");
     }
   }

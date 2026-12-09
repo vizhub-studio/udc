@@ -6,7 +6,11 @@ import type {
   SourceMemberRef,
 } from "./types";
 import { getCellKey } from "./coordinate";
-import { sourceMember, type TemporalOptions } from "./temporal";
+import {
+  compileConstantTemporalDimensions,
+  sourceMember,
+  type TemporalOptions,
+} from "./temporal";
 import { validateSemanticSchema } from "./semantic-schema";
 import { compileMeasureQualifiers } from "./measure-qualifiers";
 import { resolveObservationTime } from "./observation-time";
@@ -46,6 +50,10 @@ export function createCube(
       ? (rows.columns as string[])
       : Object.keys(rows[0] ?? {});
   validateSemanticSchema(schema, columns);
+  const constants = compileConstantTemporalDimensions(
+    schema.constantTemporalDimensions,
+    schema.dimensions,
+  );
   const compiled = compileMeasureQualifiers(schema);
   assertBound(
     rows.length * compiled.tuples.length,
@@ -67,6 +75,8 @@ export function createCube(
         throw new UdcError("INVALID", "Missing dimension code");
       return sourceMember(mapping, code, options);
     });
+    for (const { member } of constants)
+      members.push({ ...member, temporal: { ...member.temporal } });
     return compiled.tuples.map((tuple) => {
       const coordinate = { members: [...members, ...tuple.members] };
       const cellKey = getCellKey(coordinate);
@@ -120,6 +130,7 @@ export function createCube(
             ? { ...x.dimension, numericUnit: x.numeric.unit }
             : x.dimension,
       ),
+      ...constants.map(({ dimension }) => dimension),
       ...compiled.dimensions,
     ],
     measures: compiled.measures,

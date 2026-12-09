@@ -12,6 +12,24 @@ A `SourceCube` stores `CodedMemberRef` values containing a dimension ID, code-li
 
 Coordinates use a stable, version-prefixed `udc-cell-v1:` key. They do not depend on process-local incrementing IDs or input member ordering.
 
+Canonical member identifiers can use Unicode letters, numbers and combining
+marks, such as `足立区`. Their spelling is exact: no transliteration, case
+folding or implicit Unicode normalization is performed. This does not establish
+equivalence between source codes; concordance evidence remains necessary for
+categorical mappings. See [the public API](api.md#canonical-member-identifiers).
+
+## Dataset-wide calendar coordinates
+
+A revision-pinned schema may declare the same known census date, reporting
+month or year for every row through `constantTemporalDimensions`. This is an
+ordinary native temporal member, not a synthetic input column or observation.
+It participates in filtering, coverage and same-grain joins like a
+column-derived period. Calendar membership is distinct from measurement
+timing, publication date and ingestion time; a stock measure does not become
+additive over time because its calendar coordinate is fixed.
+
+See [temporal observation semantics](temporal-observation-semantics.md).
+
 ## Directed member hierarchies
 
 `createHierarchy` constructs a pure, in-memory graph from explicit canonical

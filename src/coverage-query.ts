@@ -3,9 +3,13 @@ import {
   validateNumericRef,
   compareNumericIds,
 } from "./numeric-dimension";
-import { validateDimensionRepresentation } from "./temporal";
+import {
+  compileConstantTemporalDimensions,
+  validateDimensionRepresentation,
+} from "./temporal";
 import type {
   CellKey,
+  ConstantTemporalDimensionMapping,
   SourceMemberRef,
   TemporalMapping,
   NumericMapping,
@@ -42,11 +46,12 @@ export type CodedCoverageDimension = { dimension: Dimension } & (
   | { numeric: NumericMapping; temporal?: never; codelist?: never }
 );
 
-/** Dimension-only schema. Every dimension must name a code list. */
+/** Dimension-only schema supporting native and coded coordinates. */
 export interface CodedCoverageSchema {
   id: string;
   revision: string;
   dimensions: readonly DimensionFieldMapping[];
+  constantTemporalDimensions?: readonly ConstantTemporalDimensionMapping[];
 }
 
 /** Coded coordinates of one revision-pinned dataset. No values, no canonical identity. */
@@ -185,8 +190,8 @@ function normalizeSource(source: CoverageQuerySource): CoverageQuerySource {
 
 /**
  * Build a coded coverage source from pre-parsed rows. Unlike createCube this
- * needs no measures, and repeated rows are counted rather than rejected. Every
- * mapped dimension must name a code list; there are no half-mapped dimensions.
+ * needs no measures, and repeated rows are counted rather than rejected.
+ * Dimensions use coded, native temporal or numeric mappings, or fixed periods.
  */
 export function createCodedCoverageSource(
   rows: readonly Record<string, string>[],
@@ -199,7 +204,10 @@ export function createCodedCoverageSource(
     throw new UdcError("INVALID", "Missing coverage schema");
   assertId(schema.id, "schema");
   assertId(schema.revision, "schema revision");
-  if (!Array.isArray(schema.dimensions) || !schema.dimensions.length)
+  if (
+    !Array.isArray(schema.dimensions) ||
+    (!schema.dimensions.length && !schema.constantTemporalDimensions?.length)
+  )
     throw new UdcError("INVALID", "Coverage needs at least one dimension");
   assertBound(schema.dimensions.length, UDC_LIMITS.columns, "mapped columns");
   assertBound(rows.length, UDC_LIMITS.rows, "input rows");
@@ -217,8 +225,12 @@ export function createCodedCoverageSource(
     if ((rows.length || "columns" in rows) && !columns.includes(mapping.field))
       throw new UdcError("INVALID", "Missing mapped column");
   }
-  const dimensions = normalizeDimensions(
-    schema.dimensions.map((mapping) => {
+  const constants = compileConstantTemporalDimensions(
+    schema.constantTemporalDimensions,
+    schema.dimensions,
+  );
+  const dimensions = normalizeDimensions([
+    ...schema.dimensions.map((mapping) => {
       validateDimensionRepresentation(mapping);
       const { dimension, codelist, temporal, numeric } = mapping;
       return numeric
@@ -227,7 +239,8 @@ export function createCodedCoverageSource(
           ? { dimension, temporal }
           : { dimension, codelist: codelist! };
     }),
-  );
+    ...constants.map(({ dimension, temporal }) => ({ dimension, temporal })),
+  ]);
   const coordinates = rows.map((row) => {
     if (!row || typeof row !== "object")
       throw new UdcError("INVALID", "Invalid tabular row");
@@ -240,6 +253,8 @@ export function createCodedCoverageSource(
         throw new UdcError("INVALID", "Missing dimension code");
       return sourceMember(mapping, code, options);
     });
+    for (const { member } of constants)
+      members.push({ ...member, temporal: { ...member.temporal } });
     members.sort((a, b) => stable(a.dimensionId, b.dimensionId));
     return { members };
   });

@@ -3,8 +3,9 @@ import {
   validateNumericMapping,
   validateNumericDimension,
 } from "./numeric-dimension";
-import { UdcError, assertId } from "./limits";
+import { UDC_LIMITS, UdcError, assertBound, assertId } from "./limits";
 import type {
+  ConstantTemporalDimensionMapping,
   DimensionFieldMapping,
   SourceMemberRef,
   TemporalGranularity,
@@ -246,4 +247,55 @@ export function sourceMember(
     mapping.codelist.revision,
     value,
   );
+}
+
+const canonicalFormats: Record<TemporalGranularity, string> = {
+  year: "%Y",
+  quarter: "%Y-Q%q",
+  month: "%Y-%m",
+  day: "%Y-%m-%d",
+};
+
+/** Compile schema-owned values once, independently of the row parser. */
+export function compileConstantTemporalDimensions(
+  constants: readonly ConstantTemporalDimensionMapping[] | undefined,
+  physical: readonly DimensionFieldMapping[],
+) {
+  if (constants === undefined) return [];
+  if (!Array.isArray(constants)) return fail("Invalid constant temporal dimensions");
+  assertBound(physical.length + constants.length, UDC_LIMITS.columns, "mapped dimensions");
+  const ids = new Set(physical.map((m) => m.dimension.id));
+  return Array.from(constants as readonly ConstantTemporalDimensionMapping[], (entry) => {
+    if (
+      !entry ||
+      typeof entry !== "object" ||
+      Object.keys(entry).some((k) => k !== "dimension" && k !== "granularity" && k !== "period") ||
+      !entry.dimension ||
+      typeof entry.dimension.name !== "string" ||
+      !entry.dimension.name.trim() ||
+      !temporalGranularities.includes(entry.granularity)
+    )
+      return fail("Invalid constant temporal dimension");
+    const { dimension, granularity, period } = entry;
+    assertId(dimension.id, "dimension");
+    if (ids.has(dimension.id)) throw new UdcError("DUPLICATE", "Duplicate dimension");
+    ids.add(dimension.id);
+    if (typeof period !== "string" || period.length > 32)
+      return fail("Invalid constant temporal period");
+    validatePeriod(period, granularity);
+    const temporal = { granularity, format: canonicalFormats[granularity] };
+    validateDimensionRepresentation({ dimension, field: "validation", temporal });
+    const member: TemporalMemberRef = {
+      kind: "temporal",
+      dimensionId: dimension.id,
+      code: period.slice(granularity.length + 1),
+      period,
+      temporal,
+    };
+    return {
+      dimension: { ...dimension, temporalGranularity: granularity },
+      temporal,
+      member,
+    };
+  });
 }

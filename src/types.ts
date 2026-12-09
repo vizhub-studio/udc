@@ -77,6 +77,13 @@ export type DimensionFieldMapping = {
   | { temporal: TemporalMapping; codelist?: never; numeric?: never }
   | { numeric: NumericMapping; codelist?: never; temporal?: never }
 );
+/** Native calendar coordinate shared by every row of one source schema. */
+export interface ConstantTemporalDimensionMapping {
+  dimension: Dimension;
+  granularity: TemporalGranularity;
+  /** Canonical member ID, for example day:2020-10-01. Not an instant. */
+  period: string;
+}
 /** An explicit roll-up rule for non-null measure values. */
 export type AggregationOperator =
   "sum" | "count" | "average" | "none" | "min" | "max";
@@ -144,6 +151,7 @@ export interface SemanticSchema {
   id: string;
   revision: string;
   dimensions: readonly DimensionFieldMapping[];
+  constantTemporalDimensions?: readonly ConstantTemporalDimensionMapping[];
   measures: readonly MeasureFieldMapping[];
 }
 export interface MeasureProvenance {

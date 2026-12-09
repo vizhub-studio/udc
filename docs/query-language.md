@@ -128,7 +128,7 @@ The provider and hierarchy inputs must remain immutable during execution.
 | orderBy              | Ordered dimension or measure keys from the requested output                                              |
 | limit                | Global nonnegative integer cap on returned observations (at most 10,000)                                 |
 
-All identifiers are canonical semantic IDs. Dimension ranges are not inferred
+All identifiers are canonical semantic IDs. Member selections (including hierarchy parent and roll-up target members) accept Unicode canonical member IDs such as `足立区`; other IDs retain their existing ASCII rules. Matching is exact, without implicit Unicode normalization. Fixed native calendar members use the same filters and temporal ranges as column-derived members. Dimension ranges are not inferred
 from IDs; enumerate canonical members explicitly. Numeric comparisons, ranges,
 Boolean predicates and arithmetic use the existing structured operator types
 (see [OLAP contracts](olap.md)). A count roll-up is requested as

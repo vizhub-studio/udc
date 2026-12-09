@@ -7,7 +7,7 @@ import type {
 import type { Hierarchy } from "./hierarchy";
 import { getCellKey } from "./coordinate";
 import { diceCube, rollupCube, type CalculatedCube } from "./olap";
-import { assertBound, assertId, UDC_LIMITS, UdcError } from "./limits";
+import { assertBound, assertId, assertMemberId, UDC_LIMITS, UdcError } from "./limits";
 
 export type AnalyticalCube =
   CanonicalCube | AggregatedCube | SparseIntegratedCube | CalculatedCube;
@@ -56,7 +56,7 @@ export function drilldownCube(
       "INCOMPATIBLE",
       "Drill-down requires dense finer-grained observations",
     );
-  assertId(parentMemberId, "drill-down parent");
+  assertMemberId(parentMemberId, "drill-down parent");
   if (
     cube.dimensions.some(
       (d) => d.id === hierarchy.dimensionId && d.numericUnit !== undefined,

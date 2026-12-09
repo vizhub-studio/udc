@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed calendar coordinates and Unicode canonical members
+
+- Add optional `constantTemporalDimensions` to `SemanticSchema` and `CodedCoverageSchema`. A revision-pinned year, quarter, month or day attaches to each real row without a physical date column, parser or codelist. Reject incompatible periods and duplicate axes; preserve value and coverage semantics and measurement timing.
+- Accept international canonical member identifiers such as `足立区` in coordinate construction, concordance, queries, hierarchy traversal, and OLAP selection. `assertMemberId` permits Unicode letters, numbers and combining marks with the existing separators and 128 UTF-16 code-unit bound. Identities are exact, with no case folding or Unicode normalization; other semantic/resource IDs retain their existing ASCII contract.
+- Add Tokyo ward snapshot regression coverage, including querying a Japanese canonical identifier, native temporal coverage, and parity with a physical date column. No production dependencies or mandatory schema migration.
+
 ### Symbolic measure units
 
 - Accept nonblank unit labels such as `%`, `°C`, `kg/m²`, and `$` throughout semantic schema validation, query planning, aggregation, integration and calculated measures. Units are limited to 128 UTF-16 code units, without surrounding whitespace or control characters, and preserved exactly.

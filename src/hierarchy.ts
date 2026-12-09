@@ -1,6 +1,6 @@
 import type { CodedMemberRef, DatasetSnapshot, Member } from "./types";
 import { memberIdentity } from "./coordinate";
-import { assertBound, assertId, UDC_LIMITS, UdcError } from "./limits";
+import { assertBound, assertId, assertMemberId, UDC_LIMITS, UdcError } from "./limits";
 
 /** Evidence for one asserted row-level parent/child relationship. */
 export interface HierarchyProvenance {
@@ -217,7 +217,7 @@ export function createHierarchy(
   }
   const memberId = (member: Member | string): string => {
     if (typeof member === "string") {
-      assertId(member, "hierarchy member");
+      assertMemberId(member, "hierarchy member");
       return member;
     }
     return canonical(member, definition.dimensionId).id;

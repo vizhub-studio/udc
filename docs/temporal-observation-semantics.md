@@ -76,3 +76,46 @@ numerators and denominators for ratios. Never assume a last-nonempty total acros
 countries represents all countries at the same instant when data are incomplete.
 
 No new production dependencies.
+
+## Fixed calendar coordinates for a dataset snapshot
+
+Use `constantTemporalDimensions` on a `SemanticSchema` or
+`CodedCoverageSchema` when every source row shares a known calendar coordinate
+but the source file has no corresponding column:
+
+```ts
+constantTemporalDimensions: [
+  {
+    dimension: { id: "time", name: "Time" },
+    granularity: "day",
+    period: "day:2020-10-01",
+  },
+]
+```
+
+The period must already be canonical for the declared granularity. Fixed
+coordinates require no parser or physical input column and have the same
+member identity and query semantics as column-derived periods. A dimension
+cannot have both a source column and a constant. Use a new schema revision
+when changing a reviewed fixed period; the dataset bytes need not change.
+Coverage only reports coordinates from actual rows. A fixed calendar day
+does not assert an observation instant, change a measure's aggregation policy,
+or encode an ingestion or publication date.
+
+The four canonical forms are `year:2020`, `quarter:2020-Q4`, `month:2020-10`
+and `day:2020-10-01`. Gregorian validity, padding and granularity must agree.
+The same axis cannot also be a measure qualifier or another fixed binding.
+An empty physical dimension list is allowed when a fixed dimension is present.
+
+For example, the Tokyo census fixture has 23 ward rows without a date column.
+A filter `{ dimensionId: "time", memberIds: ["day:2020-10-01"] }` retaining
+ward and time selects all 23 rows (total population 9,733,276); the next day
+selects none. Filtering the ward axis by the canonical member ID `足立区`
+selects Adachi (695,043). The original Japanese source code, row index,
+snapshot and schema revision remain in lineage. Coverage projected onto time
+counts one member with 23 contributing rows. The fixed temporal reference
+contains the period and calendar token, not an original date-column value.
+
+A compatible explicit observation-time mapping can refer to a fixed native
+period, but timing is not inferred automatically. Empty input never creates
+a coverage member. Duplicate value coordinates remain errors.
