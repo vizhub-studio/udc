@@ -76,3 +76,27 @@ numerators and denominators for ratios. Never assume a last-nonempty total acros
 countries represents all countries at the same instant when data are incomplete.
 
 No new production dependencies.
+
+
+## Fixed calendar coordinates for a dataset snapshot
+
+Use `constantTemporalDimensions` on a `SemanticSchema` or
+`CodedCoverageSchema` when every source row shares a known calendar coordinate
+but the source file has no corresponding column:
+
+```ts
+constantTemporalDimensions: [{
+  dimension: { id: "time", name: "Time" },
+  granularity: "day",
+  period: "day:2020-10-01",
+}]
+```
+
+The period must already be canonical for the declared granularity. Fixed
+coordinates require no parser or physical input column and have the same
+member identity and query semantics as column-derived periods. A dimension
+cannot have both a source column and a constant. Use a new schema revision
+when changing a reviewed fixed period; the dataset bytes need not change.
+Coverage only reports coordinates from actual rows. A fixed calendar day
+does not assert an observation instant, change a measure's aggregation policy,
+or encode an ingestion or publication date.

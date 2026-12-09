@@ -1,6 +1,9 @@
 import type { SemanticSchema } from "./types";
 import { compileMeasureQualifiers } from "./measure-qualifiers";
-import { validateDimensionRepresentation } from "./temporal";
+import {
+  compileConstantTemporalDimensions,
+  validateDimensionRepresentation,
+} from "./temporal";
 import {
   observationTimeFields,
   validateMeasureSemantics,
@@ -23,11 +26,12 @@ export function validateSemanticSchema(
   if (
     !schema.measures.length ||
     (!schema.dimensions.length &&
+      !schema.constantTemporalDimensions?.length &&
       !schema.measures.some((m) => m.qualifiers?.length))
   )
     throw new UdcError("INVALID", "A cube needs dimensions and measures");
   assertBound(
-    schema.dimensions.length + schema.measures.length,
+    schema.dimensions.length + (schema.constantTemporalDimensions?.length ?? 0) + schema.measures.length,
     UDC_LIMITS.columns,
     "mapped columns",
   );
@@ -53,8 +57,15 @@ export function validateSemanticSchema(
         ? { ...m.dimension, numericUnit: m.numeric.unit }
         : m.dimension,
   );
+  const constants = compileConstantTemporalDimensions(
+    schema.constantTemporalDimensions,
+    schema.dimensions,
+  );
   const compiled = compileMeasureQualifiers(schema);
-  dimensions.push(...compiled.dimensions);
+  for (const { dimension } of constants)
+    if (compiled.dimensions.some((d) => d.id === dimension.id))
+      throw new UdcError("DUPLICATE", "Duplicate dimension");
+  dimensions.push(...constants.map(({ dimension }) => dimension), ...compiled.dimensions);
   for (const measure of compiled.measures)
     validateMeasureSemantics(measure, dimensions);
   for (const mapping of schema.measures) {
