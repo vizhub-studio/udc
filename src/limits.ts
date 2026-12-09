@@ -39,6 +39,21 @@ export function assertId(value: string, label = "identifier"): void {
   }
 }
 /**
+ * Canonical member IDs accept Unicode letters, numbers and combining marks.
+ * Keep the existing ASCII separators and 128 UTF-16 code-unit budget.
+ * Preserve exact identity: no transliteration, case folding or normalization.
+ * Resource, dimension, measure and revision IDs still use assertId.
+ */
+export function assertMemberId(value: unknown, label = "member"): asserts value is string {
+  if (
+    typeof value !== "string" ||
+    value.length > 128 ||
+    !/^[\p{L}\p{N}]/u.test(value) ||
+    /[^\p{L}\p{N}\p{M}:._/\-]/u.test(value)
+  )
+    throw new UdcError("INVALID", "Invalid " + label);
+}
+/**
  * Units are bounded, case-sensitive labels, not semantic identifiers.
  * Preserve the exact spelling (no normalization or implicit conversion).
  */

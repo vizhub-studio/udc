@@ -2,6 +2,8 @@ import { csvParse } from "d3-dsv";
 import { utcParse } from "d3-time-format";
 import { describe, expect, it } from "vitest";
 import {
+  assertId,
+  assertMemberId,
   canonicalizeCube,
   canonicalMember,
   codedRef,
@@ -72,16 +74,25 @@ describe("constant temporal dimensions", () => {
   it("queries the 23 unchanged ward rows at the one census day", async () => {
     const source = createCube(rows, schema, snapshot);
     const provider = createInMemoryProvider([canonicalizeCube(source, concordance)]);
-    const query = (member: string) => executeQuery(planQuery({
+    const query = (member: string, ward?: string) => executeQuery(planQuery({
       version: 1,
       dimensions: ["space", "time"],
       measures: ["population"],
-      filters: [{ dimensionId: "time", memberIds: [member] }],
+      filters: [
+        { dimensionId: "time", memberIds: [member] },
+        ...(ward ? [{ dimensionId: "space", memberIds: [ward] }] : []),
+      ],
     }, { sources: provider.sources }), { provider });
     const matching = await query(day);
     expect(matching.observations).toHaveLength(23);
     expect(matching.observations.reduce((sum, o) => sum + (o.values.population?.value ?? 0), 0)).toBe(9733276);
     expect((await query("day:2020-10-02")).observations).toHaveLength(0);
+    const ward = await query(day, "足立区");
+    expect(ward.observations).toHaveLength(1);
+    expect(ward.observations[0].values.population?.value).toBe(695043);
+    expect(ward.observations[0].coordinate.members).toContainEqual(
+      canonicalMember(space.id, "足立区"),
+    );
     expect(source.observations[0].values.population?.provenance).toMatchObject({
       schemaRevision: "v1", sourceRow: 1, snapshot,
     });
@@ -132,6 +143,54 @@ describe("constant temporal dimensions", () => {
       expect(() => createCube(dated, invalid, snapshot, options)).toThrow(/Duplicate dimension/);
       expect(() => createCodedCoverageSource(dated, invalid, snapshot, options)).toThrow(/Duplicate dimension/);
     }
+  });
+
+  it("preserves Unicode canonical IDs without changing resource IDs", () => {
+    for (const id of ["足立区", "東京:新宿区", "Éire", "e\u0301", "العربية", "𠮷野"]) {
+      expect(() => assertMemberId(id)).not.toThrow();
+      expect(canonicalMember("space", id).id).toBe(id);
+    }
+    expect(canonicalMember("space", "é")).not.toEqual(canonicalMember("space", "e\u0301"));
+    expect(() => assertId("足立区")).toThrow();
+    for (const id of ["", " 足立区", "足立区\n", "a\u202e", "a\u200b", "a\ud800", "区".repeat(129)]) {
+      expect(() => assertMemberId(id)).toThrow();
+    }
+  });
+
+  it("rejects an axis shared with a measure qualifier", () => {
+    const invalid: SemanticSchema = {
+      ...schema,
+      measures: schema.measures.map((m) => ({
+        ...m,
+        qualifiers: [{ dimension: time, codelist, code: "2020" }],
+      })),
+    };
+    expect(() => createCube(rows, invalid, snapshot)).toThrow(/Duplicate dimension|Qualifier overlaps/);
+  });
+
+  it.each([
+    ["year", "year:2020"],
+    ["quarter", "quarter:2020-Q4"],
+    ["month", "month:2020-10"],
+    ["day", "day:2020-10-01"],
+  ] as const)("accepts a fixed %s without invoking a parser", (granularity, period) => {
+    const fixedOnly: SemanticSchema = {
+      ...schema,
+      dimensions: [],
+      constantTemporalDimensions: [{ dimension: time, granularity, period }],
+    };
+    const options: TemporalOptions = {
+      temporalParser: () => { throw new Error("Parser must not run"); },
+    };
+    const source = createCube(rows.slice(0, 1), fixedOnly, snapshot, options);
+    expect(canonicalizeCube(source).observations[0].coordinate.members[0].id).toBe(period);
+    const coverage = createCodedCoverageSource(rows, fixedOnly, snapshot, options);
+    const result = executeCoverageQuery(planCoverageQuery({
+      version: 1, source: snapshot.datasetId, dimensions: ["time"],
+    }, { sources: [describeCodedCoverageSource(coverage)] }), [coverage]);
+    expect(result.totalMembers).toBe(1);
+    expect(result.members[0].sourceCoordinateCount).toBe(23);
+    expect(resolveCoverageMembers(result, "time").members[0].id).toBe(period);
   });
 
   it("allows fixed Time as the only dimension and still rejects duplicate observations", () => {

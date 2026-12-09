@@ -14,6 +14,7 @@ import { hasAxisSemantics } from "./axis-aggregate";
 import {
   assertBound,
   assertId,
+  assertMemberId,
   assertUnit,
   UDC_LIMITS,
   UdcError,
@@ -58,7 +59,7 @@ export function diceCube<T extends QueryCube | CalculatedCube>(
     assertBound(selection.memberIds.length, UDC_LIMITS.rows, "dice members");
     const ids = new Set<string>();
     for (const id of selection.memberIds) {
-      assertId(id, "dice member");
+      assertMemberId(id, "dice member");
       ids.add(id);
     }
     byDimension.set(selection.dimensionId, ids);
@@ -105,7 +106,7 @@ export function rollupCube(
   );
   const targets = new Set<string>();
   for (const target of targetMembers) {
-    assertId(target, "roll-up target");
+    assertMemberId(target, "roll-up target");
     if (!known.has(target))
       throw new UdcError("UNRESOLVED", "Unknown roll-up target");
     if (targets.has(target))

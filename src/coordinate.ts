@@ -6,13 +6,13 @@ import type {
   CodedMemberRef,
   Member,
 } from "./types";
-import { assertId, UdcError } from "./limits";
+import { assertId, assertMemberId, UdcError } from "./limits";
 import { validatePeriod, validateTemporalMapping } from "./temporal";
 
 export function memberIdentity(member: MemberRef): string {
   assertId(member.dimensionId, "dimension");
   if (member.kind === "canonical") {
-    assertId(member.id, "member");
+    assertMemberId(member.id);
     return JSON.stringify(["canonical", member.dimensionId, member.id]);
   }
   if (member.kind === "numeric") {

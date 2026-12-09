@@ -45,7 +45,11 @@ export function compileMeasureQualifiers(schema: SemanticSchema): {
   measures: MeasureDefinition[];
   tuples: Tuple[];
 } {
-  const baseIds = new Set(schema.dimensions.map((d) => d.dimension.id));
+  const physicalIds = new Set(schema.dimensions.map((d) => d.dimension.id));
+  const baseIds = new Set([
+    ...physicalIds,
+    ...(schema.constantTemporalDimensions ?? []).map((d) => d.dimension.id),
+  ]);
   const axes = new Map<string, { dimension: Dimension; vocabulary: string }>();
   const tuples = new Map<string, Tuple>();
   const definitions = new Map<string, MeasureDefinition>();
@@ -75,7 +79,12 @@ export function compileMeasureQualifiers(schema: SemanticSchema): {
       )
         fail("INVALID", "Invalid coded qualifier");
       if (baseIds.has(q.dimension.id))
-        fail("DUPLICATE", "Qualifier overlaps a physical dimension");
+        fail(
+          "DUPLICATE",
+          physicalIds.has(q.dimension.id)
+            ? "Qualifier overlaps a physical dimension"
+            : "Qualifier overlaps a fixed dimension",
+        );
       const member = codedRef(
         q.dimension.id,
         q.codelist.id,

@@ -190,8 +190,8 @@ function normalizeSource(source: CoverageQuerySource): CoverageQuerySource {
 
 /**
  * Build a coded coverage source from pre-parsed rows. Unlike createCube this
- * needs no measures, and repeated rows are counted rather than rejected. Every
- * mapped dimension must name a code list; there are no half-mapped dimensions.
+ * needs no measures, and repeated rows are counted rather than rejected.
+ * Dimensions use coded, native temporal or numeric mappings, or fixed periods.
  */
 export function createCodedCoverageSource(
   rows: readonly Record<string, string>[],
@@ -204,7 +204,10 @@ export function createCodedCoverageSource(
     throw new UdcError("INVALID", "Missing coverage schema");
   assertId(schema.id, "schema");
   assertId(schema.revision, "schema revision");
-  if (!Array.isArray(schema.dimensions) || (!schema.dimensions.length && !schema.constantTemporalDimensions?.length))
+  if (
+    !Array.isArray(schema.dimensions) ||
+    (!schema.dimensions.length && !schema.constantTemporalDimensions?.length)
+  )
     throw new UdcError("INVALID", "Coverage needs at least one dimension");
   assertBound(schema.dimensions.length, UDC_LIMITS.columns, "mapped columns");
   assertBound(rows.length, UDC_LIMITS.rows, "input rows");
@@ -222,7 +225,10 @@ export function createCodedCoverageSource(
     if ((rows.length || "columns" in rows) && !columns.includes(mapping.field))
       throw new UdcError("INVALID", "Missing mapped column");
   }
-  const constants = compileConstantTemporalDimensions(schema.constantTemporalDimensions, schema.dimensions);
+  const constants = compileConstantTemporalDimensions(
+    schema.constantTemporalDimensions,
+    schema.dimensions,
+  );
   const dimensions = normalizeDimensions([
     ...schema.dimensions.map((mapping) => {
       validateDimensionRepresentation(mapping);

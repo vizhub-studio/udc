@@ -31,7 +31,9 @@ export function validateSemanticSchema(
   )
     throw new UdcError("INVALID", "A cube needs dimensions and measures");
   assertBound(
-    schema.dimensions.length + (schema.constantTemporalDimensions?.length ?? 0) + schema.measures.length,
+    schema.dimensions.length +
+      (schema.constantTemporalDimensions?.length ?? 0) +
+      schema.measures.length,
     UDC_LIMITS.columns,
     "mapped columns",
   );
@@ -65,7 +67,10 @@ export function validateSemanticSchema(
   for (const { dimension } of constants)
     if (compiled.dimensions.some((d) => d.id === dimension.id))
       throw new UdcError("DUPLICATE", "Duplicate dimension");
-  dimensions.push(...constants.map(({ dimension }) => dimension), ...compiled.dimensions);
+  dimensions.push(
+    ...constants.map(({ dimension }) => dimension),
+    ...compiled.dimensions,
+  );
   for (const measure of compiled.measures)
     validateMeasureSemantics(measure, dimensions);
   for (const mapping of schema.measures) {
