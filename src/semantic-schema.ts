@@ -80,6 +80,19 @@ export function validateSemanticSchema(
       throw new UdcError("INVALID", "Invalid or missing aggregation operator");
     if (!mapping.measure.name.trim())
       throw new UdcError("INVALID", "Empty measure name");
+    const tokens = mapping.missingValueTokens;
+    if (tokens !== undefined) {
+      if (!Array.isArray(tokens) || tokens.length > 32)
+        throw new UdcError("INVALID", "Invalid missing-value tokens");
+      const seen = new Set<string>();
+      for (const token of tokens) {
+        if (typeof token !== "string" || !token || token !== token.trim() ||
+            token.length > 128 || Number.isFinite(Number(token)) ||
+            seen.has(token))
+          throw new UdcError("INVALID", "Invalid missing-value token");
+        seen.add(token);
+      }
+    }
     if (!Number.isFinite(mapping.scale) || mapping.scale === 0)
       throw new UdcError("INVALID", "Invalid scale");
     if (fields.has(mapping.field))
