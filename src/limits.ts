@@ -44,12 +44,15 @@ export function assertId(value: string, label = "identifier"): void {
  * Preserve exact identity: no transliteration, case folding or normalization.
  * Resource, dimension, measure and revision IDs still use assertId.
  */
-export function assertMemberId(value: unknown, label = "member"): asserts value is string {
+export function assertMemberId(
+  value: unknown,
+  label = "member",
+): asserts value is string {
   if (
     typeof value !== "string" ||
     value.length > 128 ||
     !/^[\p{L}\p{N}]/u.test(value) ||
-    /[^\p{L}\p{N}\p{M}:._/\-]/u.test(value)
+    /[^\p{L}\p{N}\p{M}:._/-]/u.test(value)
   )
     throw new UdcError("INVALID", "Invalid " + label);
 }

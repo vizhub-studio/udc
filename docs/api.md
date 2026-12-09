@@ -4,14 +4,14 @@ All documented functions and types are exported from `@vizhub/udc` and `src/inde
 
 | Export                    | Signature / behavior                                                                                                                |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `createCube`              | `(rows, semanticSchema, datasetSnapshot) => SourceCube`                                                                             |
+| `createCube`              | `(rows, semanticSchema, datasetSnapshot, options?) => SourceCube`                                                                             |
 | `validateSemanticSchema`  | `(schema: SemanticSchema, columns?: readonly string[]) => void`; validates IDs, field coverage, aggregation declarations and limits |
 | `getCellKey`              | `(coordinate) => CellKey` with stable `udc-cell-v1:` prefix                                                                         |
 | `codedRef`                | Create `CodedMemberRef` for dimension/codelist/revision/code                                                                        |
 | `canonicalMember`         | Create canonical `Member` for dimension/member ID                                                                                   |
 | `memberIdentity`          | `(member: MemberRef) => string`; canonical identity string used inside cell keys                                                    |
 | `resolveConcordance`      | `(mappings, {revision, at?}) => Concordance`                                                                                        |
-| `canonicalizeCube`        | `(source, concordance) => CanonicalCube`                                                                                            |
+| `canonicalizeCube`        | `(source, concordance?) => CanonicalCube`                                                                                            |
 | `integrateCubes`          | `(a, b, {join:"inner"}) => CanonicalCube`; `left`/`right`/`full` return `SparseIntegratedCube`                                      |
 | `aggregateCube`           | `(canonicalOrAggregatedCube, retainDimensionIds) => AggregatedCube`; explicitly reduce coordinates using declared measure policies  |
 | `createHierarchy`         | `(definition: HierarchyDefinition) => Hierarchy`; deterministic, validated canonical parent/ancestor traversal without IO           |
@@ -22,9 +22,47 @@ All documented functions and types are exported from `@vizhub/udc` and `src/inde
 | `UdcError`                | Typed exception with `code: UdcErrorCode`                                                                                           |
 | `assertId`, `assertBound` | Low-level validators that throw `UdcError` on invalid identifiers or exhausted budgets                                              |
 
-Exported types include `CanonicalCoordinateDataset`, `DatasetCoverageCoordinate`, `ProjectedDatasetCoverage`, `DatasetCoverageObservation`, `DatasetCoverageSummary`, `JoinMode`, `OuterJoinMode`, `SparseIntegratedObservation`, `SparseIntegratedCube`, `DatasetSnapshot`, `Dimension`, `Codelist`, `CodedMemberRef`, `Member`, `MemberRef`, `Coordinate`, `CellKey`, `DimensionFieldMapping`, `AggregationOperator`, `MeasureDefinition`, `MeasureFieldMapping`, `SemanticSchema`, `MeasureProvenance`, `MeasureValue`, `Observation`, `CubeBase`, `SourceCube`, `CanonicalCube`, `AggregateAccumulator`, `AggregatedMeasureValue`, `AggregatedObservation`, `AggregatedCube`, `Relationship`, `CodeMapping`, `Resolution`, `Concordance`, `ConcordanceContext`, `IntegrationOptions`, `UdcErrorCode`, `HierarchyDefinition`, `HierarchyEdgeInput`, `HierarchyEdge`, `HierarchyProvenance`, and `Hierarchy`.
+Exported types include `CanonicalCoordinateDataset`, `DatasetCoverageCoordinate`, `ProjectedDatasetCoverage`, `DatasetCoverageObservation`, `DatasetCoverageSummary`, `JoinMode`, `OuterJoinMode`, `SparseIntegratedObservation`, `SparseIntegratedCube`, `DatasetSnapshot`, `Dimension`, `Codelist`, `CodedMemberRef`, `Member`, `MemberRef`, `Coordinate`, `CellKey`, `DimensionFieldMapping`, `ConstantTemporalDimensionMapping`, `CodedCoverageSchema`, `AggregationOperator`, `MeasureDefinition`, `MeasureFieldMapping`, `SemanticSchema`, `MeasureProvenance`, `MeasureValue`, `Observation`, `CubeBase`, `SourceCube`, `CanonicalCube`, `AggregateAccumulator`, `AggregatedMeasureValue`, `AggregatedObservation`, `AggregatedCube`, `Relationship`, `CodeMapping`, `Resolution`, `Concordance`, `ConcordanceContext`, `IntegrationOptions`, `UdcErrorCode`, `HierarchyDefinition`, `HierarchyEdgeInput`, `HierarchyEdge`, `HierarchyProvenance`, and `Hierarchy`.
 
 `SemanticSchema` maps input columns to explicit `DimensionFieldMapping` and `MeasureFieldMapping` definitions. `MeasureDefinition` carries an ID, name, mandatory canonical unit and mandatory `aggregation: "sum" | "count" | "average" | "none" | "min" | "max"` declaration; each field mapping carries a scale. UDC does not infer column semantics. `assertUnit` validates canonical unit labels independently of identifiers: symbols such as `%`, `°C`, `kg/m²`, and `$` are valid. Units must be nonblank, at most 128 UTF-16 code units, and contain neither surrounding whitespace nor control characters. Unit strings remain exact, case-sensitive labels; no conversion or aliasing is implied.
+
+### Fixed temporal dimension mappings
+
+Both `SemanticSchema` and `CodedCoverageSchema` accept
+`constantTemporalDimensions?: readonly ConstantTemporalDimensionMapping[]`.
+Each entry is `{ dimension, granularity, period }`, where the period is a
+canonical calendar member ID (for example `day:2020-10-01`), not a timestamp.
+
+`createCube` and `createCodedCoverageSource` attach the period to each actual
+row without a corresponding physical field, parser or codelist. Ordinary
+column-derived temporal mappings still require `options.temporalParser`.
+Dimension IDs must be unique across physical, fixed and measure-qualified
+axes. An empty physical dimension list is valid when a fixed dimension is
+supplied; value cubes still require measures and reject duplicate coordinates.
+
+See [temporal observation semantics](temporal-observation-semantics.md) and
+[coverage queries](coverage-queries.md).
+
+### Canonical member identifiers
+
+`assertMemberId(value, label?)` validates canonical member IDs. They start
+with a Unicode letter or number, followed by letters, numbers, combining marks
+or the ASCII separators `:`, `.`, `_`, `/`, and `-`. The maximum length is
+128 UTF-16 code units. Spaces, control and formatting characters, and unpaired
+surrogates are rejected. IDs are exact and case-sensitive; no normalization or
+transliteration is performed. For example:
+
+```ts
+canonicalMember("space", "足立区");
+canonicalMember("space", "東京:新宿区");
+```
+
+The same IDs are accepted in query member filters and hierarchy/OLAP member
+selectors. Categorical source codes remain separate from canonical IDs and
+require the usual reviewed concordance or approved qualified-code fallback.
+Native calendar and numeric IDs retain their stricter representation-specific
+validation. Dimension, measure, dataset, schema and revision IDs continue to
+use the existing ASCII `assertId` contract.
 
 The `Resolution` result of a concordance has distinct `resolved`, `unresolved` and `conflict` statuses. Do not treat failure as an inferred match.
 

@@ -47,12 +47,12 @@ const result = executeCoverageQuery(plan, [source]);
 
 ## Design rules
 
-- **Coded members only.** Each member is the raw code plus the code list it
-  belongs to. The core query never changes shape depending on whether anyone
-  has reviewed a concordance.
-- **Every dimension names a code list.** There are no half-mapped dimensions,
-  so every code in a column has a specific meaning. A schema without a code
-  list is rejected.
+- **Source members only.** Categorical members carry raw codes and code-list
+  revisions; native temporal and numeric members carry typed coordinates.
+  The core query does not depend on concordance review.
+- **Explicit representation.** Each physical dimension declares one of a
+  codelist, native temporal or native numeric mapping. A fixed temporal
+  dimension instead declares a canonical period on the schema.
 - **The source is explicit.** Coverage never selects a dataset implicitly, so a
   dataset that shares a dimension with others is never chosen by accident.
   Duplicate or missing catalog entries fail closed.
@@ -60,6 +60,43 @@ const result = executeCoverageQuery(plan, [source]);
   `sourceCoordinateCount`, never rejected and never turned into a value.
 - **What coverage means.** A member appears in the dataset. The dataset's
   identity, not UDC, carries any further meaning such as "is a G7 member".
+
+## Coverage of fixed calendar coordinates
+
+For a dated snapshot without a date column, use the same fixed temporal binding
+as in a value cube:
+
+```ts
+const source = createCodedCoverageSource(
+  rows,
+  {
+    id: "census-schema",
+    revision: "v1",
+    dimensions: [],
+    constantTemporalDimensions: [
+      {
+        dimension: { id: "time", name: "Time" },
+        granularity: "day",
+        period: "day:2020-10-01",
+      },
+    ],
+  },
+  { datasetId: "census", revision: "v1" },
+);
+const result = executeCoverageQuery(
+  planCoverageQuery(
+    { version: 1, source: "census", dimensions: ["time"] },
+    { sources: [describeCodedCoverageSource(source)] },
+  ),
+  [source],
+);
+const resolved = resolveCoverageMembers(result, "time");
+```
+
+With 23 input rows the result has one member and
+`sourceCoordinateCount === 23`; with no rows, it has no members. No date
+parser, codelist or concordance is needed for native time. Categorical
+members can resolve to Unicode canonical IDs through ordinary concordance.
 
 ## Query properties
 
@@ -122,7 +159,7 @@ what a map can draw greyed out.
 
 | Code         | Raised when                                                                   |
 | ------------ | ----------------------------------------------------------------------------- |
-| INVALID      | Malformed query, schema or rows; a dimension without a code list              |
+| INVALID      | Malformed query, schema or rows; invalid or missing dimension representation              |
 | DUPLICATE    | Repeated dimension or field                                                   |
 | UNRESOLVED   | The named source is not in the catalog                                        |
 | CONFLICT     | Several catalog snapshots for one dataset, or a stale or tampered plan        |

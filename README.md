@@ -10,13 +10,14 @@ UDC separates semantic identity from physical dataset representation. These diag
 
 ### Core semantic ontology
 
-A dimension identifies a semantic axis. Wide measure columns can supply [explicit constant dimension qualifiers](docs/measure-qualifiers.md) to normalize into ordinary source observations. A codelist provides a source vocabulary for that axis, while a concordance resolves reviewed code mappings to canonical members. A dimension field mapping uses either a codelist or a native temporal mapping, never both.
+A dimension identifies a semantic axis. Wide measure columns can supply [explicit constant dimension qualifiers](docs/measure-qualifiers.md) to normalize into ordinary source observations. A codelist provides a source vocabulary for that axis, while a concordance resolves reviewed code mappings to canonical members. A physical dimension mapping uses exactly one of a codelist, native temporal mapping or native numeric mapping. A schema can also declare a [fixed calendar coordinate](docs/temporal-observation-semantics.md#fixed-calendar-coordinates-for-a-dataset-snapshot) for every source row without a date column. Canonical member IDs can preserve international names such as `足立区` without transliteration.
 
 ```mermaid
 flowchart TD
     Schema["SemanticSchema<br/>id · revision"]
     DFM["DimensionFieldMapping<br/>field"]
     MFM["MeasureFieldMapping<br/>field · scale"]
+    CTM["ConstantTemporalDimensionMapping<br/>granularity · period"]
     Dim["Dimension<br/>id · name · temporalGranularity?"]
     Measure["MeasureDefinition<br/>id · name · unit · aggregation<br/>temporalObservation? · aggregationByDimension?"]
     CL["Codelist<br/>id · revision"]
@@ -30,6 +31,9 @@ flowchart TD
 
     Schema -->|dimensions| DFM
     Schema -->|measures| MFM
+    Schema -->|constantTemporalDimensions| CTM
+    CTM --> Dim
+    CTM -->|canonical period| TRef
     DFM --> Dim
     DFM -->|categorical| CL
     DFM -->|temporal| TM
@@ -286,6 +290,8 @@ flowchart TD
     Schema --> Measures["Measures"]
     Dims --> Codes["Codelists"]
     Dims --> Time["Native temporal mappings"]
+    Schema --> Fixed["Fixed calendar coordinates"]
+    Fixed --> Members
     Codes --> Con["Concordances"]
     Con --> Members["Canonical members"]
     Time --> Members
@@ -373,6 +379,7 @@ UDC's research direction is a portable semantic correctness layer for statistica
 - [Planetary UDC: Digital Twin for Earth (long-term research)](docs/research/planetary-digital-twin.md) · [Proposed planetary architecture](docs/planning/planetary-architecture.md)
 - [Proposed semantic architecture, conformance suite and engineering roadmap](docs/planning/README.md)
 
+- [Temporal observation semantics](docs/temporal-observation-semantics.md) — calendar coordinates, fixed snapshot periods, and measurement timing
 - [Semantic Web interoperability](docs/semantic-web-interoperability.md) — conceptual crosswalk with RDF Data Cube, Cube Schema and OWL-Time
 - [Wikidata interoperability](docs/wikidata-interoperability.md) — proposed knowledge-graph-assisted semantic discovery and reviewed mappings
 - [Quick start](https://github.com/vizhub-studio/udc/blob/main/docs/quickstart.md) — create and canonicalize cubes

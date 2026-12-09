@@ -48,6 +48,24 @@ The resulting `SourceCube` retains original **coded** members. For integration:
 3. Call `canonicalizeCube(source, concordance)` for each source.
 4. Call `integrateCubes(a, b)` for strict inner-join integration, or pass `{ join: "left" | "right" | "full" }` to retain coordinates missing from one side. All joins still require identical canonical dimension sets and grain. `sliceCube(result, member)` preserves either result stage.
 
+For a dated snapshot where every row shares a reviewed calendar day, add
+this optional property to the schema above:
+
+```ts
+constantTemporalDimensions: [
+  {
+    dimension: { id: "time", name: "Time" },
+    granularity: "day",
+    period: "day:2020-10-01",
+  },
+]
+```
+
+No date column or parser is needed. Use the actual reviewed reference period,
+not a date guessed from the filename. Query the member as `day:2020-10-01`
+and keep measure timing and aggregation policy explicit. See
+[temporal observation semantics](temporal-observation-semantics.md).
+
 A non-inner join returns `SparseIntegratedCube`, not `CanonicalCube`. At every coordinate, inspect `presence.left`/`presence.right` to identify source availability and check whether `values` has a measure key. An absent measure has no key or provenance; a present measure may legitimately have a null `value`. These sparse results may be sliced but not implicitly rolled up.
 
 ```ts
