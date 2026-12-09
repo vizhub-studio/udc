@@ -37,6 +37,13 @@ extension distinguishes key and measurement roles on property shapes.
 competing cube model. It describes temporal positions, intervals, durations
 and reference systems.
 
+[Wikidata](https://www.wikidata.org/) is a complementary populated knowledge
+graph rather than a cube exchange vocabulary. It can supply candidate concept
+identifiers, code-list crosswalks and relationship evidence for host-side
+review. See [Wikidata interoperability](wikidata-interoperability.md) for the
+proposed discovery boundary, evidence model and offline experiments. External
+identifiers do not replace UDC canonical identities or reviewed concordances.
+
 ## Conceptual crosswalk
 
 | UDC                                         | RDF Data Cube                                | Cube Schema                                                 | Qualification                                                               |

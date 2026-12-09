@@ -373,6 +373,7 @@ UDC's research direction is a portable semantic correctness layer for statistica
 - [Proposed semantic architecture, conformance suite and engineering roadmap](docs/planning/README.md)
 
 - [Semantic Web interoperability](docs/semantic-web-interoperability.md) — conceptual crosswalk with RDF Data Cube, Cube Schema and OWL-Time
+- [Wikidata interoperability](docs/wikidata-interoperability.md) — proposed knowledge-graph-assisted semantic discovery and reviewed mappings
 - [Quick start](https://github.com/vizhub-studio/udc/blob/main/docs/quickstart.md) — create and canonicalize cubes
 - [Query walkthrough](https://github.com/vizhub-studio/udc/blob/main/docs/query-walkthrough.md) · [Query language reference](https://github.com/vizhub-studio/udc/blob/main/docs/query-language.md)
 - [Dataset coverage queries](https://github.com/vizhub-studio/udc/blob/main/docs/coverage-queries.md) — query dimension-only coverage and resolve canonical members
