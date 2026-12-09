@@ -59,7 +59,7 @@ $$
 
 A temperature field can be integrated relative to area for an area-weighted mean; its integral is not necessarily a conserved physical energy. The representation is conditional, not a universal ontology for all intensives. Point values, categorical attributes, extrema and object identities need different operators. Absolute continuity fails, for example, for point masses relative to Lebesgue area. A numeric extensive quantity is not necessarily proportional to geometric area.
 
-Attribute–geometry relationship (AGR) distinguishes constant (assumed homogeneous throughout its geometry, not necessarily point support), aggregate (block total or statistic), and identity (whole-object attribute that does not automatically transfer to subsets). A categorical land-cover class may remain constant under refinement but cannot be averaged numerically. CF 1.13 cell methods and cell measures provide axis-specific metadata, not a guarantee of homogeneity. See [references](references.md).
+Attribute–geometry relationship (AGR) distinguishes constant (point-support semantics, assumed homogeneous throughout its geometry), aggregate (block total or statistic), and identity (whole-object attribute that does not automatically transfer as an identity to subsets). A label can remain a constant attribute on a subgeometry without the subgeometry becoming the original object. A categorical land-cover class may remain constant under refinement but cannot be averaged numerically. CF 1.13 cell methods and cell measures provide axis-specific metadata, not a guarantee of homogeneity. See [references](references.md).
 
 For a conservative extensive transfer between disjoint source and target supports, write
 
