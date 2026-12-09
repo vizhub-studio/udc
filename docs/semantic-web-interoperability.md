@@ -179,3 +179,7 @@ real datasets and consumer requirements.
 - [SKOS](https://www.w3.org/TR/skos-reference/), W3C.
 - [PROV-O](https://www.w3.org/TR/prov-o/), W3C.
 - [QUDT](https://qudt.org/).
+
+## Broader interoperability research
+
+The [standards landscape](research/interoperability-standards.md) considers SDMX, JSON-stat, CSVW, DCAT, QUDT, CF and other optional profiles alongside the focused RDF crosswalk above. See the [research bibliography](research/references.md). These are conceptual correspondences, not implemented adapters.

@@ -69,3 +69,7 @@ Coverage asks _whether a dataset has a canonical observation at a coordinate_, n
 These primitives consume explicitly canonicalized coordinates; they do not approve geographic equivalences, infer axes, fetch datasets, or perform authorization. The VizHub backend must select and authorize each source _before_ passing it to this package.
 
 See [the full API reference](api.md) and [documented limits](limitations.md).
+
+## Future semantic extensions
+
+The [statistical semantics research](research/statistical-semantics.md) and [proposed semantic architecture](planning/semantic-architecture.md) explore richer measurement signatures, value states, grain, mapping algebra and derivation evidence. They do not change the contracts described above.
