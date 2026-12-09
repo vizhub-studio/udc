@@ -1,0 +1,21 @@
+{
+  "type": "dataSet",
+  "name": "Population Estimates",
+  "source": "United Nations",
+  "dimensions": {
+    "Time": {
+      "column": "year",
+      "codeList": "years"
+    },
+    "Space": {
+      "column": "countryCode",
+      "codeList": "UN M.49"
+    }
+  },
+  "measures":{
+    "Population": {
+      "column": "population",
+      "scale": 1000
+    }
+  }
+}
