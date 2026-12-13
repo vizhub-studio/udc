@@ -4,7 +4,7 @@ import {
   assertBound,
   assertId,
   assertMemberId,
-  UDC_LIMITS,
+  getUdcLimits,
   UdcError,
 } from "./limits";
 
@@ -155,7 +155,7 @@ export function createHierarchy(
     throw new UdcError("INVALID", "Invalid hierarchy edition");
   if (!Array.isArray(definition.edges))
     throw new UdcError("INVALID", "Invalid hierarchy edges");
-  assertBound(definition.edges.length, UDC_LIMITS.rows, "hierarchy edges");
+  assertBound(definition.edges.length, getUdcLimits().rows, "hierarchy edges");
 
   const byChild = new Map<
     string,
@@ -245,7 +245,11 @@ export function createHierarchy(
       for (let i = 0; i < result.length; i++) {
         for (const child of childrenByParent.get(result[i].id) ?? []) {
           result.push(child);
-          assertBound(result.length, UDC_LIMITS.rows, "hierarchy descendants");
+          assertBound(
+            result.length,
+            getUdcLimits().rows,
+            "hierarchy descendants",
+          );
         }
       }
       return result;
