@@ -14,7 +14,7 @@ import {
   assertFieldName,
   assertId,
   assertUnit,
-  UDC_LIMITS,
+  getUdcLimits,
   UdcError,
 } from "./limits";
 export function validateSemanticSchema(
@@ -34,7 +34,7 @@ export function validateSemanticSchema(
     schema.dimensions.length +
       (schema.constantTemporalDimensions?.length ?? 0) +
       schema.measures.length,
-    UDC_LIMITS.columns,
+    getUdcLimits().columns,
     "mapped columns",
   );
   const fields = new Set<string>(),
@@ -121,7 +121,7 @@ export function validateSemanticSchema(
     fields.add(mapping.field);
   }
   if (columns) {
-    assertBound(columns.length, UDC_LIMITS.columns, "input columns");
+    assertBound(columns.length, getUdcLimits().columns, "input columns");
     if (new Set(columns).size !== columns.length)
       throw new UdcError("DUPLICATE", "Duplicate input column");
     for (const field of fields)

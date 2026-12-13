@@ -14,7 +14,7 @@ import {
 import { validateSemanticSchema } from "./semantic-schema";
 import { compileMeasureQualifiers } from "./measure-qualifiers";
 import { resolveObservationTime } from "./observation-time";
-import { assertBound, assertId, UDC_LIMITS, UdcError } from "./limits";
+import { assertBound, assertId, getUdcLimits, UdcError } from "./limits";
 
 const NUMERIC = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 function numeric(
@@ -44,7 +44,7 @@ export function createCube(
   assertId(snapshot.datasetId, "dataset snapshot");
   for (const [name, value] of Object.entries(snapshot))
     if (value !== undefined) assertId(value, "snapshot " + name);
-  assertBound(rows.length, UDC_LIMITS.rows, "input rows");
+  assertBound(rows.length, getUdcLimits().rows, "input rows");
   const columns =
     "columns" in rows && Array.isArray(rows.columns)
       ? (rows.columns as string[])
@@ -57,14 +57,18 @@ export function createCube(
   const compiled = compileMeasureQualifiers(schema);
   assertBound(
     rows.length * compiled.tuples.length,
-    UDC_LIMITS.outputObservations,
+    getUdcLimits().outputObservations,
     "normalized observations",
   );
   const seen = new Set<string>();
   const observations = rows.flatMap((row, index) => {
     if (!row || typeof row !== "object")
       throw new UdcError("INVALID", "Invalid tabular row");
-    assertBound(Object.keys(row).length, UDC_LIMITS.columns, "input columns");
+    assertBound(
+      Object.keys(row).length,
+      getUdcLimits().columns,
+      "input columns",
+    );
     for (const mapping of [...schema.dimensions, ...schema.measures]) {
       if (!Object.prototype.hasOwnProperty.call(row, mapping.field))
         throw new UdcError("INVALID", "Mapped field missing from input row");

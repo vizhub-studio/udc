@@ -7,7 +7,7 @@ import type { SourceCube, CanonicalCube } from "./types";
 import type { Concordance } from "./types";
 import { getCellKey, canonicalMember } from "./coordinate";
 import { validatePeriod } from "./temporal";
-import { assertBound, UDC_LIMITS, UdcError } from "./limits";
+import { assertBound, getUdcLimits, UdcError } from "./limits";
 /** Strict translation; coordinate collisions are not implicit aggregation. */
 export function canonicalizeCube(
   source: SourceCube,
@@ -82,7 +82,7 @@ export function canonicalizeCube(
   });
   assertBound(
     observations.length,
-    UDC_LIMITS.outputObservations,
+    getUdcLimits().outputObservations,
     "canonical observations",
   );
   return {
