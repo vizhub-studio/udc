@@ -200,6 +200,7 @@ export interface SourceCube extends CubeBase<SourceMemberRef> {
   stage: "source";
 }
 export interface FactRow extends Observation<SourceMemberRef> {
+  /** Physical row identity within the source snapshot; cellKey may repeat. */
   sourceRow: number;
   attributes: Readonly<Record<string, string>>;
 }

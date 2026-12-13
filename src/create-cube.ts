@@ -88,7 +88,7 @@ function normalizeRows(
       const cellKey = getCellKey(coordinate);
       if (!fact && seen.has(cellKey))
         throw new UdcError("DUPLICATE", "Duplicate source coordinate");
-      seen.add(cellKey);
+      if (!fact) seen.add(cellKey);
       const entries: [string, MeasureValue][] = [];
       for (const {
         field,
@@ -154,7 +154,7 @@ export function createCube(
   snapshot: DatasetSnapshot,
   options: TemporalOptions = {},
 ): SourceCube {
-  if (schema.factTable !== undefined)
+  if (schema?.factTable !== undefined)
     throw new UdcError("INVALID", "Fact schema requires createFactTable");
   return normalizeRows(rows, schema, snapshot, options, false);
 }
@@ -166,7 +166,7 @@ export function createFactTable(
   snapshot: DatasetSnapshot,
   options: TemporalOptions = {},
 ): SourceFactTable {
-  const declaration = schema.factTable;
+  const declaration = schema?.factTable;
   if (!declaration)
     throw new UdcError("INVALID", "Missing fact table declaration");
   const normalized = normalizeRows(rows, schema, snapshot, options, true);

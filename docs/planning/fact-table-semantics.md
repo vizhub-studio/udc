@@ -1,6 +1,6 @@
 # Fact table semantics
 
-Proposed for one future implementation PR. This document makes no runtime changes.
+Implemented through the opt-in source fact-table API in this PR.
 
 A fact table describes what each source row represents. Two penguins can share species, island, sex and year. Both measurements must survive even when every dimension value matches. A dimension describes a row without necessarily identifying it.
 
@@ -68,3 +68,11 @@ These mappings guide future interchange. They do not require a new runtime depen
 | Cube observation | [RDF Data Cube IC-12](https://www.w3.org/TR/vocab-data-cube/#ic-12) requires unique complete dimension coordinates within a dataset. Distinct row URIs alone cannot satisfy this constraint when coordinates repeat. |
 
 For example, preserve individual penguin rows in the fact table. A future export could group by species and year, compute mean body mass and publish one cube observation per observed pair. Validate the resulting cube before RDF serialization. SPARQL access could follow separately. Neither fixture requires a graph store or endpoint.
+
+## Implementation contract
+
+Existing dimension field mappings, measure scales, missing-value tokens, measure provenance and fixed temporal dimensions are reused unchanged. The only schema addition is optional `factTable: { grain, attributes?, coverage? }`. Attributes are source-column names and retain their original string values. Coverage is descriptive and optional (`years: { start, end }` inclusive and/or `geographicArea`).
+
+Use `createFactTable(rows, schema, snapshot, options)` explicitly. It returns a `SourceFactTable` with stage `source-fact`, ordered `rows`, and the shared semantic definitions. Each row has a one-based source row number; its coordinate key is not unique. `createCube` rejects fact declarations even if all coordinates happen to be unique. Cube canonicalization does not accept this stage. Measure-column qualifiers are intentionally unsupported in fact mode because they could expand one source row into multiple coordinate tuples.
+
+The wealth fixture retains Wikipedia's multiple nationality labels separately, but uses the single country assigned by Forbes for its ranking as the Space coordinate. This avoids duplicating wealth across citizenships. The penguin fixture retains the source's NA sex token as a coded unknown and maps NA measures to null. See the fixture README for sources and row selections.
