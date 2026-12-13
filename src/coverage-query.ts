@@ -27,7 +27,7 @@ import {
   assertBound,
   assertFieldName,
   assertId,
-  UDC_LIMITS,
+  getUdcLimits,
   UdcError,
 } from "./limits";
 
@@ -138,7 +138,7 @@ function normalizeDimensions(
 ): CodedCoverageDimension[] {
   if (!Array.isArray(dimensions) || !dimensions.length)
     throw new UdcError("INVALID", "Missing coverage dimensions");
-  assertBound(dimensions.length, UDC_LIMITS.columns, "coverage dimensions");
+  assertBound(dimensions.length, getUdcLimits().columns, "coverage dimensions");
   const seen = new Set<string>();
   const result = dimensions.map((entry) => {
     if (!entry || !entry.dimension)
@@ -178,7 +178,11 @@ function normalizeSource(source: CoverageQuerySource): CoverageQuerySource {
   validateSnapshot(source.snapshot);
   if (!Array.isArray(source.schemaRevisions))
     throw new UdcError("INVALID", "Invalid schema revisions");
-  assertBound(source.schemaRevisions.length, UDC_LIMITS.columns, "revisions");
+  assertBound(
+    source.schemaRevisions.length,
+    getUdcLimits().columns,
+    "revisions",
+  );
   const schemaRevisions = [...source.schemaRevisions].sort(stable);
   for (const revision of schemaRevisions) assertId(revision, "schema revision");
   return {
@@ -209,8 +213,12 @@ export function createCodedCoverageSource(
     (!schema.dimensions.length && !schema.constantTemporalDimensions?.length)
   )
     throw new UdcError("INVALID", "Coverage needs at least one dimension");
-  assertBound(schema.dimensions.length, UDC_LIMITS.columns, "mapped columns");
-  assertBound(rows.length, UDC_LIMITS.rows, "input rows");
+  assertBound(
+    schema.dimensions.length,
+    getUdcLimits().columns,
+    "mapped columns",
+  );
+  assertBound(rows.length, getUdcLimits().rows, "input rows");
   const columns =
     "columns" in rows && Array.isArray(rows.columns)
       ? (rows.columns as string[])
@@ -296,7 +304,11 @@ export function validateCoverageQuery(
   assertId(q.source, "source");
   if (!Array.isArray(q.dimensions) || !q.dimensions.length)
     throw new UdcError("INVALID", "Invalid coverage dimensions");
-  assertBound(q.dimensions.length, UDC_LIMITS.columns, "coverage dimensions");
+  assertBound(
+    q.dimensions.length,
+    getUdcLimits().columns,
+    "coverage dimensions",
+  );
   const seen = new Set<string>();
   for (const id of q.dimensions) {
     if (typeof id !== "string")
@@ -308,7 +320,7 @@ export function validateCoverageQuery(
   if (q.limit !== undefined) {
     if (typeof q.limit !== "number")
       throw new UdcError("INVALID", "Invalid result limit");
-    assertBound(q.limit, UDC_LIMITS.outputObservations, "result limit");
+    assertBound(q.limit, getUdcLimits().outputObservations, "result limit");
   }
 }
 
@@ -322,7 +334,7 @@ export function planCoverageQuery(
     throw new UdcError("INVALID", "Invalid coverage catalog");
   assertBound(
     catalog.sources.length,
-    UDC_LIMITS.coverageDatasets,
+    getUdcLimits().coverageDatasets,
     "catalog sources",
   );
   const matches = catalog.sources
@@ -361,7 +373,11 @@ export function executeCoverageQuery(
     throw new UdcError("INVALID", "Invalid coverage plan");
   if (!Array.isArray(sources))
     throw new UdcError("INVALID", "Invalid coverage sources");
-  assertBound(sources.length, UDC_LIMITS.coverageDatasets, "coverage sources");
+  assertBound(
+    sources.length,
+    getUdcLimits().coverageDatasets,
+    "coverage sources",
+  );
   const rebuilt = planCoverageQuery(plan.query, {
     sources: sources.map(describeCodedCoverageSource),
   });
@@ -382,7 +398,7 @@ export function executeCoverageQuery(
   const retained = new Set(plan.query.dimensions);
   assertBound(
     source.coordinates.length,
-    UDC_LIMITS.rows,
+    getUdcLimits().rows,
     "coverage input coordinates",
   );
 
@@ -473,7 +489,11 @@ export function executeCoverageQuery(
   });
   const limit = plan.query.limit;
   const members = limit === undefined ? ordered : ordered.slice(0, limit);
-  assertBound(members.length, UDC_LIMITS.outputObservations, "coverage output");
+  assertBound(
+    members.length,
+    getUdcLimits().outputObservations,
+    "coverage output",
+  );
   return {
     stage: "coverage-query-result",
     snapshot: { ...plan.source.snapshot },
