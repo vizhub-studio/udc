@@ -12,6 +12,7 @@ import {
   withUdcLimits,
   type SemanticSchema,
   type SourceCube,
+  type TemporalOptions,
 } from "../src";
 
 const fixture = (name: string) =>
@@ -21,6 +22,9 @@ const wealth = fixture("richest-ten-2025.csv");
 const snapshot = { datasetId: "fixture:fact", revision: "v1" };
 const time = { id: "time", name: "Time" };
 const space = { id: "space", name: "Space" };
+const options: TemporalOptions = {
+  temporalParser: (value) => /^\d{4}$/.test(value) ? { year: Number(value) } : null,
+};
 
 const penguinSchema: SemanticSchema = {
   id: "penguins",
@@ -91,7 +95,7 @@ const wealthSchema: SemanticSchema = {
 
 describe("source fact tables", () => {
   it("preserves repeated penguin coordinates, values, missingness and provenance", () => {
-    const table = createFactTable(penguins, penguinSchema, snapshot);
+    const table = createFactTable(penguins, penguinSchema, snapshot, options);
     expect(table.stage).toBe("source-fact");
     expect(table.rows).toHaveLength(6);
     expect(table.dimensions.map((d) => d.id)).toEqual(["species", "island", "sex", "time"]);
@@ -162,11 +166,11 @@ describe("source fact tables", () => {
   it.each([[penguins, penguinSchema], [wealth, wealthSchema]] as const)(
     "treats coverage as optional metadata only",
     (rows, schema) => {
-      const original = createFactTable(rows, schema, snapshot);
+      const original = createFactTable(rows, schema, snapshot, options);
       const without = createFactTable(rows, {
         ...schema,
         factTable: { grain: schema.factTable!.grain, attributes: schema.factTable!.attributes },
-      }, snapshot);
+      }, snapshot, options);
       expect(without).not.toHaveProperty("coverage");
       expect(without.rows).toEqual(original.rows);
       expect(without.dimensions).toEqual(original.dimensions);

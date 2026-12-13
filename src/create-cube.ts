@@ -40,7 +40,7 @@ function normalizeRows(
   snapshot: DatasetSnapshot,
   options: TemporalOptions,
   fact: boolean,
-): SourceCube {
+): Omit<SourceCube, "stage"> {
   if (!snapshot || typeof snapshot !== "object")
     throw new UdcError("INVALID", "Missing dataset snapshot");
   assertId(snapshot.datasetId, "dataset snapshot");
@@ -127,7 +127,6 @@ function normalizeRows(
     });
   });
   return {
-    stage: "source",
     dimensions: [
       ...schema.dimensions.map((x) =>
         x.temporal
@@ -156,7 +155,7 @@ export function createCube(
 ): SourceCube {
   if (schema?.factTable !== undefined)
     throw new UdcError("INVALID", "Fact schema requires createFactTable");
-  return normalizeRows(rows, schema, snapshot, options, false);
+  return { stage: "source", ...normalizeRows(rows, schema, snapshot, options, false) };
 }
 
 /** Preserve physical source rows, including repeated dimension coordinates. */
