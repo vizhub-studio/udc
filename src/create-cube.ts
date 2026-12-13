@@ -2,6 +2,7 @@ import type {
   DatasetSnapshot,
   SemanticSchema,
   SourceCube,
+  SourceFactTable,
   MeasureValue,
   SourceMemberRef,
 } from "./types";
@@ -33,11 +34,12 @@ function numeric(
   return value;
 }
 /** No implicit field meaning, deduplication, or aggregation. */
-export function createCube(
+function normalizeRows(
   rows: readonly Record<string, string>[],
   schema: SemanticSchema,
   snapshot: DatasetSnapshot,
-  options: TemporalOptions = {},
+  options: TemporalOptions,
+  fact: boolean,
 ): SourceCube {
   if (!snapshot || typeof snapshot !== "object")
     throw new UdcError("INVALID", "Missing dataset snapshot");
@@ -84,7 +86,7 @@ export function createCube(
     return compiled.tuples.map((tuple) => {
       const coordinate = { members: [...members, ...tuple.members] };
       const cellKey = getCellKey(coordinate);
-      if (seen.has(cellKey))
+      if (!fact && seen.has(cellKey))
         throw new UdcError("DUPLICATE", "Duplicate source coordinate");
       seen.add(cellKey);
       const entries: [string, MeasureValue][] = [];
@@ -142,5 +144,50 @@ export function createCube(
     snapshots: [snapshot],
     schemaRevisions: [schema.revision],
     concordanceRevisions: [],
+  };
+}
+
+/** Strict cube coordinates remain unique. */
+export function createCube(
+  rows: readonly Record<string, string>[],
+  schema: SemanticSchema,
+  snapshot: DatasetSnapshot,
+  options: TemporalOptions = {},
+): SourceCube {
+  if (schema.factTable !== undefined)
+    throw new UdcError("INVALID", "Fact schema requires createFactTable");
+  return normalizeRows(rows, schema, snapshot, options, false);
+}
+
+/** Preserve physical source rows, including repeated dimension coordinates. */
+export function createFactTable(
+  rows: readonly Record<string, string>[],
+  schema: SemanticSchema,
+  snapshot: DatasetSnapshot,
+  options: TemporalOptions = {},
+): SourceFactTable {
+  const declaration = schema.factTable;
+  if (!declaration)
+    throw new UdcError("INVALID", "Missing fact table declaration");
+  const normalized = normalizeRows(rows, schema, snapshot, options, true);
+  const { observations, ...metadata } = normalized;
+  return {
+    ...metadata,
+    stage: "source-fact",
+    grain: declaration.grain,
+    ...(declaration.coverage ? { coverage: declaration.coverage } : {}),
+    rows: observations.map((observation, index) => ({
+      ...observation,
+      sourceRow: index + 1,
+      attributes: Object.fromEntries(
+        (declaration.attributes ?? []).map((field) => {
+          const row = rows[index];
+          if (!Object.prototype.hasOwnProperty.call(row, field) ||
+              typeof row[field] !== "string")
+            throw new UdcError("INVALID", "Missing fact attribute");
+          return [field, row[field]];
+        }),
+      ),
+    })),
   };
 }
