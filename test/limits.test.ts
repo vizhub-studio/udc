@@ -15,6 +15,7 @@ import {
   type CanonicalCube,
   type DataProvider,
   type QuerySpec,
+  type UdcLimits,
 } from "../src";
 
 /** A canonical cube with `rows` distinct (space, time) coordinates. */
@@ -89,7 +90,9 @@ describe("host-supplied resource budgets", () => {
       { rows: 0 },
       { rows: -1 },
       { rows: 1.5 },
-      { rows: Number.POSITIVE_INFINITY },
+      { rows: Number.NEGATIVE_INFINITY },
+      { rows: Number.NaN },
+      { rows: Number.MAX_SAFE_INTEGER + 1 },
       { rows: "10" },
       { nope: 1 },
       null,
@@ -261,6 +264,131 @@ describe("catalog providers", () => {
           population,
           cube("population", 5, "population-alt"),
         ]),
+      }),
+    ).rejects.toThrow(expect.objectContaining({ code: "CONFLICT" }));
+  });
+});
+
+describe("unbounded host-supplied resource budgets", () => {
+  const unlimited = Object.fromEntries(
+    Object.keys(UDC_LIMITS).map((key) => [key, Infinity]),
+  ) as UdcLimits;
+
+  it("accepts positive infinity for every resource budget independently", () => {
+    for (const key of Object.keys(UDC_LIMITS) as (keyof UdcLimits)[]) {
+      expect(resolveUdcLimits({ [key]: Infinity })).toEqual({
+        ...UDC_LIMITS,
+        [key]: Infinity,
+      });
+    }
+    expect(resolveUdcLimits(unlimited)).toEqual(unlimited);
+    expect(resolveUdcLimits(undefined)).toBe(UDC_LIMITS);
+  });
+
+  it("scopes unbounded synchronous aggregation and restores finite defaults", () => {
+    expect(() => aggregateCube(big, ["time"])).toThrow(
+      expect.objectContaining({ code: "LIMIT" }),
+    );
+    const result = withUdcLimits(unlimited, () => {
+      expect(getUdcLimits()).toEqual(unlimited);
+      withUdcLimits({ rows: 1 }, () => {
+        expect(getUdcLimits().rows).toBe(1);
+        expect(getUdcLimits().columns).toBe(Infinity);
+      });
+      expect(getUdcLimits()).toEqual(unlimited);
+      return aggregateCube(big, ["time"]);
+    });
+    const expected =
+      ((big.observations.length - 1) * big.observations.length) / 2;
+    expect(result.observations).toHaveLength(1);
+    expect(result.observations[0].values.population?.value).toBe(expected);
+    expect(getUdcLimits()).toBe(UDC_LIMITS);
+    expect(() =>
+      withUdcLimits(unlimited, () => {
+        throw new Error("boom");
+      }),
+    ).toThrow("boom");
+    expect(getUdcLimits()).toBe(UDC_LIMITS);
+  });
+
+  it("plans and executes an unbounded query without truncating output", async () => {
+    const q: QuerySpec = {
+      ...query,
+      dimensions: ["space", "time"],
+    };
+    const p = withUdcLimits(unlimited, () => plan([big], q));
+    const result = await executeQuery(p, {
+      provider: createInMemoryProvider([big]),
+      limits: unlimited,
+    });
+    expect(result.observations).toHaveLength(big.observations.length);
+    expect(
+      result.observations
+        .map((row) => row.values.population?.value)
+        .sort((a, b) => Number(a) - Number(b)),
+    ).toEqual(big.observations.map((row) => row.values.population?.value));
+    expect(getUdcLimits()).toBe(UDC_LIMITS);
+  });
+
+  it("supports catalogs above the default ceiling without loading unrelated sources", async () => {
+    const population = cube("population", 5);
+    const cubes = [
+      population,
+      ...Array.from({ length: UDC_LIMITS.coverageDatasets }, (_, i) =>
+        cube("measure-" + i, 1),
+      ),
+    ];
+    expect(() => plan(cubes)).toThrow(
+      expect.objectContaining({ code: "LIMIT" }),
+    );
+    const p = withUdcLimits(unlimited, () => plan(cubes));
+    const inner = withUdcLimits(unlimited, () => createInMemoryProvider(cubes));
+    const loaded: string[] = [];
+    const provider: DataProvider = {
+      sources: inner.sources,
+      async loadSource(request) {
+        loaded.push(request.source.snapshot.datasetId);
+        return inner.loadSource(request);
+      },
+    };
+    const result = await executeQuery(p, { provider, limits: unlimited });
+    expect(loaded).toEqual(["population"]);
+    expect(result.observations[0].values.population?.value).toBe(10);
+    expect(getUdcLimits()).toBe(UDC_LIMITS);
+  });
+
+  it("isolates unbounded execution from concurrent default-budget execution", async () => {
+    const inner = createInMemoryProvider([big]);
+    const provider: DataProvider = {
+      sources: inner.sources,
+      async loadSource(request) {
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        return inner.loadSource(request);
+      },
+    };
+    const p = plan([big]);
+    const [unbounded, standard] = await Promise.allSettled([
+      executeQuery(p, { provider, limits: unlimited }),
+      executeQuery(p, { provider }),
+    ]);
+    expect(unbounded.status).toBe("fulfilled");
+    expect(standard).toMatchObject({
+      status: "rejected",
+      reason: { code: "LIMIT" },
+    });
+    expect(getUdcLimits()).toBe(UDC_LIMITS);
+  });
+
+  it("preserves catalog conflict checks under unbounded budgets", async () => {
+    const population = cube("population", 5);
+    const p = plan([population]);
+    await expect(
+      executeQuery(p, {
+        provider: createInMemoryProvider([
+          population,
+          cube("population", 5, "population-alt"),
+        ]),
+        limits: unlimited,
       }),
     ).rejects.toThrow(expect.objectContaining({ code: "CONFLICT" }));
   });

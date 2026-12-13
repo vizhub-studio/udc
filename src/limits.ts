@@ -39,7 +39,8 @@ export function getUdcLimits(): UdcLimits {
 }
 /**
  * Validate budget overrides and merge them over the budgets in force.
- * Each value must be a positive safe integer; unknown names are rejected.
+ * Each value must be a positive safe integer or positive infinity;
+ * unknown names are rejected. Infinity disables the corresponding ceiling.
  * Raising a budget is a host decision about its own memory and time.
  */
 export function resolveUdcLimits(
@@ -53,7 +54,7 @@ export function resolveUdcLimits(
     if (!Object.hasOwn(UDC_LIMITS, key))
       throw new UdcError("INVALID", "Unknown limit: " + key);
     if (value === undefined) continue;
-    if (!Number.isSafeInteger(value) || value < 1)
+    if (value !== Infinity && (!Number.isSafeInteger(value) || value < 1))
       throw new UdcError("INVALID", "Invalid limit: " + key);
     resolved[key] = value;
   }
