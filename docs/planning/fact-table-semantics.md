@@ -46,3 +46,25 @@ Assert that all ten entries survive, including multiple entries with the same ci
 - Verify each fixture with coverage present and omitted. Reject reversed year ranges and invalid calendar dates.
 - Confirm existing schemas still validate unchanged and existing cube duplicate-coordinate checks still pass. Fact rows must never enter a cube path implicitly.
 - Defer aggregation, fact-to-cube conversion, cross-fact joins, query planner changes and VizHub integration.
+
+## OLAP terminology and design rationale
+
+[Kimball’s definition of grain](https://www.kimballgroup.com/2007/07/keep-to-the-grain-in-dimensional-modeling/) asks what one record represents. Answer that question before choosing keys or aggregation rules.
+
+- **Atomic fact.** Each penguin observation is at the finest grain supplied by the source. Two rows with identical dimension values still contribute two observations to a future mean body mass calculation.
+- **Snapshot fact.** Each ranked entry records estimated wealth on March 7, 2025. Rank can change and a label can include a family, so neither rank nor display name establishes persistent person identity across snapshots.
+- **Conformed dimension.** Citizenship can support comparisons across datasets when the country members and definitions agree. A shared Space codelist alone does not make citizenship equivalent to residence or birthplace.
+- **Semi-additive measure.** Net worth can be summed across non-overlapping holdings on the same date. Summing successive snapshots would count the same wealth repeatedly. A future query must specify how to select or summarize dates. See [Analysis Services on semi-additive measures](https://learn.microsoft.com/en-us/analysis-services/multidimensional-models/define-semiadditive-behavior).
+
+## Semantic Web alignment
+
+These mappings guide future interchange. They do not require a new runtime dependency, identifier migration or RDF support in the first implementation.
+
+| UDC concept | Potential representation |
+| --- | --- |
+| Semantic identity | Mint stable URIs for dimensions, measures, members and identifiable entities. Keep an observation distinct from the entity observed. Link to Wikidata only after checking identity, especially for family entries. |
+| Codelist | Use a [SKOS](https://www.w3.org/TR/skos-reference/) concept scheme for a controlled vocabulary and concepts for its entries. Preserve source codes as notations. Reserve exact matches for verified equivalence between concepts. |
+| Dataset coverage | Map the penguin collection interval to [DCAT 3](https://www.w3.org/TR/vocab-dcat-3/) temporal coverage (`dcterms:temporal`) and the archipelago to spatial coverage (`dcterms:spatial`). The wealth snapshot date remains an observation coordinate. |
+| Cube observation | [RDF Data Cube IC-12](https://www.w3.org/TR/vocab-data-cube/#ic-12) requires unique complete dimension coordinates within a dataset. Distinct row URIs alone cannot satisfy this constraint when coordinates repeat. |
+
+For example, preserve individual penguin rows in the fact table. A future export could group by species and year, compute mean body mass and publish one cube observation per observed pair. Validate the resulting cube before RDF serialization. SPARQL access could follow separately. Neither fixture requires a graph store or endpoint.
