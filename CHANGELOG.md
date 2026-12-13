@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Catalog providers and configurable budgets
+
+- `executeQuery` accepts a provider that describes a whole authorized catalog. Planning still selects the sources, the supplied plan must still match a fresh plan exactly, and only the planned sources are loaded. Previously the provider had to hold exactly the planned sources, so a host needed a new provider per query, and a catalog was capped at `UDC_LIMITS.cubes` (100) sources; it is now bounded by the planner's catalog budget (`coverageDatasets`, 1,000).
+- Add `QueryInputs.limits` to override resource budgets for one query, merged over `UDC_LIMITS`. Budgets apply to each synchronous phase of the query, so concurrent queries with different budgets stay isolated.
+- Add `withUdcLimits`, `getUdcLimits`, `resolveUdcLimits` and the `UdcLimits` type for synchronous work such as `createCube`, `canonicalizeCube` and `aggregateCube`. Overrides must be positive safe integers with known names; asynchronous callbacks are rejected.
+- Behaviour change: a provider with extra, unplanned sources no longer fails with `CONFLICT`. A provider whose extra sources change planning (for example, a competing source for the same measure) is still rejected before any load.
+- Defaults are unchanged. No migration and no production dependencies.
+
 ### Fixed calendar coordinates and Unicode canonical members
 
 - Add optional `constantTemporalDimensions` to `SemanticSchema` and `CodedCoverageSchema`. A revision-pinned year, quarter, month or day attaches to each real row without a physical date column, parser or codelist. Reject incompatible periods and duplicate axes; preserve value and coverage semantics and measurement timing.

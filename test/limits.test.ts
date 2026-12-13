@@ -155,6 +155,27 @@ describe("host-supplied resource budgets", () => {
     expect(getUdcLimits()).toBe(UDC_LIMITS);
   });
 
+  it("plans and executes a query whose own limit exceeds a default", async () => {
+    const q: QuerySpec = {
+      version: 1,
+      dimensions: ["space", "time"],
+      measures: ["population"],
+      limit: UDC_LIMITS.outputObservations + 1,
+    };
+    expect(() => plan([big], q)).toThrow(
+      expect.objectContaining({ code: "LIMIT" }),
+    );
+    const p = withUdcLimits(larger, () => plan([big], q));
+    const result = await executeQuery(p, {
+      provider: createInMemoryProvider([big]),
+      limits: larger,
+    });
+    expect(result.observations).toHaveLength(UDC_LIMITS.outputObservations + 1);
+    await expect(
+      executeQuery(p, { provider: createInMemoryProvider([big]) }),
+    ).rejects.toThrow(expect.objectContaining({ code: "LIMIT" }));
+  });
+
   it("can lower budgets for one query", async () => {
     const small = cube("population", 3);
     await expect(

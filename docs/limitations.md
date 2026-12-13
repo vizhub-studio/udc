@@ -22,7 +22,26 @@ The imported `UDC_LIMITS` are deliberately conservative:
 | Projected coordinate contributions      |    100,000 |
 | Coverage summary coordinates            |     20,000 |
 
-Core operations reject over-budget row/column counts rather than silently truncating. File byte limits and CSV/TSV parsing belong to callers. These limits are not a streaming guarantee or protection from all potentially expensive workloads.
+Core operations reject over-budget row/column counts rather than silently truncating.
+
+### Raising or lowering budgets
+
+These are defaults, not fixed ceilings. A host that has the memory and time for larger sources can raise them, and a shared server can lower them:
+
+```ts
+// One query: merged over the defaults; other concurrent queries are unaffected.
+await executeQuery(plan, {
+  provider,
+  limits: { rows: 1_000_000, outputObservations: 100_000 },
+});
+
+// Synchronous work, such as building or aggregating a cube:
+const cube = withUdcLimits({ rows: 1_000_000 }, () =>
+  createCube(rows, schema, snapshot),
+);
+```
+
+Each override must be a positive safe integer with a name from `UDC_LIMITS`. `withUdcLimits` restores the previous budgets when its callback returns or throws, and rejects an asynchronous callback, because work after an `await` would escape the scope; use `QueryInputs.limits` for `executeQuery`. When the query itself exceeds a default, such as a `limit` above 10,000, also validate and plan it inside `withUdcLimits` with the same overrides, because the executor rebuilds the plan under the query's budgets and requires an exact match. `getUdcLimits()` returns the budgets in force. Pushed-down aggregates still carry one lineage entry per contributing source row, bounded by `rows`, so raising `rows` is what admits larger pushed aggregates; every value still holds its full provenance in memory. File byte limits and CSV/TSV parsing belong to callers. These limits are not a streaming guarantee or protection from all potentially expensive workloads.
 
 ## Not implemented
 
