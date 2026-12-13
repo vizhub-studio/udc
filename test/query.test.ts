@@ -346,8 +346,14 @@ describe("query planning", () => {
         ]),
       }),
     ).rejects.toThrow(UdcError);
+    // A competing source for the same measure changes planning: reject.
     await expect(
-      executeQuery(p, { provider: createInMemoryProvider([population, gdp]) }),
+      executeQuery(p, {
+        provider: createInMemoryProvider([
+          population,
+          source("population", populationRows, "population-alt"),
+        ]),
+      }),
     ).rejects.toThrow(UdcError);
     await expect(
       executeQuery(p, { provider: createInMemoryProvider([]) }),
@@ -957,11 +963,22 @@ describe("query edge cases and error contracts", () => {
         provider: createInMemoryProvider([population]),
       }),
     ).rejects.toThrow(expect.objectContaining({ code: "INVALID" }));
+    let loads = 0;
     await expect(
       executeQuery(p, {
-        provider: createInMemoryProvider([population, gdp, source("third")]),
+        provider: {
+          sources: [
+            population,
+            source("population", populationRows, "alt"),
+          ].map(describeQuerySource),
+          async loadSource() {
+            loads++;
+            return population;
+          },
+        },
       }),
-    ).rejects.toThrow(expect.objectContaining({ code: "CONFLICT" }));
+    ).rejects.toThrow(UdcError);
+    expect(loads).toBe(0);
     await expect(
       executeQuery(p, {
         provider: createInMemoryProvider([
