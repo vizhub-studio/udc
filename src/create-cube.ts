@@ -155,7 +155,10 @@ export function createCube(
 ): SourceCube {
   if (schema?.factTable !== undefined)
     throw new UdcError("INVALID", "Fact schema requires createFactTable");
-  return { stage: "source", ...normalizeRows(rows, schema, snapshot, options, false) };
+  return {
+    stage: "source",
+    ...normalizeRows(rows, schema, snapshot, options, false),
+  };
 }
 
 /** Preserve physical source rows, including repeated dimension coordinates. */
@@ -181,8 +184,10 @@ export function createFactTable(
       attributes: Object.fromEntries(
         (declaration.attributes ?? []).map((field) => {
           const row = rows[index];
-          if (!Object.prototype.hasOwnProperty.call(row, field) ||
-              typeof row[field] !== "string")
+          if (
+            !Object.prototype.hasOwnProperty.call(row, field) ||
+            typeof row[field] !== "string"
+          )
             throw new UdcError("INVALID", "Missing fact attribute");
           return [field, row[field]];
         }),

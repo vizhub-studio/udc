@@ -16,7 +16,7 @@ A dimension identifies a semantic axis. Wide measure columns can supply [explici
 flowchart TD
     Schema["SemanticSchema<br/>id · revision"]
     DFM["DimensionFieldMapping<br/>field"]
-    MFM["MeasureFieldMapping<br/>field · scale"]
+    MFM["MeasureFieldMapping<br/>field · scale<br/>missingValueTokens?"]
     CTM["ConstantTemporalDimensionMapping<br/>granularity · period"]
     Dim["Dimension<br/>id · name · temporalGranularity?"]
     Measure["MeasureDefinition<br/>id · name · unit · aggregation<br/>temporalObservation? · aggregationByDimension?"]
@@ -351,7 +351,7 @@ const result = await executeQuery(plan, {
 console.log(result.observations);
 ```
 
-Create cubes from already-parsed rows, canonicalize members with reviewed mappings, then plan and execute queries. Each result preserves value provenance and snapshot identities.
+Create cubes from already-parsed rows, canonicalize members with reviewed mappings, then plan and execute queries. Each result preserves value provenance and snapshot identities. A physical measure field may declare explicit source missing-value tokens; an exact, case-sensitive match after trimming becomes a present null value with normal source provenance — not zero and not an absent coordinate.
 
 UDC supports multi-source integration, explicit aggregation policies and overrides, slice/dice, hierarchy roll-up and drill-down, calculated measures, filters, ranking, ordering and limits. Geographic datasets can associate query observations with versioned GeoJSON or TopoJSON references without decoding geometry.
 
