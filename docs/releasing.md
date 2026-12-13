@@ -1,11 +1,12 @@
 # Publishing @vizhub/udc
 
-This package uses the npm trusted publisher flow. Configure npm's GitHub Actions trusted publisher for `vizhub-studio/udc`, workflow `publish.yml`, before publishing. Do not embed npm credentials in the repository. Ensure the release workflow has OIDC permission and npm CLI supports trusted publishing.
+Publishing is a deliberate manual operation performed by an authorized maintainer from a local checkout. GitHub Actions validates changes but does not publish packages. A merge, tag push or workflow dispatch must not publish to npm. Never commit npm credentials or tokens.
 
-1. Confirm the default branch has passed `npm run check` and the package version matches the intended major release. `npm publish` runs `prepublishOnly` (`npm run check`) and `prepack` (`npm run build`), so the tarball is rebuilt from the verified source even though `dist/` is git-ignored.
-2. Create an annotated tag `v1.2.0` on the verified commit and push it, dispatch the publish workflow on the verified ref, or explicitly create the one-time `release/npm-v1.2.0` branch from that same commit. The release branch is deleted by the workflow after its attempt.
-3. Inspect the npm publishing action for a successful provenance-backed `npm publish`. A GitHub merge by itself is not an npm release.
-4. Verify `npm view @vizhub/udc@1.2.0 version dist.integrity` and `npm install @vizhub/udc@1.2.0` from an empty environment. Exercise `aggregateCube` through the published artifact.
-5. Only then upgrade consumer applications from `1.0.0` to `1.2.0`.
+1. Start from the intended release commit on the default branch, with a clean working tree. Confirm that CI has passed, that the package and lockfile versions match the intended release, and that the version is not already published (`npm view @vizhub/udc versions --json`).
+2. Use a supported Node.js version and run `npm ci`, `npm run check` and `npm run example`. Inspect the package contents with `npm pack --dry-run`.
+3. Authenticate locally to npm as an authorized maintainer (for example, `npm login`) and verify the account with `npm whoami`. Follow npm's authentication and multi-factor requirements; do not bypass them.
+4. Run `npm publish --access public` manually from that verified checkout. The existing `prepublishOnly` (`npm run check`) and `prepack` (`npm run build`) lifecycle scripts remain in effect. If publishing fails, investigate before retrying.
+5. Verify the exact released version with `npm view @vizhub/udc@<version> version dist.integrity` and install that version into an empty environment. Exercise the published artifact before upgrading consumers. Replace `<version>` with the actual release version.
+6. Optionally create an annotated version tag on the published commit and push it to GitHub for traceability. Tags do not initiate publishing.
 
-Do not overwrite or republish an existing npm version. Release tags should be immutable. This major release changes the public `MeasureDefinition` schema: `aggregation` is mandatory. It also introduces a distinct `AggregatedCube` result stage.
+Do not overwrite or republish an existing npm version. Release tags should be immutable.
