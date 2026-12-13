@@ -14,7 +14,7 @@ import type {
   ProjectedDatasetCoverage,
 } from "./types";
 import { getCellKey } from "./coordinate";
-import { assertBound, assertId, UdcError, UDC_LIMITS } from "./limits";
+import { assertBound, assertId, UdcError, getUdcLimits } from "./limits";
 
 const stable = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const sorted = (ids: readonly string[]) => [...ids].sort(stable);
@@ -32,7 +32,7 @@ function validateSnapshot(snapshot: DatasetSnapshot): void {
 function validateDimensions(dimensions: readonly Dimension[]): string[] {
   if (!Array.isArray(dimensions))
     throw new UdcError("INVALID", "Invalid coverage dimensions");
-  assertBound(dimensions.length, UDC_LIMITS.columns, "coverage dimensions");
+  assertBound(dimensions.length, getUdcLimits().columns, "coverage dimensions");
   const ids = dimensions.map((dimension) => {
     if (
       !dimension ||
@@ -55,7 +55,7 @@ function validateRevisions(
 ): string[] {
   if (values === undefined) return [];
   if (!Array.isArray(values)) throw new UdcError("INVALID", "Invalid " + label);
-  assertBound(values.length, UDC_LIMITS.columns, label);
+  assertBound(values.length, getUdcLimits().columns, label);
   for (const revision of values) assertId(revision, label);
   const result = sorted(values);
   if (new Set(result).size !== result.length)
@@ -116,7 +116,7 @@ export function projectDatasetCoverage(
   const originalIds = validateDimensions(source.dimensions);
   assertBound(
     retainDimensionIds.length,
-    UDC_LIMITS.columns,
+    getUdcLimits().columns,
     "retained dimensions",
   );
   const retained = new Set<string>();
@@ -156,7 +156,7 @@ export function projectDatasetCoverage(
     throw new UdcError("INVALID", "Invalid coverage observations");
   assertBound(
     coordinates.length,
-    UDC_LIMITS.rows,
+    getUdcLimits().rows,
     "coverage input coordinates",
   );
 
@@ -211,7 +211,7 @@ export function projectDatasetCoverage(
   }
   assertBound(
     groups.size,
-    UDC_LIMITS.outputObservations,
+    getUdcLimits().outputObservations,
     "projected coordinates",
   );
 
@@ -244,7 +244,7 @@ export function countDatasetCoverage(
     throw new UdcError("INVALID", "Invalid coverage datasets");
   assertBound(
     datasets.length,
-    UDC_LIMITS.coverageDatasets,
+    getUdcLimits().coverageDatasets,
     "coverage datasets",
   );
   const ids = validateDimensions(dimensions);
@@ -295,13 +295,13 @@ export function countDatasetCoverage(
       throw new UdcError("INVALID", "Invalid projected coordinates");
     assertBound(
       dataset.coordinates.length,
-      UDC_LIMITS.outputObservations,
+      getUdcLimits().outputObservations,
       "dataset coordinates",
     );
     contributions += dataset.coordinates.length;
     assertBound(
       contributions,
-      UDC_LIMITS.coverageContributions,
+      getUdcLimits().coverageContributions,
       "coverage coordinate contributions",
     );
     const seen = new Set<string>();
@@ -325,7 +325,7 @@ export function countDatasetCoverage(
       seen.add(key);
       assertBound(
         item.sourceCoordinateCount,
-        UDC_LIMITS.rows,
+        getUdcLimits().rows,
         "source coordinate count",
       );
       if (item.sourceCoordinateCount === 0)
@@ -339,7 +339,7 @@ export function countDatasetCoverage(
         cells.set(key, cell);
         assertBound(
           cells.size,
-          UDC_LIMITS.coverageOutputCoordinates,
+          getUdcLimits().coverageOutputCoordinates,
           "coverage output coordinates",
         );
       }

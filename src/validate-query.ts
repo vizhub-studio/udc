@@ -3,7 +3,7 @@ import {
   assertId,
   assertMemberId,
   assertUnit,
-  UDC_LIMITS,
+  getUdcLimits,
   UdcError,
 } from "./limits";
 import type { QuerySpec } from "./query-types";
@@ -88,14 +88,14 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
     "query",
   );
   if (q.version !== 1) invalid("query version");
-  ids(q.dimensions, UDC_LIMITS.columns, "output dimensions");
-  if (!ids(q.measures, UDC_LIMITS.columns, "output measures").length)
+  ids(q.dimensions, getUdcLimits().columns, "output dimensions");
+  if (!ids(q.measures, getUdcLimits().columns, "output measures").length)
     invalid("empty measures");
   if (q.aggregationOverrides !== undefined) {
     const seen = new Set<string>();
     for (const item of arr(
       q.aggregationOverrides,
-      UDC_LIMITS.columns,
+      getUdcLimits().columns,
       "aggregation overrides",
     )) {
       const override = obj(
@@ -119,7 +119,11 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
   }
   if (q.orderBy !== undefined) {
     const seen = new Set<string>();
-    for (const item of arr(q.orderBy, UDC_LIMITS.columns, "ordering fields")) {
+    for (const item of arr(
+      q.orderBy,
+      getUdcLimits().columns,
+      "ordering fields",
+    )) {
       const order = obj(
         item,
         ["kind", "dimensionId", "measureId", "direction"],
@@ -141,7 +145,7 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
     if (typeof q.limit !== "number") invalid("result limit");
     assertBound(
       q.limit as number,
-      UDC_LIMITS.outputObservations,
+      getUdcLimits().outputObservations,
       "result limit",
     );
   }
@@ -149,7 +153,7 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
     const seen = new Set<string>();
     for (const item of arr(
       q.filters,
-      UDC_LIMITS.columns,
+      getUdcLimits().columns,
       "dimension filters",
     )) {
       const f = obj(item, ["dimensionId", "memberIds"], "dimension filter");
@@ -157,16 +161,16 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
       if (seen.has(dim))
         throw new UdcError("DUPLICATE", "Duplicate dimension filter");
       seen.add(dim);
-      ids(f.memberIds, UDC_LIMITS.rows, "members", false, true);
+      ids(f.memberIds, getUdcLimits().rows, "members", false, true);
     }
   }
   if (q.reductionOrder !== undefined)
-    ids(q.reductionOrder, UDC_LIMITS.columns, "reduction order");
+    ids(q.reductionOrder, getUdcLimits().columns, "reduction order");
   if (q.temporalRollups !== undefined) {
     const seen = new Set<string>();
     for (const item of arr(
       q.temporalRollups,
-      UDC_LIMITS.columns,
+      getUdcLimits().columns,
       "temporal rollups",
     )) {
       const rollup = obj(item, ["dimensionId", "to"], "temporal rollup");
@@ -181,7 +185,7 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
     const seen = new Set<string>();
     for (const item of arr(
       q.numericRanges,
-      UDC_LIMITS.columns,
+      getUdcLimits().columns,
       "numeric ranges",
     )) {
       const range = obj(
@@ -212,7 +216,7 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
     const seen = new Set<string>();
     for (const item of arr(
       q.temporalRanges,
-      UDC_LIMITS.columns,
+      getUdcLimits().columns,
       "temporal ranges",
     )) {
       const range = obj(
@@ -252,7 +256,7 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
   }
   if (q.rollups !== undefined) {
     const seen = new Set<string>();
-    for (const item of arr(q.rollups, UDC_LIMITS.columns, "rollups")) {
+    for (const item of arr(q.rollups, getUdcLimits().columns, "rollups")) {
       const rollup = obj(
         item,
         ["hierarchyKey", "revision", "targetMembers"],
@@ -266,7 +270,7 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
       if (
         !ids(
           rollup.targetMembers,
-          UDC_LIMITS.rows,
+          getUdcLimits().rows,
           "rollup targets",
           true,
           true,
@@ -308,7 +312,7 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
     let totalNodes = 0;
     for (const item of arr(
       q.calculatedMeasures,
-      UDC_LIMITS.calculatedMeasures,
+      getUdcLimits().calculatedMeasures,
       "calculated measures",
     )) {
       const d = obj(
@@ -328,7 +332,7 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
       totalNodes += nodes;
       assertBound(
         totalNodes,
-        UDC_LIMITS.calculationExpressionNodes,
+        getUdcLimits().calculationExpressionNodes,
         "calculation expression nodes",
       );
     }
@@ -397,12 +401,12 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
     );
     id(t.measureId);
     if (typeof t.n !== "number") invalid("top-N count");
-    assertBound(t.n as number, UDC_LIMITS.rows, "top-N");
+    assertBound(t.n as number, getUdcLimits().rows, "top-N");
     if (t.direction !== undefined) oneOf(t.direction, ["asc", "desc"]);
     if (t.method !== undefined)
       oneOf(t.method, ["ordinal", "competition", "dense"]);
     if (t.ties !== undefined) oneOf(t.ties, ["exact", "include"]);
     if (t.partitionBy !== undefined)
-      ids(t.partitionBy, UDC_LIMITS.columns, "ranking partitions");
+      ids(t.partitionBy, getUdcLimits().columns, "ranking partitions");
   }
 }
