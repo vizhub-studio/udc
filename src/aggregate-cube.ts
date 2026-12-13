@@ -16,7 +16,7 @@ import {
   assertBound,
   assertId,
   assertUnit,
-  UDC_LIMITS,
+  getUdcLimits,
   UdcError,
 } from "./limits";
 
@@ -64,8 +64,12 @@ export function aggregateByCoordinate(
   if (!Array.isArray(retainDimensionIds))
     throw new UdcError("INVALID", "Invalid retained dimensions");
   guardNumericReduction(cube, retainDimensionIds);
-  assertBound(cube.observations.length, UDC_LIMITS.rows, "input observations");
-  assertBound(cube.measures.length, UDC_LIMITS.columns, "input measures");
+  assertBound(
+    cube.observations.length,
+    getUdcLimits().rows,
+    "input observations",
+  );
+  assertBound(cube.measures.length, getUdcLimits().columns, "input measures");
 
   const declared = new Set<string>();
   for (const dimension of cube.dimensions) {
@@ -217,7 +221,7 @@ export function aggregateByCoordinate(
       accumulator.contributors.push(...sources);
       assertBound(
         accumulator.contributors.length,
-        UDC_LIMITS.rows,
+        getUdcLimits().rows,
         "aggregate lineage",
       );
     }
@@ -270,7 +274,7 @@ export function aggregateByCoordinate(
   }
   assertBound(
     observations.length,
-    UDC_LIMITS.outputObservations,
+    getUdcLimits().outputObservations,
     "aggregated observations",
   );
   observations.sort((a, b) => stable(a.cellKey, b.cellKey));

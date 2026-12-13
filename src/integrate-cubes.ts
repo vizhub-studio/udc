@@ -17,7 +17,7 @@ import {
   assertId,
   assertUnit,
   UdcError,
-  UDC_LIMITS,
+  getUdcLimits,
 } from "./limits";
 
 export type JoinMode = "inner" | "left" | "right" | "full";
@@ -31,7 +31,11 @@ const stable = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 function validate(cube: CanonicalCube): Map<string, Observation<Member>> {
   if (cube.stage !== "canonical")
     throw new UdcError("INCOMPATIBLE", "Both cubes must be canonical");
-  assertBound(cube.observations.length, UDC_LIMITS.rows, "input observations");
+  assertBound(
+    cube.observations.length,
+    getUdcLimits().rows,
+    "input observations",
+  );
   const out = new Map<string, Observation<Member>>();
   const declaredDimensions = cube.dimensions.map((d) => d.id).sort(stable);
   for (const dimension of cube.dimensions) {
@@ -167,7 +171,7 @@ export function integrateCubes(
     .sort(stable);
   assertBound(
     keys.length,
-    UDC_LIMITS.outputObservations,
+    getUdcLimits().outputObservations,
     "integrated observations",
   );
 
@@ -240,10 +244,10 @@ export function integrateManyCubes(
     throw new UdcError("INVALID", "Unsupported join mode");
   if (cubes.length < 2)
     throw new UdcError("INVALID", "Integration requires at least two sources");
-  assertBound(cubes.length, UDC_LIMITS.cubes, "integration sources");
+  assertBound(cubes.length, getUdcLimits().cubes, "integration sources");
   assertBound(
     cubes.reduce((sum, cube) => sum + cube.observations.length, 0),
-    UDC_LIMITS.integrationInputRows,
+    getUdcLimits().integrationInputRows,
     "integration input rows",
   );
   assertBound(
@@ -251,7 +255,7 @@ export function integrateManyCubes(
       (sum, cube) => sum + cube.observations.length * cube.measures.length,
       0,
     ),
-    UDC_LIMITS.integrationInputValues,
+    getUdcLimits().integrationInputValues,
     "integration input values",
   );
   if (cubes.length === 2) return integrateCubes(cubes[0], cubes[1], options);
@@ -291,7 +295,7 @@ export function integrateManyCubes(
       measureIds.add(measure.id);
     }
   }
-  assertBound(measureIds.size, UDC_LIMITS.columns, "integration measures");
+  assertBound(measureIds.size, getUdcLimits().columns, "integration measures");
   const indexes = cubes.map(validate);
   const anchor = join === "right" ? last : 0;
   const keys = new Set<string>();
@@ -301,7 +305,7 @@ export function integrateManyCubes(
         keys.add(key);
         assertBound(
           keys.size,
-          UDC_LIMITS.outputObservations,
+          getUdcLimits().outputObservations,
           "integrated observations",
         );
       }
@@ -314,7 +318,7 @@ export function integrateManyCubes(
   }
   assertBound(
     keys.size,
-    UDC_LIMITS.outputObservations,
+    getUdcLimits().outputObservations,
     "integrated observations",
   );
 
