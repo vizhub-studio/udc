@@ -147,7 +147,18 @@ export interface MeasureFieldMapping {
   missingValueTokens?: readonly string[];
   observationTime?: ObservationTimeMapping;
 }
+/** Collection-level metadata, never an observation coordinate. */
+export interface FactTableCoverage {
+  years?: { start: number; end: number };
+  geographicArea?: string;
+}
+export interface FactTableDeclaration {
+  grain: string;
+  attributes?: readonly string[];
+  coverage?: FactTableCoverage;
+}
 export interface SemanticSchema {
+  factTable?: FactTableDeclaration;
   id: string;
   revision: string;
   dimensions: readonly DimensionFieldMapping[];
@@ -187,6 +198,17 @@ export interface CubeBase<T extends MemberRef> {
 }
 export interface SourceCube extends CubeBase<SourceMemberRef> {
   stage: "source";
+}
+export interface FactRow extends Observation<SourceMemberRef> {
+  /** Physical row identity within the source snapshot; cellKey may repeat. */
+  sourceRow: number;
+  attributes: Readonly<Record<string, string>>;
+}
+export interface SourceFactTable extends Omit<CubeBase<SourceMemberRef>, "observations"> {
+  stage: "source-fact";
+  grain: string;
+  coverage?: FactTableCoverage;
+  rows: readonly FactRow[];
 }
 export interface CanonicalCube extends CubeBase<Member> {
   stage: "canonical";

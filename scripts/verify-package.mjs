@@ -23,6 +23,10 @@ const declarations = readFileSync(
 );
 for (const name of [
   "aggregateCube",
+  "SourceFactTable",
+  "FactTableDeclaration",
+  "FactRow",
+  "FactTableCoverage",
   "AggregatedCube",
   "AggregatedObservation",
   "QuerySpec",
@@ -50,6 +54,7 @@ for (const name of [
 const mod = await import(pathToFileURL(resolve("dist/index.js")).href);
 for (const name of [
   "createCube",
+  "createFactTable",
   "resolveConcordance",
   "canonicalizeCube",
   "integrateCubes",

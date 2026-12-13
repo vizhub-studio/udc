@@ -120,6 +120,36 @@ export function validateSemanticSchema(
       throw new UdcError("DUPLICATE", "Duplicate field");
     fields.add(mapping.field);
   }
+  if (schema.factTable !== undefined) {
+    const fact = schema.factTable;
+    if (!fact || typeof fact.grain !== "string" || !fact.grain.trim())
+      throw new UdcError("INVALID", "Missing fact row grain");
+    if (compiled.tuples.length !== 1 || compiled.qualified)
+      throw new UdcError("INVALID", "Fact tables require one unqualified tuple per row");
+    if (fact.attributes !== undefined && !Array.isArray(fact.attributes))
+      throw new UdcError("INVALID", "Invalid fact attributes");
+    for (const field of fact.attributes ?? []) {
+      assertFieldName(field, "attribute");
+      if (fields.has(field))
+        throw new UdcError("DUPLICATE", "Duplicate fact field");
+      fields.add(field);
+    }
+    assertBound(fields.size + (schema.constantTemporalDimensions?.length ?? 0),
+      getUdcLimits().columns, "mapped columns");
+    const coverage = fact.coverage;
+    if (coverage !== undefined) {
+      if (!coverage || typeof coverage !== "object" || Array.isArray(coverage))
+        throw new UdcError("INVALID", "Invalid fact coverage");
+      const years = coverage.years;
+      if (years !== undefined &&
+        (!years || !Number.isInteger(years.start) || !Number.isInteger(years.end) ||
+         years.start < 1 || years.end > 9999 || years.start > years.end))
+        throw new UdcError("INVALID", "Invalid coverage years");
+      if (coverage.geographicArea !== undefined &&
+        (typeof coverage.geographicArea !== "string" || !coverage.geographicArea.trim()))
+        throw new UdcError("INVALID", "Invalid geographic coverage");
+    }
+  }
   if (columns) {
     assertBound(columns.length, getUdcLimits().columns, "input columns");
     if (new Set(columns).size !== columns.length)
