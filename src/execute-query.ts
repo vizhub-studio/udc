@@ -10,7 +10,13 @@ import {
   type AnalyticalCube,
 } from "./advanced-olap";
 import { getCellKey } from "./coordinate";
-import { assertBound, UDC_LIMITS, UdcError } from "./limits";
+import {
+  assertBound,
+  getUdcLimits,
+  resolveUdcLimits,
+  UdcError,
+  withUdcLimits,
+} from "./limits";
 import { describeQuerySource, planQuery } from "./plan-query";
 import type {
   QueryInputs,
@@ -53,7 +59,11 @@ function projectSource(
     ),
   );
   const seen = new Set<string>();
-  assertBound(cube.observations.length, UDC_LIMITS.rows, "query source rows");
+  assertBound(
+    cube.observations.length,
+    getUdcLimits().rows,
+    "query source rows",
+  );
   return {
     ...cube,
     measures: cube.measures
@@ -164,7 +174,7 @@ function validatePushedAggregate(
     throw new UdcError("CONFLICT", "Pushed aggregate metadata mismatch");
   assertBound(
     cube.observations.length,
-    UDC_LIMITS.outputObservations,
+    getUdcLimits().outputObservations,
     "aggregate rows",
   );
   const groups = new Set<string>();
@@ -198,7 +208,11 @@ function validatePushedAggregate(
         );
       const { sum, count } = value.state;
       const contributors = value.contributors;
-      assertBound(contributors.length, UDC_LIMITS.rows, "aggregate lineage");
+      assertBound(
+        contributors.length,
+        getUdcLimits().rows,
+        "aggregate lineage",
+      );
       if (
         !contributors.length ||
         !Number.isFinite(sum) ||
@@ -275,7 +289,11 @@ function validatePushedAggregate(
             );
           sourceRows.add(id);
         }
-        assertBound(sourceRows.size, UDC_LIMITS.rows, "aggregate source rows");
+        assertBound(
+          sourceRows.size,
+          getUdcLimits().rows,
+          "aggregate source rows",
+        );
       }
     }
   }
@@ -334,16 +352,20 @@ export async function executeQuery(
   if (!plan || plan.version !== 1 || !Array.isArray(plan.sources))
     throw new UdcError("INVALID", "Invalid query plan");
   const { provider, hierarchies } = inputs;
-  assertBound(provider.sources.length, UDC_LIMITS.cubes, "query input cubes");
+  // Resolve once, then apply to every synchronous phase. Budgets never leak
+  // across the awaits below, so concurrent queries keep their own budgets.
+  const limits = resolveUdcLimits(inputs.limits);
+  const run = <T>(fn: () => T): T => withUdcLimits(limits, fn);
   // Validate against declared metadata before starting any provider I/O.
-  const fresh = planQuery(plan.query, {
-    sources: provider.sources,
-    hierarchies,
-  });
-  if (
-    stableJson(fresh) !== stableJson(plan) ||
-    provider.sources.length !== fresh.sources.length
-  )
+  // The provider may describe a whole authorized catalog: planning selects
+  // the sources, the plan must match, and unselected sources are never loaded.
+  const fresh = run(() =>
+    planQuery(plan.query, {
+      sources: provider.sources,
+      hierarchies,
+    }),
+  );
+  if (stableJson(fresh) !== stableJson(plan))
     throw new UdcError(
       "CONFLICT",
       "Query plan does not match supplied source revisions or steps",
@@ -357,10 +379,14 @@ export async function executeQuery(
   const accountSource = (cube: CanonicalCube) => {
     inputRows += cube.observations.length;
     inputValues += cube.observations.length * cube.measures.length;
-    assertBound(inputRows, UDC_LIMITS.integrationInputRows, "query input rows");
+    assertBound(
+      inputRows,
+      getUdcLimits().integrationInputRows,
+      "query input rows",
+    );
     assertBound(
       inputValues,
-      UDC_LIMITS.integrationInputValues,
+      getUdcLimits().integrationInputValues,
       "query input values",
     );
   };
@@ -371,45 +397,59 @@ export async function executeQuery(
     ) as QuerySourceRequest;
     const adapter = provider.pushdown;
     if (adapter) {
-      const pushdown = planSourcePushdown(
-        fresh,
-        selected,
-        adapter.capabilities(request.source),
+      const pushdown = run(() =>
+        planSourcePushdown(
+          fresh,
+          selected,
+          adapter.capabilities(request.source),
+        ),
       );
       if (pushdown) {
         // The provider cannot mutate the executor's expected operation.
         const result = await adapter.load(
           JSON.parse(JSON.stringify({ ...request, pushdown })),
         );
-        if (
-          result.kind === "subset" &&
-          pushdown.aggregateDimensions === undefined
-        ) {
-          accountSource(result.cube);
-          sources.push(
-            diceCube(
-              subsetSource(result.cube, selected, pushdown),
-              query.filters ?? [],
-            ),
-          );
-          continue;
-        }
-        if (
-          result.kind === "aggregate" &&
-          pushdown.aggregateDimensions !== undefined
-        ) {
-          pushedAggregate = validatePushedAggregate(
-            result.cube,
-            selected,
-            pushdown,
-          );
-          continue;
-        }
-        if (result.kind !== "unsupported")
-          throw new UdcError("INCOMPATIBLE", "Unexpected pushdown result kind");
+        const handled = run(() => {
+          if (
+            result.kind === "subset" &&
+            pushdown.aggregateDimensions === undefined
+          ) {
+            accountSource(result.cube);
+            sources.push(
+              diceCube(
+                subsetSource(result.cube, selected, pushdown),
+                query.filters ?? [],
+              ),
+            );
+            return true;
+          }
+          if (
+            result.kind === "aggregate" &&
+            pushdown.aggregateDimensions !== undefined
+          ) {
+            pushedAggregate = validatePushedAggregate(
+              result.cube,
+              selected,
+              pushdown,
+            );
+            return true;
+          }
+          if (result.kind !== "unsupported")
+            throw new UdcError(
+              "INCOMPATIBLE",
+              "Unexpected pushdown result kind",
+            );
+          return false;
+        });
+        if (handled) continue;
       }
     }
-    const cube = await provider.loadSource(request);
+    const loaded = await provider.loadSource(request);
+    run(() => acceptSource(loaded, selected));
+  }
+  return run(() => finish());
+
+  function acceptSource(cube: CanonicalCube, selected: QueryPlanSource): void {
     if (stableJson(describeQuerySource(cube)) !== stableJson(selected.source))
       throw new UdcError(
         "CONFLICT",
@@ -458,119 +498,130 @@ export async function executeQuery(
       ),
     });
   }
-  let cube: AnalyticalCube =
-    pushedAggregate ??
-    (sources.length === 1
-      ? sources[0]
-      : integrateManyCubes(sources, {
-          join: query.join ?? "inner",
-        }));
-  if (query.aggregationOverrides?.length) {
-    if (cube.stage !== "canonical")
-      throw new UdcError(
-        "INCOMPATIBLE",
-        "Aggregation overrides require dense raw input",
+
+  function finish(): QueryResult {
+    let cube: AnalyticalCube =
+      pushedAggregate ??
+      (sources.length === 1
+        ? sources[0]
+        : integrateManyCubes(sources, {
+            join: query.join ?? "inner",
+          }));
+    if (query.aggregationOverrides?.length) {
+      if (cube.stage !== "canonical")
+        throw new UdcError(
+          "INCOMPATIBLE",
+          "Aggregation overrides require dense raw input",
+        );
+      const overrides = new Map(
+        query.aggregationOverrides.map(
+          (o) => [o.measureId, o.operator] as const,
+        ),
       );
-    const overrides = new Map(
-      query.aggregationOverrides.map((o) => [o.measureId, o.operator] as const),
+      // Source metadata was verified above; change only query-local measure definitions.
+      cube = {
+        ...cube,
+        measures: cube.measures.map((m) => ({
+          ...m,
+          aggregation: overrides.get(m.id) ?? m.aggregation,
+        })),
+      };
+    }
+    if (query.drilldown) {
+      if (cube.stage !== "canonical" && cube.stage !== "aggregated")
+        throw new UdcError("INCOMPATIBLE", "Drill-down requires dense input");
+      const { hierarchyKey, revision, parentMemberId } = query.drilldown;
+      const hierarchy = hierarchies!.find(
+        (h) => h.key === hierarchyKey && h.revision === revision,
+      )!;
+      cube = drilldownCube(cube, hierarchy, parentMemberId);
+    }
+    for (const rollup of query.rollups ?? []) {
+      if (cube.stage !== "canonical" && cube.stage !== "aggregated")
+        throw new UdcError("INCOMPATIBLE", "Rollup requires dense input");
+      const hierarchy = hierarchies!.find(
+        (h) => h.key === rollup.hierarchyKey && h.revision === rollup.revision,
+      )!;
+      cube = rollupCube(cube, hierarchy, rollup.targetMembers);
+    }
+    for (const rollup of query.temporalRollups ?? []) {
+      if (cube.stage !== "canonical" && cube.stage !== "aggregated")
+        throw new UdcError(
+          "INCOMPATIBLE",
+          "Calendar rollup requires dense input",
+        );
+      cube = rollupTemporalCube(cube, rollup.dimensionId, rollup.to);
+    }
+    if (!pushedAggregate && fresh.steps.includes("aggregate")) {
+      if (cube.stage !== "canonical" && cube.stage !== "aggregated")
+        throw new UdcError("INCOMPATIBLE", "Aggregation requires dense input");
+      cube = aggregateCube(cube, query.dimensions, query.reductionOrder);
+    }
+    if (query.calculatedMeasures?.length)
+      cube = calculateMeasures(cube, query.calculatedMeasures);
+    if (query.measureFilter) cube = filterCube(cube, query.measureFilter);
+    if (query.topN) cube = topNCube(cube, query.topN);
+    const measures = query.measures.map((id) => {
+      const measure = cube.measures.find((m) => m.id === id);
+      if (!measure)
+        throw new UdcError(
+          "INCOMPATIBLE",
+          "Missing planned output measure: " + id,
+        );
+      return measure;
+    });
+    const orderBy = query.orderBy ?? [];
+    const numericAxes = new Set(
+      cube.dimensions
+        .filter((d) => d.numericUnit !== undefined)
+        .map((d) => d.id),
     );
-    // Source metadata was verified above; change only query-local measure definitions.
-    cube = {
-      ...cube,
-      measures: cube.measures.map((m) => ({
-        ...m,
-        aggregation: overrides.get(m.id) ?? m.aggregation,
+    const ordered = orderBy.length
+      ? [...cube.observations].sort((a, b) =>
+          compareObservations(a, b, orderBy, numericAxes),
+        )
+      : query.topN
+        ? cube.observations
+        : [...cube.observations].sort((a, b) =>
+            compareKey(a.cellKey, b.cellKey),
+          );
+    const rows =
+      query.limit === undefined ? ordered : ordered.slice(0, query.limit);
+    return {
+      stage: "query-result",
+      inputStage: cube.stage,
+      dimensions: query.dimensions.map((id) =>
+        cube.dimensions.find((d) => d.id === id)!,
+      ),
+      measures,
+      observations: rows.map((row) => ({
+        coordinate: {
+          members: query.dimensions.map((id) =>
+            row.coordinate.members.find((m) => m.dimensionId === id)!,
+          ),
+        },
+        cellKey: row.cellKey,
+        values: Object.fromEntries(
+          query.measures
+            .filter((id) => Object.hasOwn(row.values, id))
+            .map((id) => [id, row.values[id]]),
+        ),
+        ...("presence" in row && row.presence
+          ? { presence: row.presence }
+          : {}),
       })),
+      snapshots: cube.snapshots,
+      schemaRevisions: cube.schemaRevisions,
+      concordanceRevisions: cube.concordanceRevisions,
+      ...("hierarchyRollups" in cube
+        ? { hierarchyRollups: cube.hierarchyRollups }
+        : {}),
+      ...("join" in cube ? { join: cube.join } : {}),
+      ...(cube.stage === "calculated"
+        ? cube.definitions
+          ? { definitions: cube.definitions }
+          : { definition: cube.definition }
+        : {}),
     };
   }
-  if (query.drilldown) {
-    if (cube.stage !== "canonical" && cube.stage !== "aggregated")
-      throw new UdcError("INCOMPATIBLE", "Drill-down requires dense input");
-    const { hierarchyKey, revision, parentMemberId } = query.drilldown;
-    const hierarchy = hierarchies!.find(
-      (h) => h.key === hierarchyKey && h.revision === revision,
-    )!;
-    cube = drilldownCube(cube, hierarchy, parentMemberId);
-  }
-  for (const rollup of query.rollups ?? []) {
-    if (cube.stage !== "canonical" && cube.stage !== "aggregated")
-      throw new UdcError("INCOMPATIBLE", "Rollup requires dense input");
-    const hierarchy = hierarchies!.find(
-      (h) => h.key === rollup.hierarchyKey && h.revision === rollup.revision,
-    )!;
-    cube = rollupCube(cube, hierarchy, rollup.targetMembers);
-  }
-  for (const rollup of query.temporalRollups ?? []) {
-    if (cube.stage !== "canonical" && cube.stage !== "aggregated")
-      throw new UdcError(
-        "INCOMPATIBLE",
-        "Calendar rollup requires dense input",
-      );
-    cube = rollupTemporalCube(cube, rollup.dimensionId, rollup.to);
-  }
-  if (!pushedAggregate && fresh.steps.includes("aggregate")) {
-    if (cube.stage !== "canonical" && cube.stage !== "aggregated")
-      throw new UdcError("INCOMPATIBLE", "Aggregation requires dense input");
-    cube = aggregateCube(cube, query.dimensions, query.reductionOrder);
-  }
-  if (query.calculatedMeasures?.length)
-    cube = calculateMeasures(cube, query.calculatedMeasures);
-  if (query.measureFilter) cube = filterCube(cube, query.measureFilter);
-  if (query.topN) cube = topNCube(cube, query.topN);
-  const measures = query.measures.map((id) => {
-    const measure = cube.measures.find((m) => m.id === id);
-    if (!measure)
-      throw new UdcError(
-        "INCOMPATIBLE",
-        "Missing planned output measure: " + id,
-      );
-    return measure;
-  });
-  const orderBy = query.orderBy ?? [];
-  const numericAxes = new Set(
-    cube.dimensions.filter((d) => d.numericUnit !== undefined).map((d) => d.id),
-  );
-  const ordered = orderBy.length
-    ? [...cube.observations].sort((a, b) =>
-        compareObservations(a, b, orderBy, numericAxes),
-      )
-    : query.topN
-      ? cube.observations
-      : [...cube.observations].sort((a, b) => compareKey(a.cellKey, b.cellKey));
-  const rows =
-    query.limit === undefined ? ordered : ordered.slice(0, query.limit);
-  return {
-    stage: "query-result",
-    inputStage: cube.stage,
-    dimensions: query.dimensions.map((id) =>
-      cube.dimensions.find((d) => d.id === id)!,
-    ),
-    measures,
-    observations: rows.map((row) => ({
-      coordinate: {
-        members: query.dimensions.map((id) =>
-          row.coordinate.members.find((m) => m.dimensionId === id)!,
-        ),
-      },
-      cellKey: row.cellKey,
-      values: Object.fromEntries(
-        query.measures
-          .filter((id) => Object.hasOwn(row.values, id))
-          .map((id) => [id, row.values[id]]),
-      ),
-      ...("presence" in row && row.presence ? { presence: row.presence } : {}),
-    })),
-    snapshots: cube.snapshots,
-    schemaRevisions: cube.schemaRevisions,
-    concordanceRevisions: cube.concordanceRevisions,
-    ...("hierarchyRollups" in cube
-      ? { hierarchyRollups: cube.hierarchyRollups }
-      : {}),
-    ...("join" in cube ? { join: cube.join } : {}),
-    ...(cube.stage === "calculated"
-      ? cube.definitions
-        ? { definitions: cube.definitions }
-        : { definition: cube.definition }
-      : {}),
-  };
 }

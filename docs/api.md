@@ -19,6 +19,9 @@ All documented functions and types are exported from `@vizhub/udc` and `src/inde
 | `projectDatasetCoverage`  | `(singleCanonicalCubeOrCoordinateDataset, dimensionIds) => ProjectedDatasetCoverage` (one dataset)                                  |
 | `countDatasetCoverage`    | `(projectedDatasets, outputDimensions) => DatasetCoverageSummary` (distinct dataset IDs at every observed coordinate)               |
 | `UDC_LIMITS`              | Exported resource ceilings; see [limits](limitations.md)                                                                            |
+| `getUdcLimits`            | `() => UdcLimits`; the budgets in force                                                                                             |
+| `withUdcLimits`           | `(overrides, fn) => T`; runs synchronous work under overridden budgets, then restores them                                          |
+| `resolveUdcLimits`        | `(overrides?) => UdcLimits`; validates overrides and merges them over the budgets in force                                          |
 | `UdcError`                | Typed exception with `code: UdcErrorCode`                                                                                           |
 | `assertId`, `assertBound` | Low-level validators that throw `UdcError` on invalid identifiers or exhausted budgets                                              |
 
@@ -103,10 +106,10 @@ The advanced exports `drilldownCube`, `filterCube`, `rankCube`, `topNCube`, `Ana
 - `validateQuery(value)`: assert that unknown JSON conforms to QuerySpec v1.
 - `describeQuerySource(cube)`: derive immutable catalog metadata from a canonical cube.
 - `planQuery(query, catalog)`: resolve dependencies and produce an inspectable, JSON-serializable QueryPlan.
-- `createInMemoryProvider(cubes)`: adapt selected revision-pinned canonical cubes to a `DataProvider`.
-- `DataProvider`: selected source metadata, a full async canonical loader, and optional backend-neutral `SourcePushdownProvider`.
+- `createInMemoryProvider(cubes)`: adapt revision-pinned canonical cubes, up to a whole catalog, to a `DataProvider`.
+- `DataProvider`: catalog source metadata, a full async canonical loader, and optional backend-neutral `SourcePushdownProvider`. Only the sources a plan selects are loaded.
 - `planSourcePushdown(plan, selected, capabilities)`: choose safe source-local operations; see [query language](query-language.md) for the exact-result contract.
-- `executeQuery(plan, inputs)`: asynchronously acquire the selected sources, verify revision pins, and return a `Promise<QueryResult>`; `inputs.provider` is required.
+- `executeQuery(plan, inputs)`: asynchronously acquire the selected sources, verify revision pins, and return a `Promise<QueryResult>`; `inputs.provider` is required, and optional `inputs.limits` overrides resource budgets for this query.
 
 See [query language](query-language.md) for fields, execution order, and limits.
 

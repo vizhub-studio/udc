@@ -16,7 +16,7 @@ import {
   assertId,
   assertMemberId,
   assertUnit,
-  UDC_LIMITS,
+  getUdcLimits,
   UdcError,
 } from "./limits";
 
@@ -34,8 +34,12 @@ function queryCube(cube: QueryCube | CalculatedCube): void {
     )
   )
     throw new UdcError("INCOMPATIBLE", "Expected a canonical query cube");
-  assertBound(cube.observations.length, UDC_LIMITS.rows, "input observations");
-  assertBound(cube.measures.length, UDC_LIMITS.columns, "input measures");
+  assertBound(
+    cube.observations.length,
+    getUdcLimits().rows,
+    "input observations",
+  );
+  assertBound(cube.measures.length, getUdcLimits().columns, "input measures");
 }
 
 /** OR within each selection, AND across dimensions; preserve the input grain. */
@@ -46,7 +50,7 @@ export function diceCube<T extends QueryCube | CalculatedCube>(
   queryCube(cube);
   if (!Array.isArray(selections))
     throw new UdcError("INVALID", "Invalid dice selections");
-  assertBound(selections.length, UDC_LIMITS.columns, "dice dimensions");
+  assertBound(selections.length, getUdcLimits().columns, "dice dimensions");
   const byDimension = new Map<string, Set<string>>();
   for (const selection of selections) {
     assertId(selection.dimensionId, "dice dimension");
@@ -56,7 +60,11 @@ export function diceCube<T extends QueryCube | CalculatedCube>(
       throw new UdcError("DUPLICATE", "Duplicate dice dimension");
     if (!Array.isArray(selection.memberIds))
       throw new UdcError("INVALID", "Invalid dice members");
-    assertBound(selection.memberIds.length, UDC_LIMITS.rows, "dice members");
+    assertBound(
+      selection.memberIds.length,
+      getUdcLimits().rows,
+      "dice members",
+    );
     const ids = new Set<string>();
     for (const id of selection.memberIds) {
       assertMemberId(id, "dice member");
@@ -99,7 +107,7 @@ export function rollupCube(
     throw new UdcError("INCOMPATIBLE", "Hierarchy dimension not in cube");
   if (!Array.isArray(targetMembers) || targetMembers.length === 0)
     throw new UdcError("INVALID", "Expected explicit roll-up targets");
-  assertBound(targetMembers.length, UDC_LIMITS.rows, "roll-up targets");
+  assertBound(targetMembers.length, getUdcLimits().rows, "roll-up targets");
   const edges = new Map(hierarchy.edges.map((edge) => [edge.child.id, edge]));
   const known = new Set(
     hierarchy.edges.flatMap((edge) => [edge.child.id, edge.parent.id]),
@@ -120,7 +128,11 @@ export function rollupCube(
     let current = id;
     while (edges.has(current)) {
       const parent = edges.get(current)!.parent;
-      assertBound(++traversal, UDC_LIMITS.rows * 100, "hierarchy traversal");
+      assertBound(
+        ++traversal,
+        getUdcLimits().rows * 100,
+        "hierarchy traversal",
+      );
       if (seen.has(parent.id))
         throw new UdcError("CONFLICT", "Cyclic hierarchy");
       seen.add(parent.id);
@@ -176,7 +188,7 @@ export function rollupCube(
   );
   const prior =
     cube.stage === "aggregated" ? (cube.hierarchyRollups ?? []) : [];
-  assertBound(prior.length + 1, UDC_LIMITS.columns, "roll-up history");
+  assertBound(prior.length + 1, getUdcLimits().columns, "roll-up history");
   return {
     ...result,
     hierarchyRollups: [
@@ -257,7 +269,7 @@ export function planCalculatedMeasures(
     throw new UdcError("INVALID", "Invalid calculated measures");
   assertBound(
     definitions.length,
-    UDC_LIMITS.calculatedMeasures,
+    getUdcLimits().calculatedMeasures,
     "calculated measures",
   );
   const byId = new Map<string, CalculatedMeasureDefinition>();
@@ -280,7 +292,7 @@ export function planCalculatedMeasures(
       assertBound(++nodes, 100, "expression nodes");
       assertBound(
         ++expressionNodes,
-        UDC_LIMITS.calculationExpressionNodes,
+        getUdcLimits().calculationExpressionNodes,
         "calculation expression nodes",
       );
       if (!expr || typeof expr !== "object")
@@ -359,12 +371,12 @@ export function calculateMeasures(
       throw new UdcError("UNRESOLVED", "Unknown expression measure: " + id);
   assertBound(
     cube.measures.length + order.length,
-    UDC_LIMITS.columns,
+    getUdcLimits().columns,
     "output measures",
   );
   assertBound(
     cube.observations.length * expressionNodes,
-    UDC_LIMITS.calculationWork,
+    getUdcLimits().calculationWork,
     "calculation work",
   );
   let contributorCount = 0;
@@ -372,7 +384,7 @@ export function calculateMeasures(
     contributorCount += n;
     assertBound(
       contributorCount,
-      UDC_LIMITS.calculationContributors,
+      getUdcLimits().calculationContributors,
       "calculation contributors",
     );
   };

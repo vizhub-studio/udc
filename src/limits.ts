@@ -30,6 +30,67 @@ export class UdcError extends Error {
     this.name = "UdcError";
   }
 }
+/** Resource budgets, named like the default `UDC_LIMITS`. */
+export type UdcLimits = { readonly [K in keyof typeof UDC_LIMITS]: number };
+let activeLimits: UdcLimits = UDC_LIMITS;
+/** The budgets in force right now: `UDC_LIMITS` unless a scope overrides them. */
+export function getUdcLimits(): UdcLimits {
+  return activeLimits;
+}
+/**
+ * Validate budget overrides and merge them over the budgets in force.
+ * Each value must be a positive safe integer or positive infinity;
+ * unknown names are rejected. Infinity disables the corresponding ceiling.
+ * Raising a budget is a host decision about its own memory and time.
+ */
+export function resolveUdcLimits(
+  overrides: Partial<UdcLimits> | undefined,
+): UdcLimits {
+  if (overrides === undefined) return activeLimits;
+  if (!overrides || typeof overrides !== "object" || Array.isArray(overrides))
+    throw new UdcError("INVALID", "Invalid limits");
+  const resolved: Record<string, number> = { ...activeLimits };
+  for (const [key, value] of Object.entries(overrides)) {
+    if (!Object.hasOwn(UDC_LIMITS, key))
+      throw new UdcError("INVALID", "Unknown limit: " + key);
+    if (value === undefined) continue;
+    if (value !== Infinity && (!Number.isSafeInteger(value) || value < 1))
+      throw new UdcError("INVALID", "Invalid limit: " + key);
+    resolved[key] = value;
+  }
+  return Object.freeze(resolved) as UdcLimits;
+}
+/**
+ * Run synchronous work under overridden budgets, then restore the previous
+ * ones, even on error. JavaScript cannot interleave other work inside a
+ * synchronous call, so concurrent requests with different budgets stay
+ * isolated. The callback must not return a promise: work after its first
+ * `await` would run outside the scope. For queries, pass
+ * `QueryInputs.limits` to `executeQuery` instead.
+ */
+export function withUdcLimits<T>(
+  overrides: Partial<UdcLimits> | undefined,
+  fn: () => T,
+): T {
+  const previous = activeLimits;
+  activeLimits = resolveUdcLimits(overrides);
+  let result: T;
+  try {
+    result = fn();
+  } finally {
+    activeLimits = previous;
+  }
+  if (
+    result &&
+    (typeof result === "object" || typeof result === "function") &&
+    typeof (result as { then?: unknown }).then === "function"
+  )
+    throw new UdcError(
+      "INVALID",
+      "withUdcLimits requires a synchronous callback; use QueryInputs.limits for executeQuery",
+    );
+  return result;
+}
 export function assertId(value: string, label = "identifier"): void {
   if (
     typeof value !== "string" ||

@@ -62,8 +62,8 @@ console.log(result.observations);
 For JSON received from an external caller, use `validateQuery` on the decoded
 value before planning. The planner can operate on catalog metadata alone,
 without loading observation rows. The executor accepts a host-supplied async
-`DataProvider` exposing exactly the snapshots selected by the plan. For local
-cubes use `createInMemoryProvider`. UDC has one async execution API; pure
+`DataProvider` that may expose a whole authorized catalog; only the snapshots
+selected by the plan are loaded. For local cubes use `createInMemoryProvider`. UDC has one async execution API; pure
 planning and OLAP operators remain synchronous.
 
 Each result observation contains a canonical coordinate, a cell key, and

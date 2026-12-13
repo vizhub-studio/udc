@@ -9,6 +9,7 @@ import type {
 } from "./types";
 import type { Hierarchy } from "./hierarchy";
 import type { JoinMode } from "./integrate-cubes";
+import type { UdcLimits } from "./limits";
 import type {
   CalculatedMeasureDefinition,
   DiceSelection,
@@ -127,10 +128,12 @@ export interface QuerySourceRequest extends QueryPlanSource {
 }
 
 /**
- * Host-owned, revision-pinned data acquisition. Supply exactly the sources
- * selected by the plan. A load must return the complete canonical cube at its
- * original grain, with every declared measure and provenance; no truncation,
- * filtering, projection or aggregation is permitted in loadSource.
+ * Host-owned, revision-pinned data acquisition. `sources` may describe a whole
+ * authorized catalog; only the sources selected by the plan are loaded, and
+ * the plan must match a fresh plan over `sources` exactly. A load must return
+ * the complete canonical cube at its original grain, with every declared
+ * measure and provenance; no truncation, filtering, projection or aggregation
+ * is permitted in loadSource.
  */
 export interface DataProvider {
   readonly sources: readonly QuerySource[];
@@ -176,8 +179,18 @@ export interface SourcePushdownProvider {
 }
 
 export type QueryInputs = {
+  /**
+   * Host-authorized sources. May describe a whole catalog: only the sources
+   * the plan selects are loaded.
+   */
   provider: DataProvider;
   hierarchies?: readonly Hierarchy[];
+  /**
+   * Budget overrides for this query only, merged over `UDC_LIMITS`. Raise them
+   * when the host has the memory and time for larger sources; lower them to
+   * protect a shared server. Unknown names and non-positive values fail.
+   */
+  limits?: Partial<UdcLimits>;
 };
 type QueryObservation = AnalyticalCube["observations"][number];
 type QueryValue = QueryObservation["values"][string];

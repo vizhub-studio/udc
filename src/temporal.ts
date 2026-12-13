@@ -3,7 +3,7 @@ import {
   validateNumericMapping,
   validateNumericDimension,
 } from "./numeric-dimension";
-import { UDC_LIMITS, UdcError, assertBound, assertId } from "./limits";
+import { getUdcLimits, UdcError, assertBound, assertId } from "./limits";
 import type {
   ConstantTemporalDimensionMapping,
   DimensionFieldMapping,
@@ -266,7 +266,7 @@ export function compileConstantTemporalDimensions(
     return fail("Invalid constant temporal dimensions");
   assertBound(
     physical.length + constants.length,
-    UDC_LIMITS.columns,
+    getUdcLimits().columns,
     "mapped dimensions",
   );
   const ids = new Set(physical.map((m) => m.dimension.id));

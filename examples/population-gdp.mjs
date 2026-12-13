@@ -6,7 +6,6 @@ import {
   codedRef,
   canonicalMember,
   canonicalizeCube,
-  describeQuerySource,
   validateQuery,
   planQuery,
   executeQuery,
@@ -98,17 +97,12 @@ const cubes = [
   toCanonical(population, popSchema, "un-population"),
   toCanonical(gdp, gdpSchema, "world-bank-gdp"),
 ];
-const catalog = { sources: cubes.map(describeQuerySource) };
+// One provider serves the whole catalog; each query loads only what it plans.
+const provider = createInMemoryProvider(cubes);
+const catalog = { sources: provider.sources };
 const query = async (spec) => {
   validateQuery(spec);
-  const plan = planQuery(spec, catalog);
-  const selected = cubes.filter((cube) =>
-    plan.sources.some(
-      (source) =>
-        source.source.snapshot.datasetId === cube.snapshots[0].datasetId,
-    ),
-  );
-  return executeQuery(plan, { provider: createInMemoryProvider(selected) });
+  return executeQuery(planQuery(spec, catalog), { provider });
 };
 const queryDimensions = ["country", "year"];
 const filters = [{ dimensionId: "year", memberIds: ["year:1960"] }];

@@ -10,7 +10,7 @@ import type {
   MeasureProvenance,
   Member,
 } from "./types";
-import { assertBound, UDC_LIMITS, UdcError } from "./limits";
+import { assertBound, getUdcLimits, UdcError } from "./limits";
 import { getCellKey } from "./coordinate";
 import {
   axisOperator,
@@ -154,7 +154,7 @@ function reduceValue(
     const contributors = pick
       ? [...provenance(pick.input)]
       : entries.flatMap((e) => provenance(e.input));
-    assertBound(contributors.length, UDC_LIMITS.rows, "aggregate lineage");
+    assertBound(contributors.length, getUdcLimits().rows, "aggregate lineage");
     return {
       value,
       state: {
@@ -192,7 +192,7 @@ function reduceValue(
             : Math.max(extremum, input.value);
     else sum += amount;
   }
-  assertBound(contributors.length, UDC_LIMITS.rows, "aggregate lineage");
+  assertBound(contributors.length, getUdcLimits().rows, "aggregate lineage");
   if (!Number.isFinite(sum) || !Number.isSafeInteger(count))
     throw new UdcError("LIMIT", "Aggregate overflow");
   const value =
@@ -219,7 +219,11 @@ function reduceAxis(
   axis: Dimension,
   to?: TemporalGranularity,
 ): AggregatedCube {
-  assertBound(cube.observations.length, UDC_LIMITS.rows, "input observations");
+  assertBound(
+    cube.observations.length,
+    getUdcLimits().rows,
+    "input observations",
+  );
   const groups = new Map<
     string,
     { coordinate: Coordinate<Member>; rows: Row[] }
@@ -263,7 +267,7 @@ function reduceAxis(
   }
   assertBound(
     observations.length,
-    UDC_LIMITS.outputObservations,
+    getUdcLimits().outputObservations,
     "aggregated observations",
   );
   const measures = cube.measures.map((m) => {

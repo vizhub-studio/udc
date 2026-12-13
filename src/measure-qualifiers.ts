@@ -6,7 +6,7 @@ import type {
   SemanticSchema,
 } from "./types";
 import { codedRef, getCellKey } from "./coordinate";
-import { assertBound, UDC_LIMITS, UdcError } from "./limits";
+import { assertBound, getUdcLimits, UdcError } from "./limits";
 
 interface Tuple {
   members: CodedMemberRef[];
@@ -58,7 +58,11 @@ export function compileMeasureQualifiers(schema: SemanticSchema): {
     const qualifiers = mapping.qualifiers ?? [];
     if (mapping.qualifiers !== undefined && !Array.isArray(mapping.qualifiers))
       fail("INVALID", "Invalid measure qualifiers");
-    assertBound(qualifiers.length, UDC_LIMITS.columns, "measure qualifiers");
+    assertBound(
+      qualifiers.length,
+      getUdcLimits().columns,
+      "measure qualifiers",
+    );
     if (qualified && !qualifiers.length)
       fail(
         "INCOMPATIBLE",
@@ -118,7 +122,7 @@ export function compileMeasureQualifiers(schema: SemanticSchema): {
     .sort((a, b) => compare(a.id, b.id));
   assertBound(
     baseIds.size + dimensions.length,
-    UDC_LIMITS.columns,
+    getUdcLimits().columns,
     "cube dimensions",
   );
   for (const tuple of tuples.values()) {

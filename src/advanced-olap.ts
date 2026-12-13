@@ -11,7 +11,7 @@ import {
   assertBound,
   assertId,
   assertMemberId,
-  UDC_LIMITS,
+  getUdcLimits,
   UdcError,
 } from "./limits";
 
@@ -28,9 +28,17 @@ function validateCube(cube: AnalyticalCube): void {
     )
   )
     throw new UdcError("INCOMPATIBLE", "Expected a canonical analytical cube");
-  assertBound(cube.observations.length, UDC_LIMITS.rows, "input observations");
-  assertBound(cube.dimensions.length, UDC_LIMITS.columns, "input dimensions");
-  assertBound(cube.measures.length, UDC_LIMITS.columns, "input measures");
+  assertBound(
+    cube.observations.length,
+    getUdcLimits().rows,
+    "input observations",
+  );
+  assertBound(
+    cube.dimensions.length,
+    getUdcLimits().columns,
+    "input dimensions",
+  );
+  assertBound(cube.measures.length, getUdcLimits().columns, "input measures");
 }
 
 function checkMeasure(cube: AnalyticalCube, id: string): void {
@@ -87,7 +95,7 @@ export function drilldownCube(
     )
   )
     throw new UdcError("INCOMPATIBLE", "Incompatible hierarchy history");
-  assertBound(hierarchy.edges.length, UDC_LIMITS.rows, "hierarchy edges");
+  assertBound(hierarchy.edges.length, getUdcLimits().rows, "hierarchy edges");
   const byParent = new Map<string, Member[]>();
   const known = new Set<string>();
   for (const edge of hierarchy.edges) {
@@ -109,7 +117,7 @@ export function drilldownCube(
     if (id === parentMemberId || descendants.has(id))
       throw new UdcError("CONFLICT", "Invalid hierarchy traversal");
     descendants.add(id);
-    assertBound(descendants.size, UDC_LIMITS.rows, "hierarchy descendants");
+    assertBound(descendants.size, getUdcLimits().rows, "hierarchy descendants");
     for (const child of byParent.get(id) ?? []) pending.push(child.id);
   }
   const ancestors = new Set(
@@ -261,7 +269,11 @@ function rankedRows(cube: AnalyticalCube, options: RankOptions): RankedRow[] {
     !Array.isArray(partitionBy)
   )
     throw new UdcError("INVALID", "Invalid ranking options");
-  assertBound(partitionBy.length, UDC_LIMITS.columns, "partition dimensions");
+  assertBound(
+    partitionBy.length,
+    getUdcLimits().columns,
+    "partition dimensions",
+  );
   const dimensions = new Set<string>();
   for (const id of partitionBy) {
     assertId(id, "partition dimension");
@@ -347,7 +359,7 @@ export function topNCube<T extends AnalyticalCube>(
 ): T {
   if (!options || typeof options !== "object")
     throw new UdcError("INVALID", "Missing top-N options");
-  assertBound(options.n, UDC_LIMITS.rows, "top-N");
+  assertBound(options.n, getUdcLimits().rows, "top-N");
   const ties = options.ties ?? "exact";
   if (!["exact", "include"].includes(ties))
     throw new UdcError("INVALID", "Invalid cutoff tie policy");

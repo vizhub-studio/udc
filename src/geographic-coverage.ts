@@ -4,7 +4,7 @@ import type {
   CanonicalGeographicDataset,
   GeographicMemberGeometry,
 } from "./geographic-dataset";
-import { assertBound, UDC_LIMITS, UdcError } from "./limits";
+import { assertBound, getUdcLimits, UdcError } from "./limits";
 import type { Member } from "./types";
 
 export interface GeographicMemberAssociation {
@@ -61,7 +61,7 @@ export function associateGeographicMembers(
     total += geometries.length;
     assertBound(
       total,
-      UDC_LIMITS.coverageContributions,
+      getUdcLimits().coverageContributions,
       "geometry associations",
     );
     return { member, geometries };

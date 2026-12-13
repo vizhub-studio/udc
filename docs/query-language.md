@@ -73,8 +73,10 @@ function providerFor(
 }
 ```
 
-The host must authorize the sources and provide exactly the selected metadata
-and corresponding complete canonical snapshots for the fallback loader.
+The host must authorize every source it exposes. `sources` may be just the
+plan's selected metadata or a whole authorized catalog: the plan must match a
+fresh plan over `sources`, and only the selected sources are loaded. The
+fallback loader must return complete canonical snapshots.
 Each request includes revision-pinned source metadata, measure dependencies
 (including hidden operands), and canonical dimension filters.
 
@@ -191,7 +193,9 @@ They are not pagination or a replacement for partitioned top-N.
    lineage. Results are not implicitly reusable as canonical cubes.
 
 The executor rebuilds the plan against the actual supplied metadata before
-execution and rejects stale/tampered plans and extra/missing sources. Revision
+execution and rejects stale/tampered plans and missing sources. Extra provider
+sources that the plan does not select are never loaded; extra sources that
+change planning, such as a competing source for a measure, are rejected. Revision
 pins are identities, not cryptographic content verification: the host must
 guarantee immutability, authorization, compatible units, and approved
 concordances/hierarchies. Hierarchy revisions must identify immutable definitions.
@@ -211,7 +215,8 @@ with the directional anchor moved to the preserved end.
 
 ## Initial limits and deliberate non-goals
 
-The existing UDC limits apply: at most 100 selected measures/sources, 10,000
+The default UDC limits apply, and a host can override them for one query with
+`QueryInputs.limits` (see [limits](limitations.md)): at most 100 selected measures/sources, 10,000
 rows per source, 100,000 acquired input rows and 1,000,000 acquired measure
 values across sources, 10,000 output observations, and bounded expression and
 predicate trees. Provider-side work is still bounded by the host. Calculated measures

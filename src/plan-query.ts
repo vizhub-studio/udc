@@ -3,7 +3,7 @@ import {
   assertBound,
   assertId,
   assertUnit,
-  UDC_LIMITS,
+  getUdcLimits,
   UdcError,
 } from "./limits";
 import type { CanonicalCube } from "./types";
@@ -37,10 +37,14 @@ function normalizeSource(source: QuerySource): QuerySource {
   assertId(source.snapshot.revision, "snapshot revision");
   assertBound(
     source.dimensions.length,
-    UDC_LIMITS.columns,
+    getUdcLimits().columns,
     "source dimensions",
   );
-  assertBound(source.measures.length, UDC_LIMITS.columns, "source measures");
+  assertBound(
+    source.measures.length,
+    getUdcLimits().columns,
+    "source measures",
+  );
   const dimensions = sorted(source.dimensions);
   const measures = [...source.measures].sort((a, b) =>
     a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
@@ -141,7 +145,7 @@ export function planQuery(query: QuerySpec, catalog: QueryCatalog): QueryPlan {
   validateQuery(query);
   assertBound(
     catalog.sources.length,
-    UDC_LIMITS.coverageDatasets,
+    getUdcLimits().coverageDatasets,
     "catalog sources",
   );
   const sources = catalog.sources.map(normalizeSource);
@@ -176,7 +180,7 @@ export function planQuery(query: QuerySpec, catalog: QueryCatalog): QueryPlan {
       fail("INCOMPATIBLE", "Drill-down axis must be retained");
     if (query.filters?.some((f) => f.dimensionId === axis))
       fail("INCOMPATIBLE", "Cannot filter the drill-down axis");
-    assertBound(hierarchy.edges.length, UDC_LIMITS.rows, "hierarchy edges");
+    assertBound(hierarchy.edges.length, getUdcLimits().rows, "hierarchy edges");
     if (!hierarchy.edges.some((edge) => edge.parent.id === parentMemberId)) {
       if (hierarchy.edges.some((edge) => edge.child.id === parentMemberId))
         fail("INCOMPATIBLE", "Cannot drill down a leaf");
@@ -266,7 +270,7 @@ export function planQuery(query: QuerySpec, catalog: QueryCatalog): QueryPlan {
     selected.get(key)!.measureIds.add(measureId);
     providers.set(ref, key);
   }
-  assertBound(selected.size, UDC_LIMITS.cubes, "query sources");
+  assertBound(selected.size, getUdcLimits().cubes, "query sources");
   let planSources: QueryPlanSource[] = [...selected.values()]
     .map((s) => ({ source: s.source, measureIds: sorted([...s.measureIds]) }))
     .sort((a, b) =>
@@ -440,7 +444,11 @@ export function planQuery(query: QuerySpec, catalog: QueryCatalog): QueryPlan {
       join === "left" ? [preserved, ...others] : [...others, preserved];
   }
   const rawIds = planSources.flatMap((s) => s.measureIds);
-  assertBound(rawIds.length, UDC_LIMITS.columns, "selected source measures");
+  assertBound(
+    rawIds.length,
+    getUdcLimits().columns,
+    "selected source measures",
+  );
   if (new Set(rawIds).size !== rawIds.length)
     fail("CONFLICT", "Duplicate source measure");
   for (const id of overrides.keys()) {
@@ -471,7 +479,7 @@ export function planQuery(query: QuerySpec, catalog: QueryCatalog): QueryPlan {
     fail("CONFLICT", "Derived measure identity collision");
   assertBound(
     outputIds.length + calculations.length,
-    UDC_LIMITS.columns,
+    getUdcLimits().columns,
     "intermediate measures",
   );
   const steps: QueryStep[] = [];
