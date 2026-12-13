@@ -2,10 +2,77 @@
 
 ## Unreleased
 
+### Monograph and research archive
+
+- Track the compiled academic monograph PDF and add a reproducible Docker build for regenerating it.
+- Add the historical `research/` archive, including the original PhD prototype, proposal and defense materials. These files are archived evidence, are excluded from Prettier, and are not part of the published package.
+
+## 3.8.0 — 2026-12-09
+
+### Explicit source measure missing-value tokens
+
+- Add optional `missingValueTokens` to a physical `MeasureFieldMapping`. Exact, case-sensitive matches after trimming source text become a present null measure value with normal source provenance; empty cells keep their existing behavior and undeclared malformed values still fail.
+- Tokens must be nonempty, trimmed, unique, nonnumeric strings (at most 32 tokens, each at most 128 characters). The policy is per field, including qualified fields, and the schema author must change the schema revision when it changes. Null is neither zero nor an absent coordinate, and existing aggregation rules apply.
+- Additive: no migration required and no production dependencies.
+
+### Research and formal foundations
+
+- Add an academic LaTeX monograph on the Universal Data Cube, with a tracked compiled PDF and reproducible Docker build.
+- Extend the planetary UDC research and roadmap with formal foundations and verifiable semantic execution, covariance fixtures, Wikidata interoperability and the wider semantic interoperability landscape. These are proposals, not descriptions of implemented capabilities.
+
+## 3.7.0 — 2026-12-07
+
+### Native numeric dimension coordinates
+
+- Declare a physical numeric dimension independently of a measure, code list or calendar via `{ field, dimension, numeric: { unit } }`. Add `parseNumericCoordinate`, `numericMemberId`, `numericValueFromId`, `numericRef`, `compareNumericIds` and `guardNumericReduction`.
+- Values are finite JavaScript numbers with safe-integer checks and underflow rejection. Equivalent spellings share a coordinate, canonical IDs use the exact case-sensitive unit, and source spelling and row provenance are retained.
+- Add `numericRanges` query filters (inclusive by default) and numeric, rather than lexicographic, ordering for explicit dimensions and coverage members. Sources with different numeric units or representations cannot join; a numeric axis can only be removed after selecting a single coordinate, and direct reductions of multiple distinct numeric coordinates fail.
+- Source pushdown is disabled for numeric sources in this release. Intervals, unit conversion, automatic binning, numeric constant qualifiers and quantitative rollups remain deferred.
+
+### Constant measure qualifiers
+
+- Add explicit source-coded `qualifiers` on `MeasureFieldMapping` so wide columns that publish the same reviewed measure (for example population by sex) normalize into ordinary source observations. No column-name inference or new canonical identity is introduced.
+- Extend canonicalization and slicing conservatively; no migration required.
+
+### Calendar instant observation times
+
+- Add `{ kind: "calendarInstant", dimensionId, month, day }` to `ObservationTimeMapping`, deriving a stock instant from a native annual dimension member with midnight Gregorian UTC as the reference convention. For `year:2024`, `month:7` and `day:1` resolve to `2024-07-01T00:00:00.000Z` without a source date column.
+- Reject impossible dates at schema validation; February 29 is allowed by the schema but fails on non-leap year rows. Nonannual dimensions are not supported by this mapping. The annual coordinate is unchanged and the timing remains immutable source lineage.
+
+### Same-vocabulary code resolution
+
+- Add opt-in `resolveConcordance(..., { unmapped: "identity" })` and `derivedCanonicalMember` for approved coded vocabularies: without a reviewed exact anchor the canonical ID is a bounded, deterministic `udc-code-v1:` SHA-256 digest of the qualified coded identity.
+- Applicable verified exact mappings may replace the derived identity with an explicit anchor or a deterministic representative of the equivalence class. Non-exact and unverified edges never equate identities; ambiguous or conflicting evidence still fails. The default strict mode is unchanged and the host must authorize sources and approve vocabulary bindings.
+
+### Semantic Web interoperability
+
+- Document a conceptual crosswalk with RDF Data Cube, Cube Schema and OWL-Time. This is interoperability guidance, not an RDF implementation, and adds no production dependency.
+
+## 3.6.0 — 2026-12-04
+
+### Native temporal dimension mappings
+
+- Extend `DimensionFieldMapping` with an additive `temporal` variant (`{ granularity, format, version?, locale? }`) alongside the existing `codelist` form. A mapping must name exactly one representation; existing categorical schemas and query specs remain valid.
+- Parse a versioned POSIX-style directive subset (`%Y`, `%m`, `%b`, `%B`, `%d`, `%%` and the documented non-POSIX `%q`) into canonical ISO-style calendar-period member IDs for year, quarter, month and day granularities, restricted to Gregorian years 0001–9999. The host injects the parser; `d3-time-format` remains development-only.
+- Different physical spellings of the same period join without reviewed code mappings, and annual and daily observations at January 1 never collide. Source provenance retains the raw value, format/granularity and mapping/schema revision; leap days and malformed, contradictory or ambiguous inputs fail deterministically.
+
+### Temporal observation semantics and semi-additive measures
+
+- Model measurement timing independently of calendar membership with `ObservationTime` (`instant` or `interval`), `ObservationTimeMapping` (`instant`, `interval` or `calendarPeriod`) and `TemporalObservationKind` (`stock`, `intervalTotal`, `intervalAverage`, `duration` or `ratio`). Optional timing is retained in `MeasureProvenance` as immutable source lineage.
+- Add ordered axis-aware aggregation with `AxisAggregation` operators (`first`, `last`, `firstNonEmpty` and `lastNonEmpty` in addition to `sum`, `average`, `none`, `min` and `max`), explicit temporal rollups and query reduction order.
+- Reject instants on interval totals and averages where unsupported; a duration stays a number with a unit rather than a timestamp. No production dependencies.
+
 ### Symbolic measure units
 
 - Accept nonblank unit labels such as `%`, `°C`, `kg/m²`, and `$` throughout semantic schema validation, query planning, aggregation, integration and calculated measures. Units are limited to 128 UTF-16 code units, without surrounding whitespace or control characters, and preserved exactly.
 - Keep identifier validation strict and unit compatibility comparisons unchanged. No migration, implicit conversion or new dependency is required.
+
+### Documentation and dependencies
+
+- Introduce the UDC ontology and architecture diagrams in the README.
+- Upgrade development dependencies and apply Prettier and lint cleanups.
+
+## 3.5.0 — 2026-11-30
 
 ### Source column headers as field names
 
@@ -14,14 +81,36 @@
 - Identifiers (datasets, dimensions, code lists, measures, revisions, snapshot fields) keep the strict `assertId` rules.
 - Loosens validation and adds one export; no migration required and no production dependencies.
 
+## 3.4.0 — 2026-11-28
+
 ### Dataset coverage queries
 
 - Add a separate, versioned coverage API (`CoverageQuerySpec`, `validateCoverageQuery`, `planCoverageQuery`, `executeCoverageQuery`) that lists the coded members of one or more dimensions of a single, explicitly named dataset, without measures.
 - Add `createCodedCoverageSource` and `describeCodedCoverageSource` for measure-less datasets. Every dimension must name a code list; repeated source rows are counted, not rejected.
 - Add optional `resolveCoverageMembers` (coded to canonical members through a concordance, with diagnostics for unmapped or conflicting codes) and `associateGeographicMembers` (canonical members to geometry, reporting unmatched geometries).
+- Handle empty coverage explicitly, enforce the coverage output budget, and carry coverage completeness into geographic associations.
 - Make dataset coverage a goal of the query API, delivered as a separate API. `QuerySpec` is unchanged and still requires at least one measure. See `docs/coverage-queries.md`.
 - Additive: no migration required and no production dependencies.
+- Consolidate the README into an entry point and extract specialized guides into `docs/`.
 - Remove the issue-first requirement from `CONTRIBUTING.md`.
+
+## 3.3.0 — 2026-11-27
+
+### Geographic datasets and semantic geometry mappings
+
+- Add first-class geographic datasets: validate a `GeographicDatasetSchema` over already-parsed GeoJSON or TopoJSON, canonicalize geometry references with `canonicalizeGeographicDataset`, and associate statistical query results with geometry through `associateGeographicQuery` and `associateGeographicMembers`.
+- Link statistical and geographic sources by canonical member identity through an existing approved concordance, reporting unmatched geometries. UDC never decodes geometry, performs spatial operations or adds dependencies.
+
+## 3.2.0 — 2026-11-27
+
+### Declarative hierarchy drill-down
+
+- Add an optional `drilldown` object to query version 1 (`hierarchyKey`, `revision`, `parentMemberId`) that expands an observed hierarchy parent into immediate-child totals.
+- Validate the parent as a non-leaf against the pinned hierarchy revision at plan time without acquiring rows. One drill-down is supported per query, on a retained axis with no explicit dimension filter or roll-up.
+- Execute filters, integration and query-local aggregation overrides at original grain, then `drilldownCube`, before roll-ups on other axes, remaining dimensional reduction and calculated measures. Result provenance retains original source contributors and hierarchy evidence.
+- Fail closed on unknown members, ancestor or parent totals and mixed ancestor/descendant grain; missing children are never synthesized and an empty selected subtree returns no observations.
+- Providers may push exact dimension filters and measure projection but must not aggregate away detail before drill-down; the executor revalidates the serialized plan against the supplied catalog and hierarchy revision.
+- No production dependencies.
 
 ## 3.1.0 — 2026-11-26
 

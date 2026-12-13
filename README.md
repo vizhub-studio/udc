@@ -16,7 +16,7 @@ A dimension identifies a semantic axis. Wide measure columns can supply [explici
 flowchart TD
     Schema["SemanticSchema<br/>id · revision"]
     DFM["DimensionFieldMapping<br/>field"]
-    MFM["MeasureFieldMapping<br/>field · scale"]
+    MFM["MeasureFieldMapping<br/>field · scale<br/>missingValueTokens?"]
     Dim["Dimension<br/>id · name · temporalGranularity?"]
     Measure["MeasureDefinition<br/>id · name · unit · aggregation<br/>temporalObservation? · aggregationByDimension?"]
     CL["Codelist<br/>id · revision"]
@@ -345,7 +345,7 @@ const result = await executeQuery(plan, {
 console.log(result.observations);
 ```
 
-Create cubes from already-parsed rows, canonicalize members with reviewed mappings, then plan and execute queries. Each result preserves value provenance and snapshot identities.
+Create cubes from already-parsed rows, canonicalize members with reviewed mappings, then plan and execute queries. Each result preserves value provenance and snapshot identities. A physical measure field may declare explicit source missing-value tokens; an exact, case-sensitive match after trimming becomes a present null value with normal source provenance — not zero and not an absent coordinate.
 
 UDC supports multi-source integration, explicit aggregation policies and overrides, slice/dice, hierarchy roll-up and drill-down, calculated measures, filters, ranking, ordering and limits. Geographic datasets can associate query observations with versioned GeoJSON or TopoJSON references without decoding geometry.
 
@@ -379,6 +379,7 @@ UDC's research direction is a portable semantic correctness layer for statistica
 - [Query walkthrough](https://github.com/vizhub-studio/udc/blob/main/docs/query-walkthrough.md) · [Query language reference](https://github.com/vizhub-studio/udc/blob/main/docs/query-language.md)
 - [Dataset coverage queries](https://github.com/vizhub-studio/udc/blob/main/docs/coverage-queries.md) — query dimension-only coverage and resolve canonical members
 - [Geographic datasets](https://github.com/vizhub-studio/udc/blob/main/docs/geographic-datasets.md) — map canonical members to geometry references
+- [Temporal observation semantics](https://github.com/vizhub-studio/udc/blob/main/docs/temporal-observation-semantics.md) — calendar membership, measurement timing, intervals and duration quantities
 - [Concepts](https://github.com/vizhub-studio/udc/blob/main/docs/concepts.md) · [API](https://github.com/vizhub-studio/udc/blob/main/docs/api.md) · [OLAP contracts](https://github.com/vizhub-studio/udc/blob/main/docs/olap.md)
 - [Limits and security](https://github.com/vizhub-studio/udc/blob/main/docs/limitations.md) · [Migration from UDC 2014](https://github.com/vizhub-studio/udc/blob/main/docs/migration-from-2014.md)
 - [Contributing](https://github.com/vizhub-studio/udc/blob/main/CONTRIBUTING.md) · [Security reporting](https://github.com/vizhub-studio/udc/blob/main/SECURITY.md) · [Change log](https://github.com/vizhub-studio/udc/blob/main/CHANGELOG.md)

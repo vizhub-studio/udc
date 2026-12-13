@@ -1,5 +1,6 @@
 node_modules/
 dist/
 coverage/
+research/
 test/fixtures/*.csv
 test/fixtures/README.md
