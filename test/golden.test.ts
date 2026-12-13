@@ -418,9 +418,20 @@ describe("real-world declarative queries over historical CSV fixtures", () => {
         .reduce((sum, e) => sum + e.population, 0);
       expect(row.values.population?.value).toBeCloseTo(total, 4);
     }
-    await expect(
-      executeQuery(plan, { provider: createInMemoryProvider(cubes) }),
-    ).rejects.toThrow(UdcError);
+    // One provider can serve the whole catalog; only the planned source loads.
+    const catalog = createInMemoryProvider(cubes);
+    const loaded: string[] = [];
+    const fromCatalog = await executeQuery(plan, {
+      provider: {
+        sources: catalog.sources,
+        async loadSource(request) {
+          loaded.push(request.source.snapshot.datasetId);
+          return catalog.loadSource(request);
+        },
+      },
+    });
+    expect(loaded).toEqual([un.datasetId]);
+    expect(fromCatalog).toEqual(result);
   });
 
   it("calculates regional ratios of totals with explicit hierarchy and contributor evidence", async () => {
