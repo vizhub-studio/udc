@@ -204,7 +204,10 @@ export interface FactRow extends Observation<SourceMemberRef> {
   sourceRow: number;
   attributes: Readonly<Record<string, string>>;
 }
-export interface SourceFactTable extends Omit<CubeBase<SourceMemberRef>, "observations"> {
+export interface SourceFactTable extends Omit<
+  CubeBase<SourceMemberRef>,
+  "observations"
+> {
   stage: "source-fact";
   grain: string;
   coverage?: FactTableCoverage;

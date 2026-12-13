@@ -15,13 +15,13 @@ A fact table describes what each source row represents. Two penguins can share s
 
 Use a small, source-attributed extract of [Palmer Penguins](https://allisonhorst.github.io/palmerpenguins/articles/intro.html) with at least two observations sharing the same dimension values and differing in a measurement.
 
-| Concept | Mapping |
-| --- | --- |
-| Grain | One penguin observation per row |
-| Dimensions | Species, island, sex and observation year |
-| Measures | Bill length, bill depth and flipper length in millimeters, body mass in grams |
-| Temporal coverage | 2007 through 2009 inclusive for the source dataset |
-| Geographic coverage | Palmer Archipelago, Antarctica |
+| Concept             | Mapping                                                                       |
+| ------------------- | ----------------------------------------------------------------------------- |
+| Grain               | One penguin observation per row                                               |
+| Dimensions          | Species, island, sex and observation year                                     |
+| Measures            | Bill length, bill depth and flipper length in millimeters, body mass in grams |
+| Temporal coverage   | 2007 through 2009 inclusive for the source dataset                            |
+| Geographic coverage | Palmer Archipelago, Antarctica                                                |
 
 Assert that both matching rows retain their original measurements and source row references. Verify the year remains specific to each row and the collection area coexists with island. Preserve missing measurements as missing.
 
@@ -29,14 +29,14 @@ Assert that both matching rows retain their original measurements and source row
 
 Freeze the ten entries from the [2025 Wikipedia ranking](https://en.wikipedia.org/wiki/The_World%27s_Billionaires#2025). Use the [Forbes valuation date](https://www.forbes.com/sites/chasewithorn/2025/04/01/forbes-39th-annual-worlds-billionaires-list-more-than-3000-worth-16-trillion/). Preserve source labels, including family entries.
 
-| Concept | Mapping |
-| --- | --- |
-| Grain | One ranked entry on the observation date |
-| Dimension | Citizenship mapped to Space through an existing country codelist |
-| Measure | Estimated net worth in USD, applying the source billions scale once |
-| Attributes | Display name and ordinal rank |
-| Observation date | March 7, 2025, constant at day granularity across all ten rows |
-| Geographic coverage | Worldwide |
+| Concept             | Mapping                                                             |
+| ------------------- | ------------------------------------------------------------------- |
+| Grain               | One ranked entry on the observation date                            |
+| Dimension           | Citizenship mapped to Space through an existing country codelist    |
+| Measure             | Estimated net worth in USD, applying the source billions scale once |
+| Attributes          | Display name and ordinal rank                                       |
+| Observation date    | March 7, 2025, constant at day granularity across all ten rows      |
+| Geographic coverage | Worldwide                                                           |
 
 Assert that all ten entries survive, including multiple entries with the same citizenship. Verify country codes resolve, ranks remain intact and rank one represents 342 billion USD. Supply the date once in the schema. Omit publication date and birthplace.
 
@@ -60,12 +60,12 @@ Assert that all ten entries survive, including multiple entries with the same ci
 
 These mappings guide future interchange. They do not require a new runtime dependency, identifier migration or RDF support in the first implementation.
 
-| UDC concept | Potential representation |
-| --- | --- |
-| Semantic identity | Mint stable URIs for dimensions, measures, members and identifiable entities. Keep an observation distinct from the entity observed. Link to Wikidata only after checking identity, especially for family entries. |
-| Codelist | Use a [SKOS](https://www.w3.org/TR/skos-reference/) concept scheme for a controlled vocabulary and concepts for its entries. Preserve source codes as notations. Reserve exact matches for verified equivalence between concepts. |
-| Dataset coverage | Map the penguin collection interval to [DCAT 3](https://www.w3.org/TR/vocab-dcat-3/) temporal coverage (`dcterms:temporal`) and the archipelago to spatial coverage (`dcterms:spatial`). The wealth snapshot date remains an observation coordinate. |
-| Cube observation | [RDF Data Cube IC-12](https://www.w3.org/TR/vocab-data-cube/#ic-12) requires unique complete dimension coordinates within a dataset. Distinct row URIs alone cannot satisfy this constraint when coordinates repeat. |
+| UDC concept       | Potential representation                                                                                                                                                                                                                             |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Semantic identity | Mint stable URIs for dimensions, measures, members and identifiable entities. Keep an observation distinct from the entity observed. Link to Wikidata only after checking identity, especially for family entries.                                   |
+| Codelist          | Use a [SKOS](https://www.w3.org/TR/skos-reference/) concept scheme for a controlled vocabulary and concepts for its entries. Preserve source codes as notations. Reserve exact matches for verified equivalence between concepts.                    |
+| Dataset coverage  | Map the penguin collection interval to [DCAT 3](https://www.w3.org/TR/vocab-dcat-3/) temporal coverage (`dcterms:temporal`) and the archipelago to spatial coverage (`dcterms:spatial`). The wealth snapshot date remains an observation coordinate. |
+| Cube observation  | [RDF Data Cube IC-12](https://www.w3.org/TR/vocab-data-cube/#ic-12) requires unique complete dimension coordinates within a dataset. Distinct row URIs alone cannot satisfy this constraint when coordinates repeat.                                 |
 
 For example, preserve individual penguin rows in the fact table. A future export could group by species and year, compute mean body mass and publish one cube observation per observed pair. Validate the resulting cube before RDF serialization. SPARQL access could follow separately. Neither fixture requires a graph store or endpoint.
 
