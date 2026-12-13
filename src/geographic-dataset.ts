@@ -1,5 +1,5 @@
 import { codedRef, memberIdentity } from "./coordinate";
-import { assertBound, assertId, UDC_LIMITS, UdcError } from "./limits";
+import { assertBound, assertId, getUdcLimits, UdcError } from "./limits";
 import type { QueryResult } from "./query-types";
 import type {
   CodedMemberRef,
@@ -90,7 +90,7 @@ export function validateGeographicDatasetSchema(
     throw new UdcError("INVALID", "Unsupported geographic format");
   if (!Array.isArray(schema.collections) || !schema.collections.length)
     throw new UdcError("INVALID", "Missing geometry collections");
-  assertBound(schema.collections.length, UDC_LIMITS.columns, "collections");
+  assertBound(schema.collections.length, getUdcLimits().columns, "collections");
   const seen = new Set<string>();
   for (const mapping of schema.collections as readonly GeometryCollectionMapping[]) {
     if (
@@ -175,7 +175,11 @@ export function canonicalizeGeographicDataset(
   const collections = schema.collections.map((mapping) => {
     const entries = collectionEntries(root, schema.format, mapping.collection);
     total += entries.length;
-    assertBound(total, UDC_LIMITS.coverageContributions, "geometry entries");
+    assertBound(
+      total,
+      getUdcLimits().coverageContributions,
+      "geometry entries",
+    );
     const geometries: GeographicMemberGeometry[] = [];
     const codes = new Set<string>();
     const members = new Set<string>();
@@ -338,7 +342,7 @@ export function associateGeographicQuery(
     total += geometries.length;
     assertBound(
       total,
-      UDC_LIMITS.coverageContributions,
+      getUdcLimits().coverageContributions,
       "geometry associations",
     );
     return { observation, geometries };
