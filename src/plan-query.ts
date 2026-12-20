@@ -80,7 +80,18 @@ function normalizeSource(source: QuerySource): QuerySource {
       fail("INVALID", "Invalid numeric axis declaration");
     assertUnit(unit, "numeric coordinate unit");
   }
-  for (const measure of measures)
+  const geography = Object.entries(source.geographicGrains ?? {}).sort(([a], [b]) =>
+    a < b ? -1 : a > b ? 1 : 0,
+  );
+  for (const [axis, grain] of geography) {
+    if (!dimensions.includes(axis) || temporal.some(([id]) => id === axis) ||
+        numeric.some(([id]) => id === axis))
+      fail("INVALID", "Invalid geographic axis declaration");
+    assertId(grain, "geographic grain");
+  }
+  for (const measure of measures) {
+    if (measure.comparisonConcept !== undefined)
+      assertId(measure.comparisonConcept, "measure comparison concept");
     validateMeasureSemantics(
       measure,
       dimensions.map((id) => ({
@@ -89,6 +100,7 @@ function normalizeSource(source: QuerySource): QuerySource {
         temporalGranularity: source.temporalGranularities?.[id],
       })),
     );
+  }
   return {
     snapshot: { ...source.snapshot },
     dimensions,
@@ -96,6 +108,7 @@ function normalizeSource(source: QuerySource): QuerySource {
       ? { temporalGranularities: Object.fromEntries(temporal) }
       : {}),
     ...(numeric.length ? { numericUnits: Object.fromEntries(numeric) } : {}),
+    ...(geography.length ? { geographicGrains: Object.fromEntries(geography) } : {}),
     measures: measures.map((m) => ({ ...m })),
     schemaRevisions: sorted(source.schemaRevisions),
     concordanceRevisions: sorted(source.concordanceRevisions),
@@ -125,6 +138,11 @@ export function describeQuerySource(cube: CanonicalCube): QuerySource {
     numericUnits: Object.fromEntries(
       cube.dimensions.flatMap((d) =>
         d.numericUnit !== undefined ? [[d.id, d.numericUnit]] : [],
+      ),
+    ),
+    geographicGrains: Object.fromEntries(
+      cube.dimensions.flatMap((d) =>
+        d.geographicGrain !== undefined ? [[d.id, d.geographicGrain]] : [],
       ),
     ),
     measures: cube.measures,
