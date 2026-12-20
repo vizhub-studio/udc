@@ -325,13 +325,13 @@ source values run during execution. Omitting the option preserves normal results
 errors, and pushdown. Opt-in uses full revision-checked source loads so an
 optimized subset cannot hide evidence.
 
-| Criterion | Equality tested |
-| --- | --- |
-| `geographic-grain` | Explicit, reviewed `Dimension.geographicGrain` identities on the named axis (for example `us-county`). |
-| `canonical-members` | Exact canonical member sets on that axis, not labels, code-list names, or joined output. |
+| Criterion            | Equality tested                                                                                                                                                                                            |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `geographic-grain`   | Explicit, reviewed `Dimension.geographicGrain` identities on the named axis (for example `us-county`).                                                                                                     |
+| `canonical-members`  | Exact canonical member sets on that axis, not labels, code-list names, or joined output.                                                                                                                   |
 | `observation-period` | Identical sets of explicit half-open intervals or instants from measure provenance. With a geography axis, compare member/time pairs. No date inference from labels, dataset names, or a shared time axis. |
-| `measure-unit` | Exact canonical units. |
-| `measure-concept` | Explicit, reviewed `MeasureDefinition.comparisonConcept` identities. Shared units alone do not establish semantic equivalence. |
+| `measure-unit`       | Exact canonical units.                                                                                                                                                                                     |
+| `measure-concept`    | Explicit, reviewed `MeasureDefinition.comparisonConcept` identities. Shared units alone do not establish semantic equivalence.                                                                             |
 
 The two geography criteria require `geographyDimensionId`. Checks compare
 selected source inputs and base-measure dependencies after dimension filters
