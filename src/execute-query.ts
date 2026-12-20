@@ -28,7 +28,10 @@ import type {
 } from "./query-types";
 import type { AggregatedCube, CanonicalCube } from "./types";
 import { planSourcePushdown } from "./pushdown";
-import { checkComparability, QueryComparabilityError } from "./query-comparability";
+import {
+  checkComparability,
+  QueryComparabilityError,
+} from "./query-comparability";
 import { validatePeriod } from "./temporal";
 import type { SourcePushdownPlan } from "./query-types";
 
