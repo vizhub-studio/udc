@@ -62,6 +62,36 @@ export interface NumericRange {
   includeStart?: boolean;
   includeEnd?: boolean;
 }
+export const comparabilityCriteria = [
+  "geographic-grain",
+  "canonical-members",
+  "observation-period",
+  "measure-unit",
+  "measure-concept",
+] as const;
+
+export type ComparabilityCriterion = (typeof comparabilityCriteria)[number];
+export interface QueryComparability {
+  mode: "report" | "require";
+  criteria: readonly ComparabilityCriterion[];
+  /** Explicit geographic axis; required for either geographic criterion. */
+  geographyDimensionId?: string;
+}
+export interface ComparabilityEvidence {
+  criterion: ComparabilityCriterion;
+  status: "PASS" | "MISMATCH" | "UNKNOWN";
+  reason: "equal" | "different" | "missing-evidence" | "needs-multiple-sources";
+  /** One entry per compared input, sorted by dataset then measure, if applicable. */
+  inputs: readonly {
+    datasetId: string;
+    measureId?: string;
+    /** Declared grain, canonical unit, or measure concept; null when missing. */
+    value?: string | null;
+    /** Count of distinct canonical members or observation-time signatures. */
+    distinctCount?: number | null;
+  }[];
+}
+
 export interface QuerySpec {
   version: 1;
   dimensions: readonly string[];
@@ -83,6 +113,7 @@ export interface QuerySpec {
   topN?: TopNOptions;
   orderBy?: readonly QueryOrder[];
   limit?: number;
+  comparability?: QueryComparability;
 }
 
 /** Metadata for one immutable, canonical source; no rows or loader. */
@@ -91,6 +122,7 @@ export interface QuerySource {
   dimensions: readonly string[];
   temporalGranularities?: Readonly<Record<string, TemporalGranularity>>;
   numericUnits?: Readonly<Record<string, string>>;
+  geographicGrains?: Readonly<Record<string, string>>;
   measures: readonly MeasureDefinition[];
   schemaRevisions: readonly string[];
   concordanceRevisions: readonly string[];
@@ -198,6 +230,7 @@ type QueryValue = QueryObservation["values"][string];
 /** Terminal result, not a cube that may be implicitly re-aggregated. */
 export interface QueryResult {
   stage: "query-result";
+  comparability?: readonly ComparabilityEvidence[];
   inputStage: AnalyticalCube["stage"];
   dimensions: readonly Dimension[];
   measures: readonly MeasureDefinition[];
