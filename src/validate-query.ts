@@ -106,8 +106,7 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
     );
     if (!criteria.length || new Set(criteria).size !== criteria.length)
       invalid("comparability criteria");
-    for (const criterion of criteria)
-      oneOf(criterion, comparabilityCriteria);
+    for (const criterion of criteria) oneOf(criterion, comparabilityCriteria);
     if (
       comparison.geographyDimensionId !== undefined ||
       criteria.includes("geographic-grain") ||
