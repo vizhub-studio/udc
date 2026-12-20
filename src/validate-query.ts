@@ -6,7 +6,7 @@ import {
   getUdcLimits,
   UdcError,
 } from "./limits";
-import type { QuerySpec } from "./query-types";
+import { comparabilityCriteria, type QuerySpec } from "./query-types";
 
 type Obj = Record<string, unknown>;
 const invalid = (label: string): never => {
@@ -84,6 +84,7 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
       "topN",
       "orderBy",
       "limit",
+      "comparability",
     ],
     "query",
   );
@@ -91,6 +92,29 @@ export function validateQuery(value: unknown): asserts value is QuerySpec {
   ids(q.dimensions, getUdcLimits().columns, "output dimensions");
   if (!ids(q.measures, getUdcLimits().columns, "output measures").length)
     invalid("empty measures");
+  if (q.comparability !== undefined) {
+    const comparison = obj(
+      q.comparability,
+      ["mode", "criteria", "geographyDimensionId"],
+      "comparability",
+    );
+    oneOf(comparison.mode, ["report", "require"]);
+    const criteria = arr(
+      comparison.criteria,
+      comparabilityCriteria.length,
+      "comparability criteria",
+    );
+    if (!criteria.length || new Set(criteria).size !== criteria.length)
+      invalid("comparability criteria");
+    for (const criterion of criteria)
+      oneOf(criterion, comparabilityCriteria);
+    if (
+      comparison.geographyDimensionId !== undefined ||
+      criteria.includes("geographic-grain") ||
+      criteria.includes("canonical-members")
+    )
+      id(comparison.geographyDimensionId);
+  }
   if (q.aggregationOverrides !== undefined) {
     const seen = new Set<string>();
     for (const item of arr(
