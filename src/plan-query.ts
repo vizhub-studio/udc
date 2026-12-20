@@ -80,12 +80,15 @@ function normalizeSource(source: QuerySource): QuerySource {
       fail("INVALID", "Invalid numeric axis declaration");
     assertUnit(unit, "numeric coordinate unit");
   }
-  const geography = Object.entries(source.geographicGrains ?? {}).sort(([a], [b]) =>
-    a < b ? -1 : a > b ? 1 : 0,
+  const geography = Object.entries(source.geographicGrains ?? {}).sort(
+    ([a], [b]) => (a < b ? -1 : a > b ? 1 : 0),
   );
   for (const [axis, grain] of geography) {
-    if (!dimensions.includes(axis) || temporal.some(([id]) => id === axis) ||
-        numeric.some(([id]) => id === axis))
+    if (
+      !dimensions.includes(axis) ||
+      temporal.some(([id]) => id === axis) ||
+      numeric.some(([id]) => id === axis)
+    )
       fail("INVALID", "Invalid geographic axis declaration");
     assertId(grain, "geographic grain");
   }
@@ -108,7 +111,9 @@ function normalizeSource(source: QuerySource): QuerySource {
       ? { temporalGranularities: Object.fromEntries(temporal) }
       : {}),
     ...(numeric.length ? { numericUnits: Object.fromEntries(numeric) } : {}),
-    ...(geography.length ? { geographicGrains: Object.fromEntries(geography) } : {}),
+    ...(geography.length
+      ? { geographicGrains: Object.fromEntries(geography) }
+      : {}),
     measures: measures.map((m) => ({ ...m })),
     schemaRevisions: sorted(source.schemaRevisions),
     concordanceRevisions: sorted(source.concordanceRevisions),
