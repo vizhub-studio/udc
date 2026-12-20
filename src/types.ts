@@ -16,6 +16,8 @@ export interface Dimension {
   name: string;
   temporalGranularity?: TemporalGranularity;
   numericUnit?: string;
+  /** Optional reviewed geographic level identity, not a display label. */
+  geographicGrain?: string;
 }
 export type TemporalGranularity = "year" | "quarter" | "month" | "day";
 export interface TemporalMapping {
@@ -130,6 +132,8 @@ export interface MeasureDefinition {
   aggregation: AggregationOperator;
   temporalObservation?: TemporalObservationKind;
   aggregationByDimension?: Readonly<Record<string, AxisAggregation>>;
+  /** Optional reviewed concept identity shared only by equivalent measures. */
+  comparisonConcept?: string;
 }
 /** Explicit source-coded coordinate supplied by a physical measure column. */
 export interface ConstantDimensionQualifier {
