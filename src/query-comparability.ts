@@ -60,7 +60,10 @@ function memberId(
   row: CanonicalCube["observations"][number],
   axis: string | undefined,
 ): string | null {
-  return row.coordinate.members.find((member) => member.dimensionId === axis)?.id ?? null;
+  return (
+    row.coordinate.members.find((member) => member.dimensionId === axis)?.id ??
+    null
+  );
 }
 
 /** Compare only selected, dimension-filtered base-measure inputs, before joins. */
@@ -74,28 +77,50 @@ export function checkComparability(
     for (const source of sources) {
       const datasetId = source.snapshots[0].datasetId;
       if (criterion === "geographic-grain") {
-        const value = source.dimensions.find((d) => d.id === axis)?.geographicGrain ?? null;
+        const value =
+          source.dimensions.find((d) => d.id === axis)?.geographicGrain ?? null;
         inputs.push({ datasetId, value, signature: value });
       } else if (criterion === "canonical-members") {
-        inputs.push(valuesInput({ datasetId }, source.observations.map((row) => memberId(row, axis))));
+        inputs.push(
+          valuesInput(
+            { datasetId },
+            source.observations.map((row) => memberId(row, axis)),
+          ),
+        );
       } else {
         for (const measure of source.measures) {
           const base = { datasetId, measureId: measure.id };
           if (criterion === "observation-period") {
-            inputs.push(valuesInput(base, source.observations.map((row) => {
-              const time = timeSignature(row.values[measure.id]?.provenance.observationTime);
-              if (time === null || axis === undefined) return time;
-              const member = memberId(row, axis);
-              return member === null ? null : JSON.stringify([member, time]);
-            })));
+            inputs.push(
+              valuesInput(
+                base,
+                source.observations.map((row) => {
+                  const time = timeSignature(
+                    row.values[measure.id]?.provenance.observationTime,
+                  );
+                  if (time === null || axis === undefined) return time;
+                  const member = memberId(row, axis);
+                  return member === null
+                    ? null
+                    : JSON.stringify([member, time]);
+                }),
+              ),
+            );
           } else {
-            const value = (criterion === "measure-unit" ? measure.unit : measure.comparisonConcept) ?? null;
+            const value =
+              (criterion === "measure-unit"
+                ? measure.unit
+                : measure.comparisonConcept) ?? null;
             inputs.push({ ...base, value, signature: value });
           }
         }
       }
     }
-    inputs.sort((a, b) => order(a.datasetId, b.datasetId) || order(a.measureId ?? "", b.measureId ?? ""));
+    inputs.sort(
+      (a, b) =>
+        order(a.datasetId, b.datasetId) ||
+        order(a.measureId ?? "", b.measureId ?? ""),
+    );
     const reason =
       sources.length < 2
         ? "needs-multiple-sources"
@@ -106,7 +131,12 @@ export function checkComparability(
             : "equal";
     return {
       criterion,
-      status: reason === "equal" ? "PASS" : reason === "different" ? "MISMATCH" : "UNKNOWN",
+      status:
+        reason === "equal"
+          ? "PASS"
+          : reason === "different"
+            ? "MISMATCH"
+            : "UNKNOWN",
       reason,
       inputs: inputs.map(({ datasetId, measureId, value, distinctCount }) => ({
         datasetId,
