@@ -26,3 +26,4 @@ export * from "./observation-time";
 export { rollupTemporalCube } from "./axis-aggregate";
 
 export * from "./numeric-dimension";
+export { QueryComparabilityError } from "./query-comparability";

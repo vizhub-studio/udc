@@ -298,3 +298,45 @@ serialized plan against the supplied catalog and hierarchy revision.
 ## Future planner research
 
 The [proposed semantic query planner](planning/semantic-query-planner.md) explores evidence-bearing guarantees and safe cross-grain alignment. Its v2 sketch is not supported syntax; all current v1 validation and refusals remain in force.
+
+## Opt-in comparability checks
+
+Ordinary queries do not assert that two datasets are statistically comparable.
+Add `comparability` to request specific checks, for example:
+
+```json
+{
+  "version": 1,
+  "dimensions": ["space"],
+  "measures": ["education", "unemployment"],
+  "comparability": {
+    "mode": "report",
+    "criteria": ["geographic-grain", "canonical-members", "observation-period"],
+    "geographyDimensionId": "space"
+  }
+}
+```
+
+Report mode adds ordered `comparability` evidence to a successful result without
+changing its rows. Require mode throws `QueryComparabilityError` (an
+`INCOMPATIBLE` UDC error with the same typed evidence) for any requested
+`MISMATCH` or `UNKNOWN`. Planning validates the option; checks that need
+source values run during execution. Omitting the option preserves normal results,
+errors, and pushdown. Opt-in uses full revision-checked source loads so an
+optimized subset cannot hide evidence.
+
+| Criterion            | Equality tested                                                                                                                                                                                            |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `geographic-grain`   | Explicit, reviewed `Dimension.geographicGrain` identities on the named axis (for example `us-county`).                                                                                                     |
+| `canonical-members`  | Exact canonical member sets on that axis, not labels, code-list names, or joined output.                                                                                                                   |
+| `observation-period` | Identical sets of explicit half-open intervals or instants from measure provenance. With a geography axis, compare member/time pairs. No date inference from labels, dataset names, or a shared time axis. |
+| `measure-unit`       | Exact canonical units.                                                                                                                                                                                     |
+| `measure-concept`    | Explicit, reviewed `MeasureDefinition.comparisonConcept` identities. Shared units alone do not establish semantic equivalence.                                                                             |
+
+The two geography criteria require `geographyDimensionId`. Checks compare
+selected source inputs and base-measure dependencies after dimension filters
+but before joins, rollups, calculations, measure filters or limiting. A join can
+be operationally valid with nonmatching coverage; request exact member equality
+only when that matters. Absence of evidence or fewer than two contributing sources
+is unknown, not compatible. Same-grain data can intentionally compare different
+periods or measures: select only the criteria the analysis actually requires.

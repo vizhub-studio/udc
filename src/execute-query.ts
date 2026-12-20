@@ -28,6 +28,10 @@ import type {
 } from "./query-types";
 import type { AggregatedCube, CanonicalCube } from "./types";
 import { planSourcePushdown } from "./pushdown";
+import {
+  checkComparability,
+  QueryComparabilityError,
+} from "./query-comparability";
 import { validatePeriod } from "./temporal";
 import type { SourcePushdownPlan } from "./query-types";
 
@@ -395,7 +399,7 @@ export async function executeQuery(
     const request = JSON.parse(
       JSON.stringify({ ...selected, filters: query.filters ?? [] }),
     ) as QuerySourceRequest;
-    const adapter = provider.pushdown;
+    const adapter = query.comparability ? undefined : provider.pushdown;
     if (adapter) {
       const pushdown = run(() =>
         planSourcePushdown(
@@ -500,6 +504,14 @@ export async function executeQuery(
   }
 
   function finish(): QueryResult {
+    const comparability = query.comparability
+      ? checkComparability(query.comparability, sources)
+      : undefined;
+    if (
+      query.comparability?.mode === "require" &&
+      comparability?.some((item) => item.status !== "PASS")
+    )
+      throw new QueryComparabilityError(comparability);
     let cube: AnalyticalCube =
       pushedAggregate ??
       (sources.length === 1
@@ -589,6 +601,7 @@ export async function executeQuery(
       query.limit === undefined ? ordered : ordered.slice(0, query.limit);
     return {
       stage: "query-result",
+      ...(comparability ? { comparability } : {}),
       inputStage: cube.stage,
       dimensions: query.dimensions.map((id) =>
         cube.dimensions.find((d) => d.id === id)!,
